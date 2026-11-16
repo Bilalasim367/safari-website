@@ -3,6 +3,7 @@
 import React, { useState, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import Papa from 'papaparse';
+import { normalizeCsv } from '@/lib/csv-normalize';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator, BreadcrumbPage } from '@/components/ui/breadcrumb';
@@ -46,14 +47,17 @@ export default function ProductImportPage() {
   const [progress, setProgress] = useState('');
   const [result, setResult] = useState<ImportResult | null>(null);
   const [duplicateMode, setDuplicateMode] = useState<'skip' | 'update'>('skip');
+  const [defaultType, setDefaultType] = useState<'Attar' | 'Perfume'>('Perfume');
+  const [ignoredColumns, setIgnoredColumns] = useState<string[]>([]);
 
   const parsePreview = (f: File) => {
     const reader = new FileReader();
     reader.onload = (evt) => {
       const text = evt.target?.result as string;
-      const parsed = Papa.parse<Record<string, string>>(text, { header: true, skipEmptyLines: true });
-      setHeaders(parsed.meta.fields || []);
-      setPreview(parsed.data.slice(0, 5));
+      const normalized = normalizeCsv(text);
+      setHeaders(normalized.headers);
+      setIgnoredColumns(normalized.unmapped);
+      setPreview(normalized.rows.slice(0, 5) as Record<string, string>[]);
     };
     reader.readAsText(f);
   };
@@ -97,6 +101,7 @@ export default function ProductImportPage() {
     body.append('file', file);
     body.append('mode', 'preview');
     body.append('duplicateMode', duplicateMode);
+    body.append('defaultType', defaultType);
     try {
       const res = await fetch('/api/admin/products/import', { method: 'POST', body });
       const data: ImportResult = await res.json();
@@ -114,6 +119,7 @@ export default function ProductImportPage() {
     body.append('file', file);
     body.append('mode', 'import');
     body.append('duplicateMode', duplicateMode);
+    body.append('defaultType', defaultType);
     try {
       const res = await fetch('/api/admin/products/import', { method: 'POST', body });
       const data: ImportResult = await res.json();
@@ -124,7 +130,7 @@ export default function ProductImportPage() {
   };
 
   const clearAll = () => {
-    setFile(null); setPreview(null); setHeaders([]); setResult(null); setProgress('');
+    setFile(null); setPreview(null); setHeaders([]); setIgnoredColumns([]); setResult(null); setProgress('');
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -216,6 +222,25 @@ export default function ProductImportPage() {
             </button>
           </div>
 
+          <div className="flex items-center gap-4 p-3 bg-muted/30 rounded-lg border">
+            <span className="text-sm font-medium">Default product type (rows without a type column):</span>
+            <select
+              value={defaultType}
+              onChange={(e) => setDefaultType(e.target.value as 'Attar' | 'Perfume')}
+              className="px-3 py-1.5 rounded text-sm border bg-background"
+              disabled={uploading}
+            >
+              <option value="Perfume">Perfume (sells as 50ml)</option>
+              <option value="Attar">Attar (sells as 12ml)</option>
+            </select>
+          </div>
+
+          {ignoredColumns.length > 0 && (
+            <p className="text-xs text-muted-foreground">
+              Ignored non-product columns: {ignoredColumns.slice(0, 8).join(', ')}
+              {ignoredColumns.length > 8 ? ` …+${ignoredColumns.length - 8}` : ''}
+            </p>
+          )}
           {preview && !result && (
             <div>
               <h3 className="text-sm font-semibold mb-2">File preview (first {Math.min(preview.length, 5)} rows)</h3>

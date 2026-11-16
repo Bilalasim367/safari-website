@@ -3,7 +3,7 @@ import { revalidatePath, revalidateTag } from 'next/cache';
 import prisma from '@/lib/prisma';
 import { verifyToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
-import Papa from 'papaparse';
+import { normalizeCsv } from '@/lib/csv-normalize';
 import { normalizeGender, normalizeTypeLoose, defaultSizeForType } from '@/lib/normalize';
 import { resolveOnlinePrices } from '@/lib/size-pricing';
 
@@ -43,6 +43,12 @@ interface ImportRow {
   price6mlOnline: number | null;
   price12mlOnline: number | null;
   price50mlOnline: number | null;
+  topNotes: string;
+  heartNotes: string;
+  baseNotes: string;
+  season: string;
+  bestTime: string;
+  impressionOf: string;
   error: string | null;
 }
 
@@ -84,48 +90,74 @@ export async function POST(request: Request) {
     }
 
     const text = await file.text();
-    const parsed = Papa.parse<Record<string, string>>(text, {
-      header: true,
-      skipEmptyLines: true,
-      dynamicTyping: false,
-    });
+    const normalized = normalizeCsv(text);
 
-    const fields = (parsed.meta.fields || []).map((f: string) => f.trim().toLowerCase());
-    if (!fields.includes('name')) {
+    if (!normalized.headers.includes('name')) {
       return NextResponse.json(
-        { error: 'Missing "name" column. Columns: name, sku (optional), description, price, sale_price, stock, category, images.' },
+        {
+          error:
+            'No "Product Name" column found. The file needs a name column (Product Name / Name / Title) and a selling price (Selling Price / Price).',
+          columns: normalized.headers,
+          ignored: normalized.unmapped,
+        },
         { status: 400 }
       );
     }
-    if (parsed.data.length > 1000) {
+    if (normalized.rows.length > 1000) {
       return NextResponse.json({ error: 'Too many rows. Maximum is 1000.' }, { status: 400 });
     }
 
+    const defaultTypeRaw = String(formData.get('defaultType') || '').trim();
+    const defaultType = defaultTypeRaw ? normalizeTypeLoose(defaultTypeRaw) : '';
+
     const seenSkus = new Set<string>();
     const rows: ImportRow[] = [];
-    for (let i = 0; i < parsed.data.length; i++) {
-      const raw = parsed.data[i];
-      const rowNum = i + 2;
-      const name = (raw['name'] || '').trim();
+    for (let i = 0; i < normalized.rows.length; i++) {
+      const record = normalized.rows[i];
+      const rowNum = normalized.rowNumbers[i];
+
+      const name = (record.name || '').trim();
       const slugBase = slugify(name);
-      // SKU is optional: a name is enough to add a product. A derived SKU keeps
-      // re-uploading the same file idempotent (updates instead of duplicates).
       const sku =
-        (raw['sku'] || raw['product_id'] || '').trim().toUpperCase() ||
+        (record.product_id || '').trim().toUpperCase() ||
         `AUTO-${slugBase.toUpperCase()}`;
-      const description = (raw['description'] || '').trim();
-      const price = parsePrice((raw['price'] ?? '').toString());
-      const originalPrice = parsePrice((raw['sale_price'] ?? raw['regular_price'] ?? '').toString());
-      const stockRaw = (raw['stock'] || '').trim().toLowerCase();
-      const category = (raw['category'] || '').trim();
-      const images = parseImages((raw['images'] || '').toString());
-      const gender = (raw['gender'] || '').trim();
-      const type = (raw['type'] || '').trim();
+
+      // Top/heart/base notes: accept comma-separated OR the CSV already has
+      // them as a single string.
+      const topNotes = (record.top_notes || '').trim();
+      const heartNotes = (record.heart_notes || '').trim();
+      const baseNotes = (record.base_notes || '').trim();
+
+      const price3mlOnline = parsePrice((record.price_3ml_online ?? '').toString());
+      const price6mlOnline = parsePrice((record.price_6ml_online ?? '').toString());
+      const price12mlOnline = parsePrice((record.price_12ml_online ?? '').toString());
+      const price50mlOnline = parsePrice((record.price_50ml_online ?? '').toString());
+
+      // A selling price can come from the dedicated column OR the first per-size
+      // online column, so a sheet that only carries "Selling Price" works.
+      const priceRaw = (record.price ?? '').trim();
+      const price =
+        parsePrice(priceRaw) ??
+        price50mlOnline ??
+        price12mlOnline ??
+        price6mlOnline ??
+        price3mlOnline;
+
+      const originalPrice = parsePrice((record.original_price ?? '').toString());
+      const stockRaw = (record.stock_status || '').trim().toLowerCase();
+      const category = (record.category || '').trim();
+      const images = parseImages((record.images || '').toString());
+      const gender = (record.gender || '').trim();
+      const type = (record.type || '').trim();
+      const description = (record.short_description || record.long_description || '').trim();
+      const season = (record.season || '').trim();
+      const bestTime = (record.best_time || '').trim();
+      const impressionOf = (record.impression_of || '').trim();
 
       let error: string | null = null;
       if (!name) error = 'Missing product name';
       else if (seenSkus.has(sku)) error = 'Duplicate sku in file';
-      else if (price === null || price <= 0) error = `Invalid price "${raw['price'] ?? ''}"`;
+      else if (price === null || price <= 0) error = `Invalid price "${priceRaw || record.price_12ml_online || record.price_50ml_online || ''}"`;
       else if (gender && !['men', 'women', 'unisex'].includes(gender.toLowerCase())) {
         error = `Invalid gender "${gender}"`;
       }
@@ -143,11 +175,17 @@ export async function POST(request: Request) {
         category,
         images,
         gender: gender ? normalizeGender(gender) : '',
-        type: type ? normalizeTypeLoose(type) : '',
-        price3mlOnline: parsePrice((raw['price_3ml_online'] ?? '').toString()),
-        price6mlOnline: parsePrice((raw['price_6ml_online'] ?? '').toString()),
-        price12mlOnline: parsePrice((raw['price_12ml_online'] ?? '').toString()),
-        price50mlOnline: parsePrice((raw['price_50ml_online'] ?? '').toString()),
+        type: type ? normalizeTypeLoose(type) : defaultType,
+        price3mlOnline,
+        price6mlOnline,
+        price12mlOnline,
+        price50mlOnline,
+        topNotes,
+        heartNotes,
+        baseNotes,
+        season,
+        bestTime,
+        impressionOf,
         error,
       });
     }
@@ -217,10 +255,14 @@ export async function POST(request: Request) {
           if (value !== null) suppliedOnline[key] = value;
         }
 
+        const toNotesArray = (v: string): string[] =>
+          v ? v.split(',').map((s) => s.trim()).filter(Boolean) : [];
+
         const baseData = {
           name: r.name,
           description: r.description || r.name,
           shortDescription: r.description || null,
+          longDescription: r.description ? r.description : null,
           price: r.price as number,
           originalPrice: r.originalPrice,
           inStock: r.stock !== 'out_of_stock',
@@ -234,9 +276,12 @@ export async function POST(request: Request) {
           ...resolvedOnline,
           // An imported product must be visible; "off" was never implied.
           isActive: true,
-          notesTop: '[]',
-          notesHeart: '[]',
-          notesBase: '[]',
+          notesTop: JSON.stringify(toNotesArray(r.topNotes)),
+          notesHeart: JSON.stringify(toNotesArray(r.heartNotes)),
+          notesBase: JSON.stringify(toNotesArray(r.baseNotes)),
+          season: r.season || null,
+          bestTime: r.bestTime || null,
+          impressionOf: r.impressionOf || null,
           rating: 0,
           reviewCount: 0,
         };
@@ -262,6 +307,12 @@ export async function POST(request: Request) {
             if (r.category) data.categorySlug = r.category.toLowerCase();
             if (r.gender) data.gender = r.gender;
             if (r.type) data.type = r.type;
+            if (r.topNotes) data.notesTop = JSON.stringify(r.topNotes.split(',').map((s) => s.trim()).filter(Boolean));
+            if (r.heartNotes) data.notesHeart = JSON.stringify(r.heartNotes.split(',').map((s) => s.trim()).filter(Boolean));
+            if (r.baseNotes) data.notesBase = JSON.stringify(r.baseNotes.split(',').map((s) => s.trim()).filter(Boolean));
+            if (r.season) data.season = r.season;
+            if (r.bestTime) data.bestTime = r.bestTime;
+            if (r.impressionOf) data.impressionOf = r.impressionOf;
             await prisma.product.update({ where: { productId: r.sku }, data });
             updated++;
           } else {

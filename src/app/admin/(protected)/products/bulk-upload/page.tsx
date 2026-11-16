@@ -3,6 +3,7 @@
 import React, { useState, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import Papa from 'papaparse';
+import { normalizeCsv } from '@/lib/csv-normalize';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator, BreadcrumbPage } from '@/components/ui/breadcrumb';
@@ -63,16 +64,16 @@ export default function BulkUploadPage() {
   const [progress, setProgress] = useState('');
   const [result, setResult] = useState<UploadResult | null>(null);
 
+  const [ignoredColumns, setIgnoredColumns] = useState<string[]>([]);
+
   const parsePreview = (f: File) => {
     const reader = new FileReader();
     reader.onload = (evt) => {
       const text = evt.target?.result as string;
-      const parsed = Papa.parse<Record<string, string>>(text, {
-        header: true,
-        skipEmptyLines: true,
-      });
-      setHeaders(parsed.meta.fields || []);
-      setPreview(parsed.data.slice(0, 5));
+      const normalized = normalizeCsv(text);
+      setHeaders(normalized.headers);
+      setIgnoredColumns(normalized.unmapped);
+      setPreview(normalized.rows.slice(0, 5) as Record<string, string>[]);
     };
     reader.readAsText(f);
   };
@@ -132,11 +133,9 @@ export default function BulkUploadPage() {
     }
   };
 
-  // Only a name and one price column are required. Demanding all 35 columns
-  // used to leave the Import button permanently disabled with no reason shown.
-  const normalizedHeaders = headers.map((h) => h.trim().toLowerCase());
-  const hasNameColumn = normalizedHeaders.includes('name');
-  const hasPriceColumn = normalizedHeaders.some((h) => PRICE_COLUMNS.includes(h));
+  // Only a name and one price column are required.
+  const hasNameColumn = headers.includes('name' as never);
+  const hasPriceColumn = headers.some((h) => PRICE_COLUMNS.includes(h as string));
   const canImport = hasNameColumn && hasPriceColumn;
 
   return (

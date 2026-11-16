@@ -1,4 +1,4 @@
-import Papa from 'papaparse';
+import { normalizeCsv } from './csv-normalize';
 import { normalizeGender, normalizeTypeLoose, defaultSizeForType } from './normalize';
 
 export interface CsvRow {
@@ -20,6 +20,8 @@ export interface CsvRow {
   tags: string;
   sizes_available: string;
   price: string;
+  original_price: string;
+  images: string;
   price_3ml_physical: string;
   price_6ml_physical: string;
   price_12ml_physical: string;
@@ -96,14 +98,6 @@ function slugify(text: string): string {
     || 'product';
 }
 
-function trimAll(obj: Record<string, unknown>): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
-  for (const key of Object.keys(obj)) {
-    result[key] = typeof obj[key] === 'string' ? (obj[key] as string).trim() : obj[key];
-  }
-  return result;
-}
-
 function hasValidPrice(row: CsvRow): boolean {
   const priceFields = [
     'price_3ml_physical', 'price_6ml_physical', 'price_12ml_physical', 'price_50ml_physical',
@@ -127,19 +121,27 @@ function toInt(val: string | undefined | null): number | null {
 }
 
 export function parseCsv(text: string): { rows: CsvRow[]; errors: ValidationError[] } {
-  const result = Papa.parse<CsvRow>(text, {
-    header: true,
-    skipEmptyLines: true,
-    dynamicTyping: false,
-  });
-
+  const normalized = normalizeCsv(text);
   const errors: ValidationError[] = [];
   const rows: CsvRow[] = [];
 
-  for (let i = 0; i < result.data.length; i++) {
-    const raw = result.data[i];
-    const row = trimAll(raw as unknown as Record<string, unknown>) as unknown as CsvRow;
-    const rowNum = i + 2;
+  if (!normalized.headers.includes('name')) {
+    errors.push({
+      row: 0,
+      product_id: '',
+      reason:
+        'No product-name column found. The file needs a "Product Name" (or "name") column, and a selling price column.',
+    });
+    return { rows, errors };
+  }
+
+  for (let i = 0; i < normalized.rows.length; i++) {
+    const record = normalized.rows[i];
+    const row = emptyCsvRow();
+    for (const [key, value] of Object.entries(record)) {
+      row[key as keyof CsvRow] = value as string;
+    }
+    const rowNum = normalized.rowNumbers[i];
 
     if (!row.name || row.name.trim() === '') {
       errors.push({ row: rowNum, product_id: row.product_id || `row ${rowNum}`, reason: 'Missing product name' });
@@ -166,6 +168,48 @@ export function parseCsv(text: string): { rows: CsvRow[]; errors: ValidationErro
   }
 
   return { rows, errors };
+}
+
+function emptyCsvRow(): CsvRow {
+  return {
+    product_id: '',
+    name: '',
+    slug: '',
+    category: '',
+    gender: '',
+    type: '',
+    season: '',
+    best_time: '',
+    impression_of: '',
+    size: '',
+    top_notes: '',
+    heart_notes: '',
+    base_notes: '',
+    short_description: '',
+    long_description: '',
+    tags: '',
+    sizes_available: '',
+    price: '',
+    original_price: '',
+    images: '',
+    price_3ml_physical: '',
+    price_6ml_physical: '',
+    price_12ml_physical: '',
+    price_50ml_physical: '',
+    price_3ml_online: '',
+    price_6ml_online: '',
+    price_12ml_online: '',
+    price_50ml_online: '',
+    currency: '',
+    oil_price_per_100g: '',
+    supplier: '',
+    is_featured: '',
+    is_active: '',
+    stock_status: '',
+    image_folder: '',
+    meta_title: '',
+    meta_description: '',
+  };
 }
 
 export function transformRow(row: CsvRow, existingSlugs: Set<string>): TransformedProduct {
