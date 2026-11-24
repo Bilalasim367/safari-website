@@ -928,7 +928,7 @@ const socialSchema = z.object({
 })
 
 export const DEFAULT_HEADER = {
-  announcementText: "FREE SHIPPING ON COD",
+  announcementText: "FREE SHIPPING IN THE SAME CITY",
   announcementHref: "/shop",
   socials: [
     {

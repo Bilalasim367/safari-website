@@ -249,10 +249,7 @@ export default async function ProductPage({
 }) {
   const { slug } = await params
 
-  const [product, settings] = await Promise.all([
-    getProductBySlug(slug),
-    prisma.settings.findFirst(),
-  ])
+  const product = await getProductBySlug(slug)
 
   if (!product) notFound()
 
@@ -386,7 +383,6 @@ export default async function ProductPage({
       <ProductDetailClient
         product={formattedProduct}
         relatedProducts={relatedProducts}
-        freeShippingThreshold={settings?.freeShippingThreshold ?? null}
         whatsappNumber={readPopupSettings().whatsappNumber}
         reviewsList={reviewsList}
       />

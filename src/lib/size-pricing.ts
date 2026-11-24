@@ -92,8 +92,17 @@ function sortSizes(sizes: string[]): string[] {
 export function resolveSizeOptions(
   product: SizePriceFields | null | undefined
 ): SizeOption[] {
+  // Only the volume this product actually sells is offered. Legacy catalog rows
+  // declare 3ml/6ml/12ml/50ml for every product, but only its own `size` (12ml
+  // across the current catalog) is on sale — the other volumes are not, so they
+  // must never appear as selectable options or be advertised anywhere.
+  const soldSize =
+    normalizeSize(product?.size || '') ||
+    normalizeSize(defaultSizeForType(product?.type));
+
   const options: SizeOption[] = [];
   for (const size of resolveDeclaredSizes(product)) {
+    if (size !== soldSize) continue;
     const column = COLUMN_BY_SIZE[size];
     const priced = column ? toPositiveInt(product?.[column]) : null;
     // A size with no online retail price is NOT sellable, and must never be

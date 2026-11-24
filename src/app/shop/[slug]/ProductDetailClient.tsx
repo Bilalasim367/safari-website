@@ -9,7 +9,6 @@ import { useWishlist } from "@/context/WishlistContext";
 import { defaultSizeForType } from "@/lib/normalize";
 import {
   findSizeOption,
-  resolveDefaultSize,
   resolveSizeOptions,
   type SizeOption,
 } from "@/lib/size-pricing";
@@ -98,7 +97,6 @@ interface Product {
 interface ProductDetailClientProps {
   product: Product;
   relatedProducts: RelatedProduct[];
-  freeShippingThreshold: number | null;
   whatsappNumber: string;
   reviewsList: ReviewItem[];
 }
@@ -146,7 +144,6 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 export default function ProductDetailClient({
   product,
   relatedProducts,
-  freeShippingThreshold,
   whatsappNumber,
   reviewsList,
 }: ProductDetailClientProps) {
@@ -158,8 +155,12 @@ export default function ProductDetailClient({
   const [expanded, setExpanded] = useState(false);
 
   const sizeOptions: SizeOption[] = resolveSizeOptions(product);
+  // Start on the volume this product actually sells. Deriving this from a
+  // type-based default could open a 12ml product on 50ml whenever more than
+  // one option exists, and made the first render depend on pricing logic that
+  // can differ between the server HTML and a cached client chunk.
   const [selectedSize, setSelectedSize] = useState<string>(
-    () => resolveDefaultSize(resolveSizeOptions(product), product) ?? "12ml"
+    () => product.size?.trim() || "12ml"
   );
 
   const router = useRouter();
@@ -207,7 +208,10 @@ export default function ProductDetailClient({
   const displayOriginalPrice = product?.originalPrice;
 
   const sizeLabel = isAttar ? "Size" : "Volume";
-  const hasSizeChoice = sizeOptions.length > 1;
+  // Only the one volume actually on sale is offered (12ml across this catalog).
+  // The selector stays visible so the sold volume is explicit, but the other
+  // declared volumes are never rendered as buttons.
+  const hasSizeOptions = sizeOptions.length > 0;
 
   const genderDisplay = product.gender?.trim() || "Unisex";
   const sizeDisplay = effectiveSize.toUpperCase();
@@ -259,7 +263,7 @@ export default function ProductDetailClient({
 
   const infoChips = [
     { icon: "👫", key: "GENDER", value: genderDisplay },
-    ...(hasSizeChoice
+    ...(hasSizeOptions
       ? []
       : [{ icon: "📦", key: sizeLabel.toUpperCase(), value: sizeDisplay }]),
   ].filter((chip) => chip.value && String(chip.value).trim() !== "");
@@ -444,7 +448,7 @@ export default function ProductDetailClient({
                 )}
               </div>
 
-              {hasSizeChoice && (
+              {hasSizeOptions && (
                 <div className="mb-6">
                   <div className="flex items-baseline justify-between gap-3 mb-3">
                     <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#c9a873]">
@@ -730,8 +734,7 @@ export default function ProductDetailClient({
                 </span>
                 <span className="flex items-center gap-1.5">💵 Cash on Delivery</span>
                 <span className="flex items-center gap-1.5">
-                  <Truck className="w-4 h-4 text-[#B6965D]" /> Free Shipping{" "}
-                  {freeShippingThreshold ? `over ${currencySymbol} ${formatPrice(freeShippingThreshold)}` : "Nationwide"}
+                  <Truck className="w-4 h-4 text-[#B6965D]" /> Free Shipping Within the Same City
                 </span>
               </div>
 
@@ -833,7 +836,7 @@ export default function ProductDetailClient({
         <div className="flex items-center justify-between gap-3">
           <div className="flex-shrink-0">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c9a873]">
-              {hasSizeChoice ? `${sizeDisplay} · ${quantity} ×` : `Total · ${quantity} ×`}
+              {hasSizeOptions ? `${sizeDisplay} · ${quantity} ×` : `Total · ${quantity} ×`}
             </p>
             <p className="text-lg font-bold text-white leading-tight">
               {displayPrice !== null ? `${currencySymbol} ${formatPrice(displayPrice * quantity)}` : "Unavailable"}
