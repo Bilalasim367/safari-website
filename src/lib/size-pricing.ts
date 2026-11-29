@@ -8,7 +8,7 @@ import { allowedSizesForType, canonicalProductType, defaultSizeForType, isTester
  * cost, `sizePrices` JSON mirrors those cost prices, and the base `price`
  * column is a stale bulk-import artifact that matches no size.
  *
- * Business rule: Attar = 12ml default with optional 50ml toggle. Perfume = 50ml.
+ * Business rule: Attar = 12ml only. Perfume = 50ml only.
  * Tester products keep their declared 5ml size.
  */
 
@@ -245,12 +245,15 @@ export function resolveOnlinePrices(
   if (!tester && canonicalType === 'Perfume') {
     resolved.price12mlOnline = null;
   }
+  if (!tester && canonicalType === 'Attar') {
+    resolved.price50mlOnline = null;
+  }
 
   const base = toPositiveInt(input.price);
   if (base === null) return resolved;
 
   const preferred = normalizeSize(input.size || defaultSizeForType(input.type));
-  const allowed = tester ? [] : (canonicalType === 'Attar' ? ['12ml', '50ml'] : ['50ml']);
+  const allowed = tester ? [] : (canonicalType === 'Attar' ? ['12ml'] : ['50ml']);
   const target = allowed.includes(preferred) ? preferred : allowed[0];
   const column = target ? (COLUMN_BY_SIZE[target] as OnlineColumn | undefined) : undefined;
   if (column && resolved[column] === null) resolved[column] = base;

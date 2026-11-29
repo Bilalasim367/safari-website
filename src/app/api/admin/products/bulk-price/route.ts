@@ -91,7 +91,11 @@ export async function POST(request: Request) {
 
     // Load products once, index in memory, then match every row.
     const products = (await prisma.product.findMany({
-      select: { id: true, name: true, price: true, oilPricePer100g: true, productId: true },
+      select: {
+        id: true, name: true, price: true, oilPricePer100g: true, productId: true,
+        type: true, size: true, sizesAvailable: true, sizePrices: true,
+        price12mlOnline: true, price50mlOnline: true,
+      },
     })) as DbProductLight[];
     const db = buildDbIndex(products);
 
@@ -203,7 +207,7 @@ export async function POST(request: Request) {
           if (Object.keys(change.updates).length === 0) continue;
           await tx.product.update({
             where: { id: change.productId },
-            data: change.updates,
+            data: change.updates as Parameters<typeof tx.product.update>[0]['data'],
           });
           await tx.priceUpdateLog.createMany({
             data: change.logs.map((log) => ({
@@ -211,8 +215,8 @@ export async function POST(request: Request) {
               productName: change.productName,
               csvFileName: file.name,
               field: log.field,
-              oldValue: log.oldValue,
-              newValue: log.newValue,
+              oldValue: typeof log.oldValue === 'number' ? log.oldValue : (log.oldValue == null ? null : Number(log.oldValue)),
+              newValue: typeof log.newValue === 'number' ? log.newValue : (log.newValue == null ? null : Number(log.newValue)),
               performedById: auth.userId,
               performedByEmail: auth.email,
             })),

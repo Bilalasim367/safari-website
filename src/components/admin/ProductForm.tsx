@@ -177,7 +177,7 @@ export default function ProductForm({ initialData, mode, productId, productType 
 
   const canonicalType = productType === 'perfume' ? 'Perfume' : 'Attar'
   const defaultSize = defaultSizeForType(canonicalType)
-  const allowedSizes = canonicalType === 'Perfume' ? ['50ml'] : ['12ml', '50ml']
+  const allowedSizes = canonicalType === 'Perfume' ? ['50ml'] : ['12ml']
   const defaultSizesAvailable = allowedSizes.join(',')
 
   const defaultFormState: AdminProductFormValues = {
@@ -283,7 +283,7 @@ export default function ProductForm({ initialData, mode, productId, productType 
   const galleryImages = form.watch('images')
   const watchedType = form.watch('type') || canonicalType
   const isPerfumeProduct = (watchedType || '').toLowerCase().includes('perfume')
-  const activeAllowedSizes = isPerfumeProduct ? ['50ml'] : ['12ml', '50ml']
+  const activeAllowedSizes = isPerfumeProduct ? ['50ml'] : ['12ml']
   const activeSellingFields = ALL_SELLING_PRICE_FIELDS.filter((f) => activeAllowedSizes.includes(f.size))
   const defaultSellingSize = defaultSizeForType(watchedType)
   const sellingPriceValues = {

@@ -22,6 +22,7 @@ import {
   similarity,
   similarityBrandless,
 } from './text-match';
+import { defaultSizeForType, isTesterProduct, normalizeProductSize } from './normalize';
 
 /* -------------------------------------------------------------------------- */
 /*  Types                                                                      */
@@ -33,6 +34,12 @@ export interface DbProductLight {
   price: number;
   oilPricePer100g: number | null;
   productId: string | null;
+  type?: string | null;
+  size?: string | null;
+  sizesAvailable?: string | null;
+  sizePrices?: string | null;
+  price12mlOnline?: number | null;
+  price50mlOnline?: number | null;
 }
 
 export interface PriceCsvRow {
@@ -119,16 +126,23 @@ const PRICE_COLUMNS: ColDef[] = [
 ];
 
 /** Product fields that can be written by the bulk price updater. */
-export type PriceUpdateFields = 'price' | 'oilPricePer100g';
+export type PriceUpdateFields =
+  | 'price'
+  | 'oilPricePer100g'
+  | 'price12mlOnline'
+  | 'price50mlOnline'
+  | 'sizePrices'
+  | 'sizesAvailable'
+  | 'size';
 
 export interface FieldDiff {
   field: string;
-  oldValue: number | null;
-  newValue: number | null;
+  oldValue: number | string | null;
+  newValue: number | string | null;
 }
 
 export interface PriceDiff {
-  updates: Partial<Record<PriceUpdateFields, number>>;
+  updates: Partial<Record<PriceUpdateFields, number | string | null>>;
   logs: FieldDiff[];
 }
 
@@ -138,14 +152,37 @@ export interface PriceDiff {
  * Only rows whose value actually differs from the current DB value produce an
  * update + an audit log entry.
  */
+function parseSizePricesJson(raw: string | null | undefined): Array<{ size: string; price: number; originalPrice?: number | null }> {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((e) => {
+        const size = normalizeProductSize(String(e?.size ?? ''));
+        const price = Number(e?.price);
+        if (!size || !Number.isFinite(price)) return null;
+        const originalPrice = e?.originalPrice == null ? null : Number(e.originalPrice);
+        return { size, price: Math.round(price), originalPrice: Number.isFinite(originalPrice as number) ? Math.round(originalPrice as number) : null };
+      })
+      .filter(Boolean) as Array<{ size: string; price: number; originalPrice?: number | null }>;
+  } catch {
+    return [];
+  }
+}
+
 export function diffProductPrices(
   row: Pick<PriceCsvRow, 'sellingPrice' | 'oilPrice'>,
   product: DbProductLight
 ): PriceDiff {
-  const updates: Partial<Record<PriceUpdateFields, number>> = {};
+  const updates: Partial<Record<PriceUpdateFields, number | string | null>> = {};
   const logs: FieldDiff[] = [];
 
   const oilRounded = row.oilPrice !== null ? Math.round(row.oilPrice) : null;
+  const tester = isTesterProduct({ size: product.size, type: product.type });
+  const canonicalType = (product.type || '').toLowerCase().includes('perfume') ? 'Perfume' : 'Attar';
+  const defaultSize = tester ? (normalizeProductSize(product.size) || '5ml') : defaultSizeForType(canonicalType);
+  const allowed = tester ? [defaultSize] : (canonicalType === 'Attar' ? ['12ml'] : ['50ml']);
 
   if (row.sellingPrice !== null && product.price !== row.sellingPrice) {
     updates['price'] = row.sellingPrice;
@@ -156,7 +193,39 @@ export function diffProductPrices(
     logs.push({ field: 'oilPricePer100g', oldValue: product.oilPricePer100g, newValue: oilRounded });
   }
 
-  return { updates, logs };
+  if (row.sellingPrice !== null) {
+    const target12 = !tester && allowed.includes('12ml') ? row.sellingPrice : null;
+    const target50 = !tester && allowed.includes('50ml') ? row.sellingPrice : null;
+    if ((product.price12mlOnline ?? null) !== target12) {
+      updates['price12mlOnline'] = target12;
+      logs.push({ field: 'price12mlOnline', oldValue: product.price12mlOnline ?? null, newValue: target12 });
+    }
+    if ((product.price50mlOnline ?? null) !== target50) {
+      updates['price50mlOnline'] = target50;
+      logs.push({ field: 'price50mlOnline', oldValue: product.price50mlOnline ?? null, newValue: target50 });
+    }
+
+    const desiredSizes = allowed.join(',');
+    if ((product.sizesAvailable || '') !== desiredSizes) {
+      updates['sizesAvailable'] = desiredSizes;
+      logs.push({ field: 'sizesAvailable', oldValue: null, newValue: null });
+    }
+    if (normalizeProductSize(product.size) !== defaultSize) {
+      updates['size'] = defaultSize;
+    }
+
+    const existing = parseSizePricesJson(product.sizePrices);
+    const nextSizePrices = allowed.map((size) => {
+      const prev = existing.find((e) => e.size === size);
+      return { size, price: row.sellingPrice as number, originalPrice: prev?.originalPrice ?? null };
+    });
+    const nextJson = JSON.stringify(nextSizePrices);
+    if ((product.sizePrices || '') !== nextJson) {
+      updates['sizePrices'] = nextJson;
+    }
+  }
+
+  return { updates: updates as Partial<Record<PriceUpdateFields, number>>, logs };
 }
 
 /* -------------------------------------------------------------------------- */

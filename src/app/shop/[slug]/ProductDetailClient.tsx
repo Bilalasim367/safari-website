@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ShopProductCard from "@/app/shop/ShopProductCard";
@@ -160,11 +160,7 @@ export default function ProductDetailClient({
     const def = resolveDefaultSize(sizeOptions, product);
     return def || normalizeProductSize(product.size?.trim() || defaultSizeForType(product.type));
   });
-  const hydrated = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false
-  );
+
 
   const router = useRouter();
 
@@ -211,7 +207,7 @@ export default function ProductDetailClient({
   const displayOriginalPrice = product?.originalPrice;
 
   const sizeLabel = isAttar ? "Size" : "Volume";
-  const showSizeSelector = hydrated && sizeOptions.length > 1;
+  const showSizeSelector = sizeOptions.length > 1;
 
   const genderDisplay = product.gender?.trim() || "Unisex";
   const sizeDisplay = effectiveSize.toUpperCase();

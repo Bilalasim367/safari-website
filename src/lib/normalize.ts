@@ -23,7 +23,7 @@ export function normalizeTypeLoose(t: string | null | undefined): string {
 
 export type ProductTypeCanonical = 'Attar' | 'Perfume';
 
-export const ATTAR_ALLOWED_SIZES = ['12ml', '50ml'] as const;
+export const ATTAR_ALLOWED_SIZES = ['12ml'] as const;
 export const PERFUME_ALLOWED_SIZES = ['50ml'] as const;
 export const TESTER_ALLOWED_SIZES = ['5ml'] as const;
 
@@ -34,7 +34,7 @@ export function canonicalProductType(t: string | null | undefined): ProductTypeC
 }
 
 // Single source of truth for storefront size defaults.
-// Attar = 12ml default (optional 50ml toggle). Perfume = 50ml.
+// Attar = 12ml only. Perfume = 50ml only.
 export function defaultSizeForType(t: string | null | undefined): '12ml' | '50ml' {
   return canonicalProductType(t) === 'Attar' ? '12ml' : '50ml';
 }
