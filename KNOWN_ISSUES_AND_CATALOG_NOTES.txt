@@ -1,0 +1,89 @@
+SAFARI PERFUMES - KNOWN ISSUES / CATALOG NOTES
+=============================================
+Updated: 2026-11-29
+Source: .opencode/memory.md, .opencode/rules.md, current user instructions
+
+IMPORTANT CATALOG TRUTH (USER CONFIRMED)
+---------------------------------------
+1. Abhi website par tamam products ATTARS hain.
+2. Brand ke apne perfumes ke ilawa abhi koi perfume live nahi hai.
+3. Perfumes future me admin panel se khud add kiye jayenge.
+4. Attar category ke tamam products 12ml hain.
+5. Perfume category ke products 50ml honge.
+6. Ye rule har jagah enforce hona chahiye: admin form, CSV/bulk upload, storefront, cart, PDP, filters, content copy, seeds/defaults.
+
+RECURRING ISSUE (HIGH PRIORITY)
+-------------------------------
+Issue: Size/type defaults bar bar revert ho jate hain jab koi edit hota hai.
+Symptoms seen in codebase/history:
+- Attar/perfume sizes galat default ho jana (30ml/50ml/100ml, 3ml/6ml/4ml etc.)
+- Cart/add-to-cart handlers me hardcoded size fallback
+- Admin/product form defaults multi-size par wapas jana
+- CSV/import/default content me mixed sizes aa jana
+
+Root-cause pattern:
+- Size rule multiple jagah duplicate/hardcoded thi.
+- Edits ke waqt sirf ek file update hoti thi, baqi regress ho jati thin.
+
+Guardrail / Fix rule:
+- Single source of truth use karo: src/lib/normalize.ts -> defaultSizeForType(type)
+- Attar = 12ml, Perfume = 50ml. No silent change.
+- Har edit ke baad size/default audit karo (form, parser, cart, PDP, content).
+- Agar user explicitly multi-size na maange, canonical 12ml/50ml rule enforce rakho.
+
+KNOWN ISSUES FROM PROJECT MEMORY
+--------------------------------
+1. Data inconsistency risk (historical/open risk area)
+   - Gender/type/category values inconsistent ho sakte hain (men/Men, attar/Attar etc.).
+   - Normalize helpers use karo: normalizeGender, normalizeType, normalizeTypeLoose.
+
+2. Navbar/collection filtering regressions (historical)
+   - Bestsellers/New Arrival/Attar/Perfume/Bundles filters kabhi galat products dikha sakte hain agar query/filter logic drift kare.
+   - Verify DB -> backend query -> API response -> frontend rendering.
+
+3. Frontend-only filtering risk
+   - Filtering backend/API par honi chahiye jahan possible ho; frontend-only filtering se bugs/regressions hotay hain.
+
+4. Admin data validation consistency
+   - Admin create/edit/bulk upload ko canonical gender/type/size save karna chahiye.
+   - Invalid/mixed values reject ya normalize hone chahiye.
+
+5. Stale static/demo content risk
+   - src/data/products.ts aur kuch homepage/content defaults me old perfume sizes/examples ho sakte hain.
+   - Live catalog truth: attars only right now; perfume examples ko carefully handle karo.
+
+6. Multi-size legacy infrastructure
+   - Codebase me size-pricing/CSV columns 3ml/6ml/12ml/50ml tak support karte hain for legacy/import compatibility.
+   - Business rule still: Attar 12ml, Perfume 50ml. Legacy support ko canonical defaults override nahi karne dena.
+
+7. Local DB env caveat
+   - .env may point to production DB; local commands need correct env. Be careful before running migrations/seeds.
+
+8. Build/test operational caveats
+   - Dev server running ho to Prisma DLL lock ki wajah se build/ prisma generate me EPERM aa sakta hai.
+   - Mutation-heavy Playwright tests live production DB par mat chalana.
+
+AREAS TO CHECK WHEN TOUCHING PRODUCT/SIZE/CATEGORY LOGIC
+--------------------------------------------------------
+- src/lib/normalize.ts
+- src/lib/size-pricing.ts
+- src/lib/product-types.ts
+- src/lib/csv-parser.ts
+- src/lib/csv-normalize.ts
+- src/components/admin/ProductForm.tsx
+- src/components/admin/ProductTypeSelector.tsx
+- src/components/admin/ProductEditWrapper.tsx
+- src/app/admin/(protected)/products/bulk-upload/page.tsx
+- src/app/shop/ShopProductCard.tsx
+- src/components/ProductCard.tsx
+- src/components/QuickViewModal.tsx
+- src/components/CartSidebar.tsx
+- src/context/CartContext.tsx
+- src/lib/order-pricing.ts
+- src/data/products.ts (demo/static)
+- src/lib/homepage-content.ts
+- .opencode/memory.md / .opencode/rules.md
+
+STATUS NOTE
+-----------
+This file is a working issue log requested by user. It should be updated whenever a recurring catalog/size/filter issue is found or fixed.

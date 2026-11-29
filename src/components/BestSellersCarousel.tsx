@@ -153,7 +153,8 @@ export default function BestSellersCarousel({ products }: BestSellersCarouselPro
               >
                 <span className="w-2 h-2 rounded-full bg-muted-foreground/30 group-hover:bg-gold transition-colors" />
               </button>
-            ))}
+
+))}
           </div>
         </div>
       </div>

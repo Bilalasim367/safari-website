@@ -17,13 +17,13 @@ const OPTIONS: { type: ProductType; label: string; description: string; icon: Re
   {
     type: 'perfume',
     label: 'Perfume',
-    description: 'Spray fragrances — 30ml, 50ml, 100ml variants with EDP, Parfum, or EDT concentrations.',
+    description: 'Spray fragrances — 50ml bottles with EDP, Parfum, or EDT concentrations.',
     icon: <FlaskRound className="h-10 w-10" />,
   },
   {
     type: 'attar',
     label: 'Attar',
-    description: 'Concentrated oil-based fragrances — 3ml, 4ml, 6ml variants with roll-on, stick, or premium packaging.',
+    description: 'Concentrated oil-based fragrances — 12ml bottles with roll-on, stick, or premium packaging.',
     icon: <Droplets className="h-10 w-10" />,
   },
 ]

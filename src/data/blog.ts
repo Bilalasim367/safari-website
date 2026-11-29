@@ -47,7 +47,7 @@ export const blogPosts: BlogPost[] = [
         type: 'ul',
         items: [
           'Match the scent family to your style: fresh aquatics like [Acqua Di Gio Profondo Elixir By Armani](/shop/acqua-di-gio-profondo-elixir-by-armani) suit daytime, while woody spices like [Spicebomb By Viktor & Rolf](/shop/spicebomb-by-viktor-rolf) shine in the evening.',
-          'Check the size: most perfumes at Safari start at PKR 250 for a 3ml tester and scale up to 50ml bottles, so you can try before you commit.',
+          'Check the size: Safari attars are available in 12ml bottles, so you get a consistent size that is easy to carry and gift.',
           'Read the notes (top, heart, base) listed on the product page — they tell you how the scent will develop through the day.',
         ],
       },
@@ -132,7 +132,7 @@ export const blogPosts: BlogPost[] = [
           'Do not overspray "on the fabric" as a habit — oils can stain light clothing. One spray on the collar line is enough.',
           'Store bottles away from sunlight, heat, and bathroom humidity. Light and heat degrade fragrance oils quickly.',
           'Try layering: apply an attar first, then a matching perfume spray over it. Oils anchor sprays beautifully.',
-          'Carry a 3ml tester for touch-ups. At PKR 250 for most testers, it is the cheapest longevity upgrade you can buy.',
+          'Carry your 12ml attar bottle for touch-ups. Its compact size makes it the easiest longevity upgrade you can keep with you.',
         ],
       },
       {

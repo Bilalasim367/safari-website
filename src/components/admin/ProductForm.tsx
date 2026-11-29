@@ -19,74 +19,10 @@ import { useImageUpload } from '@/hooks/useImageUpload'
 import { defaultSizeForType } from '@/lib/normalize'
 import { ArrowLeft, Plus, X, Trash2, Upload } from '@/lib/lucide-icons'
 
-const SELLING_PRICE_FIELDS = [
-  { key: 'price3mlOnline', size: '3ml' },
-  { key: 'price6mlOnline', size: '6ml' },
+const ALL_SELLING_PRICE_FIELDS = [
   { key: 'price12mlOnline', size: '12ml' },
   { key: 'price50mlOnline', size: '50ml' },
 ] as const
-
-const defaultFormState: AdminProductFormValues = {
-  name: '',
-  slug: '',
-  price: 0,
-  originalPrice: null,
-  description: '',
-  image: '',
-  images: [],
-  categorySlug: 'men',
-  size: '50ml',
-  sizePrices: [
-    { size: '30ml', price: 0, originalPrice: null },
-    { size: '50ml', price: 0, originalPrice: null },
-    { size: '100ml', price: 0, originalPrice: null },
-  ],
-  fragranceFamily: null,
-  rating: 0,
-  reviewCount: 0,
-  notesTop: [],
-  notesHeart: [],
-  notesBase: [],
-  inStock: true,
-  isBestseller: false,
-  isNew: false,
-  productId: null,
-  gender: 'Unisex',
-  type: null,
-  season: null,
-  bestTime: null,
-  impressionOf: null,
-  shortDescription: null,
-  longDescription: null,
-  tags: null,
-  sizesAvailable: '3ml,6ml,12ml,50ml',
-  price3mlPhysical: null,
-  price6mlPhysical: null,
-  price12mlPhysical: null,
-  price50mlPhysical: null,
-  price3mlOnline: null,
-  price6mlOnline: null,
-  price12mlOnline: null,
-  price50mlOnline: null,
-  currency: 'PKR',
-  oilPricePer100g: null,
-  supplier: null,
-  isFeatured: false,
-  isActive: true,
-  displayOrder: 0,
-  stockStatus: 'in_stock',
-  imageFolder: null,
-  metaTitle: null,
-  metaDescription: null,
-  concentration: null,
-  bottleStyle: null,
-  longevity: null,
-  sillage: null,
-  applicatorType: null,
-  origin: null,
-  ingredients: null,
-  notes: null,
-}
 
 const tabs = [
   { key: 'pricing', label: 'Pricing' },
@@ -239,13 +175,27 @@ export default function ProductForm({ initialData, mode, productId, productType 
   const [saving, setSaving] = useState(false)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
 
+  const canonicalType = productType === 'perfume' ? 'Perfume' : 'Attar'
+  const defaultSize = defaultSizeForType(canonicalType)
+  const allowedSizes = canonicalType === 'Perfume' ? ['50ml'] : ['12ml', '50ml']
+  const defaultSizesAvailable = allowedSizes.join(',')
+
+  const defaultFormState: AdminProductFormValues = {
+    name: '', slug: '', price: 0, originalPrice: null, description: '', image: '', images: [],
+    categorySlug: 'men', size: defaultSize, sizePrices: [{ size: defaultSize, price: 0, originalPrice: null }],
+    fragranceFamily: null, rating: 0, reviewCount: 0, notesTop: [], notesHeart: [], notesBase: [],
+    inStock: true, isBestseller: false, isNew: false, productId: null, gender: 'Unisex', type: canonicalType,
+    season: null, bestTime: null, impressionOf: null, shortDescription: null, longDescription: null, tags: null,
+    sizesAvailable: defaultSizesAvailable, price3mlPhysical: null, price6mlPhysical: null, price12mlPhysical: null, price50mlPhysical: null,
+    price3mlOnline: null, price6mlOnline: null, price12mlOnline: null, price50mlOnline: null, currency: 'PKR', oilPricePer100g: null,
+    supplier: null, isFeatured: false, isActive: true, displayOrder: 0, stockStatus: 'in_stock', imageFolder: null,
+    metaTitle: null, metaDescription: null, concentration: null, bottleStyle: null, longevity: null, sillage: null,
+    applicatorType: null, origin: null, ingredients: null, notes: null,
+  }
+
   const form = useForm<AdminProductFormValues>({
     resolver: zodResolver(AdminProductSchema),
-    defaultValues: initialData || {
-      ...defaultFormState,
-      type: productType === 'perfume' ? 'Perfume' : 'Attar',
-      size: productType === 'perfume' ? '50ml' : '12ml',
-    },
+    defaultValues: initialData || defaultFormState,
   })
 
   const autoSlug = (name: string) => {
@@ -331,10 +281,12 @@ export default function ProductForm({ initialData, mode, productId, productType 
   const notesHeart = form.watch('notesHeart')
   const notesBase = form.watch('notesBase')
   const galleryImages = form.watch('images')
-  const defaultSellingSize = defaultSizeForType(form.watch('type'))
+  const watchedType = form.watch('type') || canonicalType
+  const isPerfumeProduct = (watchedType || '').toLowerCase().includes('perfume')
+  const activeAllowedSizes = isPerfumeProduct ? ['50ml'] : ['12ml', '50ml']
+  const activeSellingFields = ALL_SELLING_PRICE_FIELDS.filter((f) => activeAllowedSizes.includes(f.size))
+  const defaultSellingSize = defaultSizeForType(watchedType)
   const sellingPriceValues = {
-    price3mlOnline: form.watch('price3mlOnline'),
-    price6mlOnline: form.watch('price6mlOnline'),
     price12mlOnline: form.watch('price12mlOnline'),
     price50mlOnline: form.watch('price50mlOnline'),
   }
@@ -433,7 +385,7 @@ export default function ProductForm({ initialData, mode, productId, productType 
                       the base price is used for the default size ({defaultSellingSize}).
                     </p>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                      {SELLING_PRICE_FIELDS.map((field) => (
+                      {activeSellingFields.map((field) => (
                         <div key={field.key} className="space-y-2">
                           <Label htmlFor={field.key}>{field.size}</Label>
                           <Input
@@ -442,10 +394,10 @@ export default function ProductForm({ initialData, mode, productId, productType 
                             min="0"
                             step="1"
                             placeholder="—"
-                            value={sellingPriceValues[field.key] ?? ''}
+                            value={sellingPriceValues[field.key as keyof typeof sellingPriceValues] ?? ''}
                             onChange={(e) =>
                               form.setValue(
-                                field.key,
+                                field.key as 'price12mlOnline' | 'price50mlOnline',
                                 e.target.value ? Number(e.target.value) : null
                               )
                             }
@@ -463,9 +415,9 @@ export default function ProductForm({ initialData, mode, productId, productType 
                           toast.error('Enter a base price first')
                           return
                         }
-                        const target = SELLING_PRICE_FIELDS.find((f) => f.size === defaultSellingSize)
+                        const target = activeSellingFields.find((f) => f.size === defaultSellingSize)
                         if (!target) return
-                        form.setValue(target.key, Math.round(base))
+                        form.setValue(target.key as 'price12mlOnline' | 'price50mlOnline', Math.round(base))
                         toast.success(`Set ${target.size} price to ${Math.round(base)}`)
                       }}
                     >

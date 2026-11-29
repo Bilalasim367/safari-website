@@ -198,10 +198,14 @@ export async function POST(request: Request) {
     }
 
     if (created > 0 || updated > 0) {
+      // Invalidate all storefront surfaces that show product data/prices.
+      revalidateTag('shop-products', 'max');
       revalidateTag('shop-products', { expire: 0 });
-      revalidatePath('/', 'page');
-      revalidatePath('/shop', 'page');
+      revalidatePath('/', 'layout');
+      revalidatePath('/');
+      revalidatePath('/shop');
       revalidatePath('/shop/[slug]', 'page');
+      revalidatePath('/collections');
     }
 
     return NextResponse.json({

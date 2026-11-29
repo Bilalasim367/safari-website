@@ -1,4 +1,4 @@
-import { defaultSizeForType } from './normalize';
+import { allowedSizesForType, canonicalProductType, defaultSizeForType, isTesterProduct, normalizeProductSize } from './normalize';
 
 /**
  * Authoritative storefront size pricing.
@@ -7,9 +7,12 @@ import { defaultSizeForType } from './normalize';
  * correct source for a per-size price. `price*Physical` are shop/wholesale
  * cost, `sizePrices` JSON mirrors those cost prices, and the base `price`
  * column is a stale bulk-import artifact that matches no size.
+ *
+ * Business rule: Attar = 12ml default with optional 50ml toggle. Perfume = 50ml.
+ * Tester products keep their declared 5ml size.
  */
 
-export const SIZE_ORDER = ['3ml', '6ml', '12ml', '50ml'] as const;
+export const SIZE_ORDER = ['5ml', '12ml', '50ml'] as const;
 
 export type SizeOption = {
   size: string;
@@ -29,14 +32,12 @@ export type SizePriceFields = {
 };
 
 const COLUMN_BY_SIZE: Record<string, keyof SizePriceFields> = {
-  '3ml': 'price3mlOnline',
-  '6ml': 'price6mlOnline',
   '12ml': 'price12mlOnline',
   '50ml': 'price50mlOnline',
 };
 
 function normalizeSize(raw: string): string {
-  return raw.trim().toLowerCase().replace(/\s+/g, '');
+  return normalizeProductSize(raw);
 }
 
 function toPositiveInt(value: unknown): number | null {
@@ -89,30 +90,46 @@ function sortSizes(sizes: string[]): string[] {
   });
 }
 
+function isTesterLike(product: SizePriceFields | null | undefined): boolean {
+  return isTesterProduct({ size: product?.size, type: product?.type });
+}
+
+function allowedSizes(product: SizePriceFields | null | undefined): string[] {
+  if (isTesterLike(product)) {
+    const declared = normalizeSize(product?.size || '5ml') || '5ml';
+    return [declared];
+  }
+  return allowedSizesForType(product?.type);
+}
+
 export function resolveSizeOptions(
   product: SizePriceFields | null | undefined
 ): SizeOption[] {
-  // Only the volume this product actually sells is offered. Legacy catalog rows
-  // declare 3ml/6ml/12ml/50ml for every product, but only its own `size` (12ml
-  // across the current catalog) is on sale — the other volumes are not, so they
-  // must never appear as selectable options or be advertised anywhere.
-  const soldSize =
-    normalizeSize(product?.size || '') ||
-    normalizeSize(defaultSizeForType(product?.type));
-
+  const allowed = allowedSizes(product);
+  const basePrice = toPositiveInt(product?.price);
   const options: SizeOption[] = [];
-  for (const size of resolveDeclaredSizes(product)) {
-    if (size !== soldSize) continue;
+
+  const defaultSize = normalizeSize(defaultSizeForType(product?.type));
+  for (const size of sortSizes(allowed)) {
     const column = COLUMN_BY_SIZE[size];
     const priced = column ? toPositiveInt(product?.[column]) : null;
-    // A size with no online retail price is NOT sellable, and must never be
-    // priced from the base `price` column. That column is a stale bulk-import
-    // artifact matching no real volume, so falling back to it here would sell a
-    // 6ml attar at whatever figure the importer happened to leave behind.
-    // No price means no option: the size simply does not appear.
-    if (priced === null) continue;
-    options.push({ size, label: formatLabel(size), price: priced });
+    const isDefault = size === defaultSize || allowed.length === 1;
+    // Default size can fall back to base price; optional sizes must have an explicit price.
+    const price = priced ?? (isDefault ? basePrice : null);
+    if (price === null) continue;
+    options.push({ size, label: formatLabel(size), price });
   }
+
+  // Tester or legacy single-size products with an unrecognized size.
+  if (options.length === 0) {
+    const fallbackSize = normalizeSize(product?.size || '') || normalizeSize(defaultSizeForType(product?.type));
+    const column = COLUMN_BY_SIZE[fallbackSize];
+    const price = (column ? toPositiveInt(product?.[column]) : null) ?? basePrice;
+    if (fallbackSize && price !== null) {
+      options.push({ size: fallbackSize, label: formatLabel(fallbackSize), price });
+    }
+  }
+
   return options;
 }
 
@@ -190,11 +207,7 @@ export type ResolvedOnlinePrices = {
   price50mlOnline: number | null;
 };
 
-type OnlineColumn =
-  | 'price3mlOnline'
-  | 'price6mlOnline'
-  | 'price12mlOnline'
-  | 'price50mlOnline';
+type OnlineColumn = 'price12mlOnline' | 'price50mlOnline';
 
 /**
  * The four online (retail) price columns, resolved for writing to the DB.
@@ -215,31 +228,35 @@ export function resolveOnlinePrices(
     price?: number | null;
     type?: string | null;
     size?: string | null;
+    name?: string | null;
+    slug?: string | null;
   }
 ): ResolvedOnlinePrices {
+  const tester = isTesterProduct(input);
+  const canonicalType = canonicalProductTypeForPricing(input.type);
   const resolved: ResolvedOnlinePrices = {
-    price3mlOnline: toPositiveInt(input.price3mlOnline),
-    price6mlOnline: toPositiveInt(input.price6mlOnline),
-    price12mlOnline: toPositiveInt(input.price12mlOnline),
-    price50mlOnline: toPositiveInt(input.price50mlOnline),
+    price3mlOnline: null,
+    price6mlOnline: null,
+    price12mlOnline: tester ? null : toPositiveInt(input.price12mlOnline),
+    price50mlOnline: tester ? null : toPositiveInt(input.price50mlOnline),
   };
+
+  // Enforce business rule by type.
+  if (!tester && canonicalType === 'Perfume') {
+    resolved.price12mlOnline = null;
+  }
 
   const base = toPositiveInt(input.price);
   if (base === null) return resolved;
 
-  const column = getSoldColumn(input);
-  if (!column) return resolved;
-
-  // Only fill the sold volume's own column — an explicit per-size value for
-  // that volume is never overwritten, and no other volume is ever priced.
-  if (resolved[column] === null) resolved[column] = base;
+  const preferred = normalizeSize(input.size || defaultSizeForType(input.type));
+  const allowed = tester ? [] : (canonicalType === 'Attar' ? ['12ml', '50ml'] : ['50ml']);
+  const target = allowed.includes(preferred) ? preferred : allowed[0];
+  const column = target ? (COLUMN_BY_SIZE[target] as OnlineColumn | undefined) : undefined;
+  if (column && resolved[column] === null) resolved[column] = base;
   return resolved;
 }
 
-/** The online-price column for the volume this product actually sells. */
-function getSoldColumn(
-  input: OnlinePriceFields & { type?: string | null; size?: string | null }
-): OnlineColumn | null {
-  const size = normalizeSize(input.size || defaultSizeForType(input.type));
-  return (COLUMN_BY_SIZE[size] as OnlineColumn | undefined) ?? null;
+function canonicalProductTypeForPricing(t: string | null | undefined): 'Attar' | 'Perfume' {
+  return canonicalProductType(t);
 }

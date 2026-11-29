@@ -337,10 +337,13 @@ export async function POST(request: Request) {
 
     // An import creates/updates products the storefront already caches.
     if (mode === 'import' && (created > 0 || updated > 0)) {
+      revalidateTag('shop-products', 'max');
       revalidateTag('shop-products', { expire: 0 });
-      revalidatePath('/', 'page');
-      revalidatePath('/shop', 'page');
+      revalidatePath('/', 'layout');
+      revalidatePath('/');
+      revalidatePath('/shop');
       revalidatePath('/shop/[slug]', 'page');
+      revalidatePath('/collections');
     }
 
     return NextResponse.json({

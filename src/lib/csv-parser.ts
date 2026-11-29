@@ -22,12 +22,8 @@ export interface CsvRow {
   price: string;
   original_price: string;
   images: string;
-  price_3ml_physical: string;
-  price_6ml_physical: string;
   price_12ml_physical: string;
   price_50ml_physical: string;
-  price_3ml_online: string;
-  price_6ml_online: string;
   price_12ml_online: string;
   price_50ml_online: string;
   currency: string;
@@ -192,12 +188,8 @@ function emptyCsvRow(): CsvRow {
     price: '',
     original_price: '',
     images: '',
-    price_3ml_physical: '',
-    price_6ml_physical: '',
     price_12ml_physical: '',
     price_50ml_physical: '',
-    price_3ml_online: '',
-    price_6ml_online: '',
     price_12ml_online: '',
     price_50ml_online: '',
     currency: '',
@@ -225,18 +217,14 @@ export function transformRow(row: CsvRow, existingSlugs: Set<string>): Transform
 
   const gender = normalizeGender(row.gender);
   const type = normalizeTypeLoose(row.type);
-  const sizesAvailable = row.sizes_available?.trim() || '3ml,6ml,12ml,50ml';
+  const sizesAvailable = row.sizes_available?.trim() || defaultSizeForType(type);
 
-  const p3p = toInt(row.price_3ml_physical);
-  const p6p = toInt(row.price_6ml_physical);
   const p12p = toInt(row.price_12ml_physical);
   const p50p = toInt(row.price_50ml_physical);
-  const p3o = toInt(row.price_3ml_online);
-  const p6o = toInt(row.price_6ml_online);
   const p12o = toInt(row.price_12ml_online);
   const p50o = toInt(row.price_50ml_online);
 
-  const allPrices = [p3p, p6p, p12p, p50p, p3o, p6o, p12o, p50o].filter((p): p is number => p !== null);
+  const allPrices = [p12p, p50p, p12o, p50o].filter((p): p is number => p !== null);
   const lowestPrice = allPrices.length > 0 ? Math.min(...allPrices) : 0;
   // An explicit selling price column wins; otherwise the base `price` mirrors
   // the cheapest volume, as before.
@@ -250,8 +238,6 @@ export function transformRow(row: CsvRow, existingSlugs: Set<string>): Transform
       : row.is_active.toLowerCase() === 'true';
 
   const sizePricesArr: { size: string; price: number }[] = [];
-  if (p3p !== null) sizePricesArr.push({ size: '3ml', price: p3p });
-  if (p6p !== null) sizePricesArr.push({ size: '6ml', price: p6p });
   if (p12p !== null) sizePricesArr.push({ size: '12ml', price: p12p });
   if (p50p !== null) sizePricesArr.push({ size: '50ml', price: p50p });
 
@@ -273,12 +259,12 @@ export function transformRow(row: CsvRow, existingSlugs: Set<string>): Transform
     longDescription: row.long_description?.trim() || null,
     tags: row.tags?.trim() || null,
     sizesAvailable,
-    price3mlPhysical: p3p,
-    price6mlPhysical: p6p,
+    price3mlPhysical: null,
+    price6mlPhysical: null,
     price12mlPhysical: p12p,
     price50mlPhysical: p50p,
-    price3mlOnline: p3o,
-    price6mlOnline: p6o,
+    price3mlOnline: null,
+    price6mlOnline: null,
     price12mlOnline: p12o,
     price50mlOnline: p50o,
     currency: row.currency?.trim() || 'PKR',

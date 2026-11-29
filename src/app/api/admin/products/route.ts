@@ -96,10 +96,13 @@ export async function POST(request: Request) {
       },
     });
 
+    revalidateTag('shop-products', 'max');
     revalidateTag('shop-products', { expire: 0 });
-    revalidatePath('/', 'page');
-    revalidatePath('/shop', 'page');
+    revalidatePath('/', 'layout');
+    revalidatePath('/');
+    revalidatePath('/shop');
     revalidatePath('/shop/[slug]', 'page');
+    revalidatePath('/collections');
     return NextResponse.json({ success: true, product: { id: product.id, name: product.name } });
   } catch (error) {
     console.error('Error:', error);
@@ -153,10 +156,13 @@ export async function PUT(request: Request) {
 
     await prisma.product.update({ where: { id }, data: updateData });
 
+    revalidateTag('shop-products', 'max');
     revalidateTag('shop-products', { expire: 0 });
-    revalidatePath('/', 'page');
-    revalidatePath('/shop', 'page');
+    revalidatePath('/', 'layout');
+    revalidatePath('/');
+    revalidatePath('/shop');
     revalidatePath('/shop/[slug]', 'page');
+    revalidatePath('/collections');
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error:', error);
@@ -183,10 +189,13 @@ export async function DELETE(request: Request) {
       data: { isActive: false },
     });
 
+    revalidateTag('shop-products', 'max');
     revalidateTag('shop-products', { expire: 0 });
-    revalidatePath('/', 'page');
-    revalidatePath('/shop', 'page');
+    revalidatePath('/', 'layout');
+    revalidatePath('/');
+    revalidatePath('/shop');
     revalidatePath('/shop/[slug]', 'page');
+    revalidatePath('/collections');
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error:', error);

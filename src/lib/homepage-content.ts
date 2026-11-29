@@ -336,7 +336,7 @@ export const DEFAULT_LAUNCH_BANNER = {
   headingLine2: "Signature Scent",
   description:
     "A fresh drop of long-lasting fragrances crafted for everyday elegance. Limited stock — once they're gone, they're gone.",
-  highlights: ["31 New Perfumes", "4 Collections", "30ml & 50ml Bottles", "Limited-Time Prices"],
+  highlights: ["Premium Attars", "Curated Collections", "12ml Bottles", "Limited-Time Prices"],
   primaryLabel: "Explore New Launch",
   primaryHref: "/shop",
   secondaryLabel: "View Launch Deals",
@@ -407,7 +407,7 @@ export const DEFAULT_COLLECTIONS = {
       id: "perfumes",
       title: "Perfumes Collection",
       count: "264 Products",
-      description: "Designer-inspired sprays in 30ml, 50ml and 100ml sizes.",
+      description: "Designer-inspired sprays in 50ml bottles.",
       tags: ["Men's Perfumes", "Women's Perfumes", "Woody"],
       cta: "Shop Perfumes Now",
       href: "/shop?type=perfume",

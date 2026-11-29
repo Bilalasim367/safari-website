@@ -39,7 +39,7 @@ export default function ProductEditWrapper({ productType }: { productType: 'perf
                 price: sp.price,
                 originalPrice: sp.originalPrice ?? null,
               }))
-            : [{ size: '30ml', price: 0, originalPrice: null }, { size: '50ml', price: 0, originalPrice: null }, { size: '100ml', price: 0, originalPrice: null }],
+            : [{ size: defaultSizeForType(p.type || productType), price: 0, originalPrice: null }],
           fragranceFamily: p.fragranceFamily || null,
           rating: p.rating ?? 0,
           reviewCount: p.reviewCount ?? 0,
@@ -58,7 +58,7 @@ export default function ProductEditWrapper({ productType }: { productType: 'perf
           shortDescription: p.shortDescription || null,
           longDescription: p.longDescription || null,
           tags: p.tags || null,
-          sizesAvailable: p.sizesAvailable || '3ml,6ml,12ml,50ml',
+          sizesAvailable: p.sizesAvailable || defaultSizeForType(p.type || productType),
           price3mlPhysical: p.price3mlPhysical ?? null,
           price6mlPhysical: p.price6mlPhysical ?? null,
           price12mlPhysical: p.price12mlPhysical ?? null,

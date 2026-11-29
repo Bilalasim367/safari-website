@@ -36,23 +36,38 @@ HISTORICAL and NO LONGER TRUE.**
 
 ---
 
-# ⚖️ VOLUME STANDARDS (CRITICAL — 2026-09-17)
-**Attars = 12ml only. Perfumes = 50ml only.**
-- This is the canonical rule for the WHOLE project. Do not change these defaults
-  without an explicit user request.
-- `defaultSizeForType(type)` in `src/lib/normalize.ts` returns `'12ml'` for
-  `Attar` and `'50ml'` for `Perfume`. It is the single source of truth.
-- Currently the store shows **only Attars (12ml)**. Perfumes (50ml) will be added
-  later via phpMyAdmin / bulk upload (`scripts/seed-perfumes.sql` templates).
-- Never hardcode a size fallback (e.g. `'50ml'`) in a cart/add-to-cart handler.
-  If the product `type` is unknown at that point, default to `'12ml'` (attar).
-- PDP tab label: `Notes` (was `Attar Notes`) + new `Details` tab.
-  Attar details: origin / applicatorType / ingredients.
-  Perfume details: concentration / bottleStyle / longevity / sillage.
-  Both: fragranceFamily / gender / season / bestTime.
+# ⚖️ CATALOG & VOLUME STANDARDS (CRITICAL — 2026-09-17, reinforced 2026-11-29)
+
+## Current catalog truth
+- **Abhi website par tamam products ATTARS hain** (brand ke apne perfumes ke ilawa koi perfume live nahi hai).
+- **Perfumes admin panel se khud add kiye jayenge** jab business ready ho. Koi bhi dummy/perfume product auto-add mat karo.
+- Isliye storefront, filters, collections, defaults, aur content ko is haqeeqat ke mutabiq rakhna hai: attars primary hain.
+
+## Size rule — single source of truth
+- **Attar = 12ml only.**
+- **Perfume = 50ml only.**
+- Ye rule poori project me canonical hai. Bina explicit user request ke change mat karo.
+- `defaultSizeForType(type)` in `src/lib/normalize.ts` returns `'12ml'` for `Attar` and `'50ml'` for `Perfume`. **Is function ko hi size default ka source use karo.**
+- Kisi bhi cart/add-to-cart/API/form/import/default me size hardcode mat karo (`'50ml'`, `'30ml'`, `'100ml'`, `'3ml'`, `'6ml'` etc.) jab product type known ho.
+- Agar type unknown ho aur fallback zaroori ho, **attar-safe fallback `'12ml'`** use karo — lekin pehle type resolve karne ki koshish karo.
+- Admin/product forms, CSV import, bulk upload, seed scripts, homepage/content copy, product cards, PDP, cart, checkout, order pricing — sab jagah isi rule ko follow hona chahiye.
+
+## Recurring regression guardrail (DO NOT REPEAT)
+- Ye masla bar bar aa raha hai: koi edit karte waqt size/type defaults wapas 30ml/50ml/100ml ya mixed multi-size values par chale jate hain.
+- **Har edit se pehle aur baad me check karo:**
+  1. `src/lib/normalize.ts` -> `defaultSizeForType` unchanged/correct.
+  2. `src/lib/size-pricing.ts` / product form / CSV parser / bulk upload / cart handlers me attar default `12ml` aur perfume default `50ml` hi rahe.
+  3. Koi naya hardcoded perfume size (`30ml`, `100ml`, `60ml`) ya attar multi-size default (`3ml`, `4ml`, `6ml`) introduce na ho.
+  4. Agar UI copy me sizes likhe hon, wo is rule ke mutabiq hon (Attar 12ml, Perfume 50ml).
+- Agar koi feature multi-size support maange, pehle user se explicit confirmation lo; warna canonical 12ml/50ml rule enforce karo.
+
+## Existing product-detail behavior
+- PDP tab label: `Notes` (was `Attar Notes`) + `Details` tab.
+  - Attar details: origin / applicatorType / ingredients.
+  - Perfume details: concentration / bottleStyle / longevity / sillage.
+  - Both: fragranceFamily / gender / season / bestTime.
 - Announcement bar in header is STATIC ("FREE SHIPPING ON COD") — no sliding.
-- Header top socials render `/instagram.svg`, `/facebook.svg`, `/tiktok.svg`
-  via `<img>` (same as Footer).
+- Header top socials render `/instagram.svg`, `/facebook.svg`, `/tiktok.svg` via `<img>` (same as Footer).
 
 # Project Information
 

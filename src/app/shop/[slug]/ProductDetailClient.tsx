@@ -1,14 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ShopProductCard from "@/app/shop/ShopProductCard";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
-import { defaultSizeForType } from "@/lib/normalize";
+import { defaultSizeForType, normalizeProductSize } from "@/lib/normalize";
 import {
   findSizeOption,
+  resolveDefaultSize,
   resolveSizeOptions,
   type SizeOption,
 } from "@/lib/size-pricing";
@@ -155,12 +156,14 @@ export default function ProductDetailClient({
   const [expanded, setExpanded] = useState(false);
 
   const sizeOptions: SizeOption[] = resolveSizeOptions(product);
-  // Start on the volume this product actually sells. Deriving this from a
-  // type-based default could open a 12ml product on 50ml whenever more than
-  // one option exists, and made the first render depend on pricing logic that
-  // can differ between the server HTML and a cached client chunk.
-  const [selectedSize, setSelectedSize] = useState<string>(
-    () => product.size?.trim() || "12ml"
+  const [selectedSize, setSelectedSize] = useState<string>(() => {
+    const def = resolveDefaultSize(sizeOptions, product);
+    return def || normalizeProductSize(product.size?.trim() || defaultSizeForType(product.type));
+  });
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
   );
 
   const router = useRouter();
@@ -208,13 +211,11 @@ export default function ProductDetailClient({
   const displayOriginalPrice = product?.originalPrice;
 
   const sizeLabel = isAttar ? "Size" : "Volume";
-  // Only the one volume actually on sale is offered (12ml across this catalog).
-  // The selector stays visible so the sold volume is explicit, but the other
-  // declared volumes are never rendered as buttons.
-  const hasSizeOptions = sizeOptions.length > 0;
+  const showSizeSelector = hydrated && sizeOptions.length > 1;
 
   const genderDisplay = product.gender?.trim() || "Unisex";
   const sizeDisplay = effectiveSize.toUpperCase();
+  const singleSizeLabel = sizeOptions[0]?.label || sizeDisplay;
   const categoryDisplay = product.category?.name?.trim() || "";
   const typeDisplay = isAttar ? "Attar" : "Perfume";
   const categoryFromSlug = product.categorySlug
@@ -263,9 +264,9 @@ export default function ProductDetailClient({
 
   const infoChips = [
     { icon: "👫", key: "GENDER", value: genderDisplay },
-    ...(hasSizeOptions
+    ...(showSizeSelector
       ? []
-      : [{ icon: "📦", key: sizeLabel.toUpperCase(), value: sizeDisplay }]),
+      : [{ icon: "📦", key: sizeLabel.toUpperCase(), value: singleSizeLabel }]),
   ].filter((chip) => chip.value && String(chip.value).trim() !== "");
 
   const wishlisted = isWishlisted(product.id);
@@ -448,7 +449,7 @@ export default function ProductDetailClient({
                 )}
               </div>
 
-              {hasSizeOptions && (
+              {showSizeSelector ? (
                 <div className="mb-6">
                   <div className="flex items-baseline justify-between gap-3 mb-3">
                     <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#c9a873]">
@@ -461,7 +462,7 @@ export default function ProductDetailClient({
                   <div
                     role="radiogroup"
                     aria-label={sizeLabel}
-                    className="grid grid-cols-4 gap-2"
+                    className="grid grid-cols-2 gap-2 max-w-[360px]"
                   >
                     {sizeOptions.map((option) => {
                       const isActive = option.size === effectiveSize;
@@ -472,7 +473,7 @@ export default function ProductDetailClient({
                           role="radio"
                           aria-checked={isActive}
                           onClick={() => setSelectedSize(option.size)}
-                          className={`min-h-[56px] rounded-xl border px-2 py-2 flex flex-col items-center justify-center gap-0.5 transition-colors ${
+                          className={`min-h-[56px] rounded-xl border px-3 py-2 flex flex-col items-center justify-center gap-0.5 transition-colors ${
                             isActive
                               ? "border-[#B6965D] bg-[#B6965D]/15 text-[#c9a873]"
                               : "border-[#B6965D]/25 bg-[#161616] text-[#8a867f] hover:border-[#B6965D]/50 hover:text-[#c9a873]"
@@ -492,6 +493,11 @@ export default function ProductDetailClient({
                       );
                     })}
                   </div>
+                </div>
+              ) : (
+                <div className="mb-6 flex items-center gap-3">
+                  <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#c9a873]">{sizeLabel}</span>
+                  <span className="rounded-full border border-[#B6965D]/25 bg-[#161616] px-3 py-1.5 text-sm font-semibold text-white">{singleSizeLabel}</span>
                 </div>
               )}
 
@@ -836,7 +842,7 @@ export default function ProductDetailClient({
         <div className="flex items-center justify-between gap-3">
           <div className="flex-shrink-0">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c9a873]">
-              {hasSizeOptions ? `${sizeDisplay} · ${quantity} ×` : `Total · ${quantity} ×`}
+              {showSizeSelector ? `${sizeDisplay} · ${quantity} ×` : `Total · ${quantity} ×`}
             </p>
             <p className="text-lg font-bold text-white leading-tight">
               {displayPrice !== null ? `${currencySymbol} ${formatPrice(displayPrice * quantity)}` : "Unavailable"}

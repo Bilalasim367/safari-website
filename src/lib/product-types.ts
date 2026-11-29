@@ -1,5 +1,5 @@
-const ATTAR_SIZES = new Set(['3ml', '4ml', '6ml'])
-const PERFUME_SIZES = new Set(['30ml', '50ml', '100ml'])
+const ATTAR_SIZES = new Set(['12ml', '3ml', '4ml', '6ml'])
+const PERFUME_SIZES = new Set(['50ml', '30ml', '100ml', '60ml'])
 
 export type ProductCategoryType = 'attar' | 'perfume'
 

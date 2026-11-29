@@ -10,15 +10,15 @@ import { resolveOnlinePrices } from '@/lib/size-pricing';
 // Purge the cached storefront product listing so admin edits are visible
 // immediately, without waiting for the 5-minute revalidate window.
 function revalidateShopProducts() {
-  // `{ expire: 0 }` (not 'max') so the stale cached entry is NEVER served
-  // after an admin edit — the next request blocks until fresh data is fetched.
-  // 'max' served stale content for up to a year, which is why price/image
-  // changes never appeared on the storefront.
+  // Product prices/data appear in cached shop queries, ISR pages, and layout chrome.
+  // Use both tag invalidation and broad path invalidation for production safety.
+  revalidateTag('shop-products', 'max');
   revalidateTag('shop-products', { expire: 0 });
-  // Purge the ISR page caches too (homepage + shop list + every product detail).
-  revalidatePath('/', 'page');
-  revalidatePath('/shop', 'page');
+  revalidatePath('/', 'layout');
+  revalidatePath('/');
+  revalidatePath('/shop');
   revalidatePath('/shop/[slug]', 'page');
+  revalidatePath('/collections');
 }
 
 async function getAuth() {
@@ -244,7 +244,7 @@ export async function createProduct(data: ProductFormData) {
         shortDescription: data.shortDescription || null,
         longDescription: data.longDescription || null,
         tags: data.tags || null,
-        sizesAvailable: data.sizesAvailable || '3ml,6ml,12ml,50ml',
+        sizesAvailable: data.sizesAvailable || defaultSizeForType(data.type),
         price3mlPhysical: data.price3mlPhysical ?? null,
         price6mlPhysical: data.price6mlPhysical ?? null,
         price12mlPhysical: data.price12mlPhysical ?? null,
@@ -331,7 +331,7 @@ export async function updateProduct(id: string, data: ProductFormData) {
         shortDescription: data.shortDescription || null,
         longDescription: data.longDescription || null,
         tags: data.tags || null,
-        sizesAvailable: data.sizesAvailable || '3ml,6ml,12ml,50ml',
+        sizesAvailable: data.sizesAvailable || defaultSizeForType(data.type),
         price3mlPhysical: data.price3mlPhysical ?? null,
         price6mlPhysical: data.price6mlPhysical ?? null,
         price12mlPhysical: data.price12mlPhysical ?? null,

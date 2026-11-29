@@ -225,10 +225,13 @@ export async function POST(request: Request) {
 
       // Purge storefront caches so the new prices show up immediately.
       if (applied > 0) {
+        revalidateTag('shop-products', 'max');
         revalidateTag('shop-products', { expire: 0 });
-        revalidatePath('/', 'page');
-        revalidatePath('/shop', 'page');
+        revalidatePath('/', 'layout');
+        revalidatePath('/');
+        revalidatePath('/shop');
         revalidatePath('/shop/[slug]', 'page');
+        revalidatePath('/collections');
       }
     }
 

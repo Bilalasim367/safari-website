@@ -48,9 +48,9 @@ const SAMPLE_ROW = [
   'All Season', 'Evening', 'Ajmal', '12ml',
   'Rose, Saffron', 'Oud, Cedarwood', 'Musk, Amber, Sandalwood',
   'A luxurious rose wood attar', 'A premium blend of **rose** and **oud** with rich woody undertones.\n\nPerfect for evening wear.',
-  'men,oud,winter,impression,attar,perfume', '3ml,6ml,12ml,50ml',
-  '500', '900', '1500', '3500',
-  '450', '850', '1400', '3200',
+  'men,oud,winter,impression,attar,perfume', '12ml',
+  '', '', '1500', '',
+  '', '', '1400', '',
   'PKR', '2500', 'Ajmal Fragrances',
   'true', 'true', 'in_stock', 'products/rose-wood-by-ajmal', 'Rose Wood by Ajmal | Premium Attar', 'Buy Rose Wood attar by Ajmal',
 ];

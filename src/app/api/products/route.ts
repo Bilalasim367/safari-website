@@ -221,7 +221,7 @@ export async function POST(request: Request) {
         shortDescription: body.shortDescription || null,
         longDescription: body.longDescription || null,
         tags: body.tags || null,
-        sizesAvailable: body.sizesAvailable || '3ml,6ml,12ml,50ml',
+        sizesAvailable: body.sizesAvailable || (body.type === 'Perfume' ? '50ml' : '12ml'),
         price3mlPhysical: body.price3mlPhysical ?? null,
         price6mlPhysical: body.price6mlPhysical ?? null,
         price12mlPhysical: body.price12mlPhysical ?? null,
