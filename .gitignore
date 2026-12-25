@@ -89,3 +89,7 @@ next.zip
 
 # Database backups (customer data)
 /backups/
+
+# Previous and failed builds kept for rollback
+/.next.bak-*/
+/.next.failed-*/
