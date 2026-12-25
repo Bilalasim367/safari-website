@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma';
 import { cookies } from 'next/headers';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { verifyToken } from '@/lib/auth';
+import { can } from '@/lib/permissions';
 import { normalizeGender, normalizeType, defaultSizeForType } from '@/lib/normalize';
 import { resolveOnlinePrices } from '@/lib/size-pricing';
 
@@ -30,7 +31,7 @@ async function getAuth() {
 
 export async function getAdminProducts() {
   const auth = await getAuth();
-  if (!auth || auth.role !== 'admin') {
+  if (!auth || !can(auth.role, 'catalog:read')) {
     return { error: 'Unauthorized', products: [] };
   }
   
@@ -70,7 +71,7 @@ export async function getAdminProducts() {
 
 export async function getProductById(id: string) {
   const auth = await getAuth();
-  if (!auth || auth.role !== 'admin') {
+  if (!auth || !can(auth.role, 'catalog:read')) {
     return { error: 'Unauthorized', product: null };
   }
 
@@ -175,7 +176,7 @@ function makeProductId(id: string | null | undefined, index: number): string | n
 
 export async function createProduct(data: ProductFormData) {
   const auth = await getAuth();
-  if (!auth || auth.role !== 'admin') {
+  if (!auth || !can(auth.role, 'catalog:write')) {
     return { error: 'Unauthorized' };
   }
   
@@ -281,7 +282,7 @@ export async function createProduct(data: ProductFormData) {
 
 export async function updateProduct(id: string, data: ProductFormData) {
   const auth = await getAuth();
-  if (!auth || auth.role !== 'admin') {
+  if (!auth || !can(auth.role, 'catalog:write')) {
     return { error: 'Unauthorized' };
   }
   
@@ -369,7 +370,7 @@ export async function updateProduct(id: string, data: ProductFormData) {
 
 export async function deleteProduct(id: string) {
   const auth = await getAuth();
-  if (!auth || auth.role !== 'admin') {
+  if (!auth || !can(auth.role, 'catalog:write')) {
     return { error: 'Unauthorized' };
   }
   
@@ -388,7 +389,7 @@ export async function deleteProduct(id: string) {
 
 export async function updateProductPartial(id: string, data: Record<string, unknown>) {
   const auth = await getAuth();
-  if (!auth || auth.role !== 'admin') {
+  if (!auth || !can(auth.role, 'catalog:write')) {
     return { error: 'Unauthorized' };
   }
 
@@ -450,7 +451,7 @@ function uniqueProductIds(ids: string[]): string[] {
  */
 export async function setProductsPinned(ids: string[], pinned: boolean) {
   const auth = await getAuth();
-  if (!auth || auth.role !== 'admin') {
+  if (!auth || !can(auth.role, 'catalog:write')) {
     return { error: 'Unauthorized' };
   }
 
@@ -510,7 +511,7 @@ export async function setProductPinned(id: string, pinned: boolean) {
 /** Move a pinned product one place up/down within the pinned group. */
 export async function movePinnedProduct(id: string, direction: 'up' | 'down') {
   const auth = await getAuth();
-  if (!auth || auth.role !== 'admin') {
+  if (!auth || !can(auth.role, 'catalog:write')) {
     return { error: 'Unauthorized' };
   }
 
@@ -561,7 +562,7 @@ export async function movePinnedProduct(id: string, direction: 'up' | 'down') {
 
 export async function getBundlePickerProducts() {
   const auth = await getAuth();
-  if (!auth || auth.role !== 'admin') {
+  if (!auth || !can(auth.role, 'catalog:read')) {
     return { error: 'Unauthorized', products: [] };
   }
 
@@ -587,7 +588,7 @@ export async function getBundlePickerProducts() {
 
 export async function getAdminBundles() {
   const auth = await getAuth();
-  if (!auth || auth.role !== 'admin') {
+  if (!auth || !can(auth.role, 'catalog:read')) {
     return { error: 'Unauthorized', bundles: [] };
   }
 
@@ -616,7 +617,7 @@ export async function getAdminBundles() {
 
 export async function getBundleById(id: string) {
   const auth = await getAuth();
-  if (!auth || auth.role !== 'admin') {
+  if (!auth || !can(auth.role, 'catalog:read')) {
     return { error: 'Unauthorized', bundle: null };
   }
 
@@ -665,7 +666,7 @@ export async function createBundle(data: {
   productIds?: string[];
 }) {
   const auth = await getAuth();
-  if (!auth || auth.role !== 'admin') {
+  if (!auth || !can(auth.role, 'catalog:write')) {
     return { error: 'Unauthorized' };
   }
 
@@ -698,7 +699,7 @@ export async function createBundle(data: {
 
 export async function updateBundle(id: string, data: Record<string, unknown>) {
   const auth = await getAuth();
-  if (!auth || auth.role !== 'admin') {
+  if (!auth || !can(auth.role, 'catalog:write')) {
     return { error: 'Unauthorized' };
   }
 
@@ -733,7 +734,7 @@ export async function updateBundle(id: string, data: Record<string, unknown>) {
 
 export async function deleteBundle(id: string) {
   const auth = await getAuth();
-  if (!auth || auth.role !== 'admin') {
+  if (!auth || !can(auth.role, 'catalog:write')) {
     return { error: 'Unauthorized' };
   }
 

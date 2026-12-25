@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { randomUUID } from "crypto"
 import { mkdir, writeFile } from "fs/promises"
 import path from "path"
-import { requireAdmin, unauthorized } from "@/lib/admin-guard"
+import { requirePermission, unauthorized } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -26,7 +26,7 @@ const EXTENSIONS: Record<string, string> = {
  * does not have one configured).
  */
 export async function POST(request: Request) {
-  if (!(await requireAdmin())) return unauthorized()
+  if (!(await requirePermission("content:write"))) return unauthorized()
 
   let form: FormData
   try {

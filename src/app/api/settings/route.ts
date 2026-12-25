@@ -1,17 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { verifyToken } from "@/lib/auth";
-import { cookies } from "next/headers";
+import { requirePermission } from "@/lib/admin-guard";
 import { invalidateMetaSettings } from "@/lib/meta";
-
-async function requireAdmin() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("access_token")?.value;
-  if (!token) return null;
-  const auth = await verifyToken(token);
-  if (!auth || auth.role !== "admin") return null;
-  return auth;
-}
 
 const PIXEL_ID_PATTERN = /^\d{6,20}$/;
 
@@ -48,7 +38,7 @@ function maskSettings<T extends {
 
 export async function GET() {
   try {
-    const auth = await requireAdmin();
+    const auth = await requirePermission("settings:manage");
     if (!auth) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -70,7 +60,7 @@ export async function GET() {
 
 export async function PUT(request: Request) {
   try {
-    const auth = await requireAdmin();
+    const auth = await requirePermission("settings:manage");
     if (!auth) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

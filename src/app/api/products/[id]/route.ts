@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { verifyToken } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { normalizeGender, normalizeType } from "@/lib/normalize";
 import { cookies } from "next/headers";
 import { PUBLIC_PRODUCT_SELECT } from "@/lib/public-product";
@@ -46,7 +47,7 @@ export async function PUT(
 ) {
   try {
     const auth = await getAuth();
-    if (!auth || auth.role !== "admin") {
+    if (!auth || !can(auth.role, "catalog:write")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -101,7 +102,7 @@ export async function DELETE(
 ) {
   try {
     const auth = await getAuth();
-    if (!auth || auth.role !== "admin") {
+    if (!auth || !can(auth.role, "catalog:write")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

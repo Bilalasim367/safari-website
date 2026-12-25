@@ -8,6 +8,17 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Card } from "@/components/ui/card";
+import { toast } from "sonner";
+import AdminPager from "@/components/admin/AdminPager";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { ASSIGNABLE_ROLES } from "@/lib/permissions";
+
+const ROLE_HELP: Record<string, string> = {
+  customer: "Shops only, no dashboard",
+  viewer: "Can look, cannot change anything",
+  editor: "Products, bundles and homepage",
+  admin: "Full access",
+};
 
 interface User {
   id: string;
@@ -18,6 +29,7 @@ interface User {
   orders: number;
   totalSpent: number;
   status: string;
+  role: string;
   createdAt: string;
 }
 
@@ -28,52 +40,59 @@ export default function UsersPage() {
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
+  const [group, setGroup] = useState<"customers" | "team">("customers");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [counts, setCounts] = useState({ total: 0, active: 0, blocked: 0 });
+  const [reloadKey, setReloadKey] = useState(0);
+  const debouncedSearch = useDebouncedValue(searchTerm);
+
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
+    const params = new URLSearchParams({ group, page: String(page) });
+    if (debouncedSearch) params.set('q', debouncedSearch);
+    if (statusFilter) params.set('status', statusFilter);
 
     (async () => {
       try {
-        const res = await fetch('/api/admin/users');
+        const res = await fetch(`/api/admin/users?${params}`, { signal: controller.signal });
         const data = await res.json();
-        if (!cancelled && data.success) {
-          setUsers(data.users);
-        }
+        if (!data.success) throw new Error(data.message || 'Failed to load');
+        setUsers(data.users);
+        setTotalPages(data.totalPages);
+        setCounts(data.counts);
       } catch (err) {
+        if (controller.signal.aborted) return;
         console.error('Error fetching users:', err);
+        toast.error('Could not load the list. Please try again.');
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     })();
 
-    return () => { cancelled = true; };
-  }, []);
+    return () => controller.abort();
+  }, [group, page, debouncedSearch, statusFilter, reloadKey]);
 
-  const updateUserStatus = async (id: string, status: string) => {
+  const updateUser = async (id: string, patch: { status?: string; role?: string }) => {
     try {
       const res = await fetch('/api/admin/users', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status }),
+        body: JSON.stringify({ id, ...patch }),
       });
       const data = await res.json();
-      if (data.success) {
-        setUsers(users.map(u => u.id === id ? { ...u, status } : u));
-        if (selectedUser && selectedUser.id === id) {
-          setSelectedUser({ ...selectedUser, status });
-        }
+      if (!data.success) {
+        toast.error(data.message || 'Could not update this account');
+        return;
       }
+      toast.success('Account updated');
+      setSelectedUser((prev) => (prev && prev.id === id ? { ...prev, ...patch } : prev));
+      setReloadKey((key) => key + 1);
     } catch (err) {
       console.error('Error updating user:', err);
+      toast.error('Could not update this account');
     }
   };
-
-  const filteredUsers = users.filter((user) => {
-    const matchesSearch = 
-      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = !statusFilter || user.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
 
   if (loading) {
     return (
@@ -87,8 +106,23 @@ export default function UsersPage() {
     <div>
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-serif font-bold">Customers</h1>
-          <p className="text-muted-foreground mt-1">{users.length} total customers</p>
+          <h1 className="text-3xl font-serif font-bold">{group === "team" ? "Team" : "Customers"}</h1>
+          <p className="text-muted-foreground mt-1">
+            {counts.total} total {group === "team" ? "team members" : "customers"}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          {(["customers", "team"] as const).map((value) => (
+            <Button
+              key={value}
+              variant={group === value ? "default" : "outline"}
+              aria-pressed={group === value}
+              className="capitalize"
+              onClick={() => { setGroup(value); setPage(1); }}
+            >
+              {value}
+            </Button>
+          ))}
         </div>
       </div>
 
@@ -101,7 +135,7 @@ export default function UsersPage() {
               </svg>
             </div>
             <div>
-              <p className="text-2xl font-serif font-bold">{users.length}</p>
+              <p className="text-2xl font-serif font-bold">{counts.total}</p>
               <p className="text-muted-foreground text-sm">Total</p>
             </div>
           </div>
@@ -114,7 +148,7 @@ export default function UsersPage() {
               </svg>
             </div>
             <div>
-              <p className="text-2xl font-serif font-bold text-green-600">{users.filter(u => u.status === 'active').length}</p>
+              <p className="text-2xl font-serif font-bold text-green-600">{counts.active}</p>
               <p className="text-muted-foreground text-sm">Active</p>
             </div>
           </div>
@@ -127,7 +161,7 @@ export default function UsersPage() {
               </svg>
             </div>
             <div>
-              <p className="text-2xl font-serif font-bold text-yellow-600">{users.filter(u => u.status === 'blocked').length}</p>
+              <p className="text-2xl font-serif font-bold text-yellow-600">{counts.blocked}</p>
               <p className="text-muted-foreground text-sm">Blocked</p>
             </div>
           </div>
@@ -140,12 +174,12 @@ export default function UsersPage() {
             type="text"
             placeholder="Search customers..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
             className="flex-1"
           />
           <Select
             value={statusFilter || ""}
-            onValueChange={(value) => setStatusFilter(value || null)}
+            onValueChange={(value) => { setStatusFilter(value || null); setPage(1); }}
           >
             <SelectTrigger>
               <SelectValue />
@@ -154,14 +188,13 @@ export default function UsersPage() {
               <SelectItem value="">All Status</SelectItem>
               <SelectItem value="active">Active</SelectItem>
               <SelectItem value="blocked">Blocked</SelectItem>
-              <SelectItem value="blocked">Blocked</SelectItem>
             </SelectContent>
           </Select>
         </div>
       </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredUsers.map((user) => (
+        {users.map((user) => (
           <Card 
             key={user.id} 
             className="p-5 hover:shadow-md transition-shadow cursor-pointer"
@@ -203,12 +236,14 @@ export default function UsersPage() {
           </Card>
         ))}
         
-        {filteredUsers.length === 0 && (
+        {users.length === 0 && (
           <div className="col-span-full text-center py-12 bg-white rounded-xl border">
-            <p className="text-muted-foreground">No customers found</p>
+            <p className="text-muted-foreground">{group === "team" ? "No team members found" : "No customers found"}</p>
           </div>
         )}
       </div>
+
+      <AdminPager page={page} totalPages={totalPages} onChange={setPage} />
 
       {selectedUser && (
         <Dialog open={!!selectedUser} onOpenChange={(open) => !open && setSelectedUser(null)}>
@@ -266,12 +301,30 @@ export default function UsersPage() {
               </div>
 
               <div className="pt-3 border-t">
+                <p className="text-muted-foreground text-sm mb-3">Access level</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {ASSIGNABLE_ROLES.map((role) => (
+                    <Button
+                      key={role}
+                      variant={selectedUser.role === role ? 'default' : 'outline'}
+                      aria-pressed={selectedUser.role === role}
+                      className="capitalize"
+                      onClick={() => updateUser(selectedUser.id, { role })}
+                    >
+                      {role}
+                    </Button>
+                  ))}
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">{ROLE_HELP[selectedUser.role]}</p>
+              </div>
+
+              <div className="pt-3 border-t">
                 <p className="text-muted-foreground text-sm mb-3">Update Status</p>
                 <div className="flex gap-2">
                   {['active', 'blocked'].map((status) => (
                     <Button
                       key={status}
-                      onClick={() => updateUserStatus(selectedUser.id, status)}
+                      onClick={() => updateUser(selectedUser.id, { status })}
                       variant={
                         selectedUser.status === status 
                           ? status === 'active' ? 'default' :

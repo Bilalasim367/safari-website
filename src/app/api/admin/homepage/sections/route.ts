@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import prisma from "@/lib/prisma"
-import { requireAdmin, unauthorized, readJsonBody } from "@/lib/admin-guard"
+import { requirePermission, unauthorized, readJsonBody } from "@/lib/admin-guard"
 import { revalidateHomepage } from "@/lib/revalidate-storefront"
 import {
   HOMEPAGE_SECTION_KEYS,
@@ -44,7 +44,7 @@ function parseUpdates(raw: unknown): SectionUpdate[] | { error: string } {
 
 /** Bulk save visibility, display order and copy for the homepage sections. */
 export async function PUT(request: Request) {
-  if (!(await requireAdmin())) return unauthorized()
+  if (!(await requirePermission("content:write"))) return unauthorized()
 
   const body = await readJsonBody(request)
   if (!body) {

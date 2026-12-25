@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import prisma from '@/lib/prisma';
 import { verifyToken } from '@/lib/auth';
+import { can } from '@/lib/permissions';
 import { cookies } from 'next/headers';
 import { normalizeCsv } from '@/lib/csv-normalize';
 import { normalizeGender, normalizeTypeLoose, defaultSizeForType } from '@/lib/normalize';
@@ -68,7 +69,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const auth = await verifyToken(token);
-    if (!auth || auth.role !== 'admin') {
+    if (!auth || !can(auth.role, 'catalog:write')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

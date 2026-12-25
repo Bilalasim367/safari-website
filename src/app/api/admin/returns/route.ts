@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { verifyToken } from '@/lib/auth';
+import { can } from '@/lib/permissions';
 import { cookies } from 'next/headers';
 import { sendReturnRequestEmail } from '@/lib/email';
 
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ success: false, requests: [] }, { status: 401 });
     }
     const payload = await verifyToken(token);
-    if (!payload || payload.role !== 'admin') {
+    if (!payload || !can(payload.role, 'orders:read')) {
       return NextResponse.json({ success: false, requests: [] }, { status: 403 });
     }
 
@@ -101,7 +102,7 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: false }, { status: 401 });
     }
     const payload = await verifyToken(token);
-    if (!payload || payload.role !== 'admin') {
+    if (!payload || !can(payload.role, 'orders:write')) {
       return NextResponse.json({ success: false }, { status: 403 });
     }
 

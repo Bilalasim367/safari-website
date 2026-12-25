@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { verifyToken } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { cookies } from "next/headers";
 
 async function getAuth() {
@@ -30,7 +31,7 @@ export async function GET(
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
 
-    if (auth.role !== "admin" && order.userId !== auth.userId) {
+    if (!can(auth.role, "orders:read") && order.userId !== auth.userId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -47,7 +48,7 @@ export async function PUT(
 ) {
   try {
     const auth = await getAuth();
-    if (!auth || auth.role !== "admin") {
+    if (!auth || !can(auth.role, "orders:write")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { isStaff } from "@/lib/permissions";
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -156,7 +157,7 @@ export default function AccountPage() {
                       {tab.label}
                     </Button>
                   ))}
-                  {user?.role === 'admin' && (
+                  {isStaff(user?.role) && (
                     <Button
                       variant="ghost"
                       onClick={() => router.push('/admin/dashboard')}

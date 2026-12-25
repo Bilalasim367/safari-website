@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import prisma from "@/lib/prisma"
-import { requireAdmin, unauthorized } from "@/lib/admin-guard"
+import { requirePermission, unauthorized } from "@/lib/admin-guard"
 import { getMetaSettings } from "@/lib/meta"
 import { SITE_URL } from "@/lib/site"
 
@@ -40,7 +40,7 @@ function checklist(settings: Awaited<ReturnType<typeof getMetaSettings>>) {
 
 /** Everything the Marketing & Meta dashboard needs in one request. */
 export async function GET() {
-  if (!(await requireAdmin())) return unauthorized()
+  if (!(await requirePermission("settings:manage"))) return unauthorized()
 
   const since = new Date(Date.now() - 30 * DAY_MS)
 

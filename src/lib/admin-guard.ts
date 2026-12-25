@@ -1,19 +1,22 @@
 import { cookies } from "next/headers"
 import { NextResponse } from "next/server"
 import { verifyToken, type TokenPayload } from "@/lib/auth"
+import { can, type Permission } from "@/lib/permissions"
 
 /**
- * Shared admin guard for API route handlers.
- * Returns the token payload when the request carries a valid admin JWT,
- * otherwise `null` (callers return the 401 response).
+ * Shared guard for staff API route handlers.
+ * Returns the session when its role holds `permission`, otherwise `null`
+ * (callers return the 401 response).
  */
-export async function requireAdmin(): Promise<TokenPayload | null> {
+export async function requirePermission(
+  permission: Permission,
+): Promise<TokenPayload | null> {
   try {
     const cookieStore = await cookies()
     const token = cookieStore.get("access_token")?.value
     if (!token) return null
     const auth = await verifyToken(token)
-    if (!auth || auth.role !== "admin") return null
+    if (!auth || !can(auth.role, permission)) return null
     return auth
   } catch {
     return null

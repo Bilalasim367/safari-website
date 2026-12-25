@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
-import { verifyToken } from '@/lib/auth'
+import { requirePermission } from '@/lib/admin-guard'
 import {
   readHomepageShowcase,
   writeHomepageShowcase,
@@ -8,19 +7,6 @@ import {
 import { DEFAULT_SHOWCASE_SLUG, type ShowcaseConfig } from '@/lib/homepage-showcase'
 
 export const runtime = 'nodejs'
-
-interface AuthPayload {
-  role?: string
-}
-
-async function requireAdmin(): Promise<AuthPayload | null> {
-  const cookieStore = await cookies()
-  const token = cookieStore.get('access_token')?.value
-  if (!token) return null
-  const auth = (await verifyToken(token)) as AuthPayload | null
-  if (!auth || auth.role !== 'admin') return null
-  return auth
-}
 
 function str(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
@@ -36,7 +22,7 @@ function toPositiveNumber(value: unknown): number | null {
 }
 
 export async function GET() {
-  const auth = await requireAdmin()
+  const auth = await requirePermission('content:read')
   if (!auth) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
@@ -45,7 +31,7 @@ export async function GET() {
 
 export async function PUT(request: Request) {
   try {
-    const auth = await requireAdmin()
+    const auth = await requirePermission('content:write')
     if (!auth) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }

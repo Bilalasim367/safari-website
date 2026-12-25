@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import prisma from '@/lib/prisma';
 import { verifyToken } from '@/lib/auth';
+import { can } from '@/lib/permissions';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -430,7 +431,7 @@ export async function POST(request: Request) {
     const token = cookieStore.get('access_token')?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const auth = await verifyToken(token);
-    if (!auth || auth.role !== 'admin') {
+    if (!auth || !can(auth.role, 'catalog:write')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

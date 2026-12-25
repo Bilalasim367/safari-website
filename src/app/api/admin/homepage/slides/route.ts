@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import prisma from "@/lib/prisma"
-import { requireAdmin, unauthorized, readJsonBody } from "@/lib/admin-guard"
+import { requirePermission, unauthorized, readJsonBody } from "@/lib/admin-guard"
 import { revalidateHomepage } from "@/lib/revalidate-storefront"
 import {
   MAX_PROMO_SLIDES,
@@ -20,7 +20,7 @@ function toDateOrNull(value: string | null | undefined): Date | null {
 }
 
 export async function POST(request: Request) {
-  if (!(await requireAdmin())) return unauthorized()
+  if (!(await requirePermission("content:write"))) return unauthorized()
 
   const body = await readJsonBody(request)
   if (!body) {

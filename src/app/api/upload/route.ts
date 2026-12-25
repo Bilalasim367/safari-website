@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
 import { verifyToken } from '@/lib/auth';
+import { can } from '@/lib/permissions';
 import { cookies } from 'next/headers';
 
 export const maxDuration = 30;
@@ -17,7 +18,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         const cookieStore = await cookies();
         const token = cookieStore.get('access_token')?.value;
         const auth = token ? await verifyToken(token) : null;
-        if (!auth || auth.role !== 'admin') {
+        if (!auth || !can(auth.role, 'catalog:write')) {
           throw new Error('Unauthorized');
         }
 

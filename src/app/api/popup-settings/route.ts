@@ -1,16 +1,6 @@
 import { NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
-import { verifyToken } from '@/lib/auth'
+import { requirePermission } from '@/lib/admin-guard'
 import { readPopupSettings, writePopupSettings, type PopupSettings } from '@/lib/popup-settings'
-
-async function requireAdmin() {
-  const cookieStore = await cookies()
-  const token = cookieStore.get('access_token')?.value
-  if (!token) return null
-  const auth = await verifyToken(token)
-  if (!auth || auth.role !== 'admin') return null
-  return auth
-}
 
 export async function GET() {
   const settings = readPopupSettings()
@@ -19,7 +9,7 @@ export async function GET() {
 
 export async function PUT(request: Request) {
   try {
-    const auth = await requireAdmin()
+    const auth = await requirePermission('content:write')
     if (!auth) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }

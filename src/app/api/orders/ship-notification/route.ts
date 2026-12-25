@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { sendOrderShippedEmail } from '@/lib/email'
-import { requireAdmin, unauthorized } from '@/lib/admin-guard'
+import { requirePermission, unauthorized } from '@/lib/admin-guard'
 import { SITE_URL } from '@/lib/site'
 
 export async function POST(request: Request) {
-  if (!(await requireAdmin())) return unauthorized()
+  if (!(await requirePermission('orders:write'))) return unauthorized()
 
   try {
     const body = await request.json()

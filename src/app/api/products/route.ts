@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { verifyToken } from "@/lib/auth";
+import { can } from '@/lib/permissions';
 import { normalizeGender, normalizeType, defaultSizeForType } from "@/lib/normalize";
 import { cookies } from "next/headers";
 import { clampInt } from "@/lib/pagination";
@@ -156,7 +157,7 @@ export async function POST(request: Request) {
     }
 
     const payload = await verifyToken(token);
-    if (!payload || payload.role !== 'admin') {
+    if (!payload || !can(payload.role, 'catalog:write')) {
       return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
     }
     

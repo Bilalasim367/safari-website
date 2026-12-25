@@ -1,26 +1,16 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import prisma from '@/lib/prisma';
-import { verifyToken } from '@/lib/auth';
-import { cookies } from 'next/headers';
+import { requirePermission } from '@/lib/admin-guard';
 import { defaultSizeForType } from '@/lib/normalize';
 import { resolveOnlinePrices } from '@/lib/size-pricing';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-async function getAuth() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('access_token')?.value;
-  if (!token) return null;
-  const auth = await verifyToken(token);
-  if (!auth || auth.role !== 'admin') return null;
-  return auth;
-}
-
 export async function GET() {
   try {
-    const auth = await getAuth();
+    const auth = await requirePermission('catalog:read');
     if (!auth) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -58,7 +48,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const auth = await getAuth();
+    const auth = await requirePermission('catalog:write');
     if (!auth) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -112,7 +102,7 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    const auth = await getAuth();
+    const auth = await requirePermission('catalog:write');
     if (!auth) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -172,7 +162,7 @@ export async function PUT(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const auth = await getAuth();
+    const auth = await requirePermission('catalog:write');
     if (!auth) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

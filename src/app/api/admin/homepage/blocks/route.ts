@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import prisma from "@/lib/prisma"
-import { requireAdmin, unauthorized, readJsonBody } from "@/lib/admin-guard"
+import { requirePermission, unauthorized, readJsonBody } from "@/lib/admin-guard"
 import { revalidateCollectionsPage, revalidateSiteChrome } from "@/lib/revalidate-storefront"
 import {
   SITE_BLOCK_KEYS,
@@ -17,7 +17,7 @@ function isSiteBlockKey(value: string): value is SiteBlockKey {
 
 /** Save one site-wide content block (header, footer or collections page). */
 export async function PUT(request: Request) {
-  if (!(await requireAdmin())) return unauthorized()
+  if (!(await requirePermission("content:write"))) return unauthorized()
 
   const body = await readJsonBody(request)
   if (!body) {

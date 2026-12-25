@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { isStaff } from "@/lib/permissions";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,7 @@ export default function AdminLoginPage() {
 
       const data = await res.json();
 
-      if (data.success && data.user.role === "admin") {
+      if (data.success && isStaff(data.user.role)) {
         loginFromResponse(data.user);
         router.push(redirectTo);
       } else {

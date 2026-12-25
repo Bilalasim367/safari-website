@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import prisma from "@/lib/prisma"
-import { requireAdmin, unauthorized, readJsonBody } from "@/lib/admin-guard"
+import { requirePermission, unauthorized, readJsonBody } from "@/lib/admin-guard"
 import { revalidateHomepage } from "@/lib/revalidate-storefront"
 import { MAX_PROMO_SLIDES, isSafeImageSrc, promoSlideSchema } from "@/lib/homepage-content"
 
@@ -16,7 +16,7 @@ function toDateOrNull(value: string | null | undefined): Date | null {
 }
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await requireAdmin())) return unauthorized()
+  if (!(await requirePermission("content:write"))) return unauthorized()
 
   const { id } = await params
   const existing = await prisma.homepageSlide.findUnique({ where: { id } })
@@ -80,7 +80,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 }
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await requireAdmin())) return unauthorized()
+  if (!(await requirePermission("content:write"))) return unauthorized()
 
   const { id } = await params
   const existing = await prisma.homepageSlide.findUnique({ where: { id } })

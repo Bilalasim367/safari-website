@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { verifyToken } from '@/lib/auth';
+import { can } from '@/lib/permissions';
 import { cookies } from 'next/headers';
 
 async function getAuth() {
@@ -55,7 +56,7 @@ export async function GET(
 
     // Guest orders (userId null) are publicly trackable by orderNumber;
     // registered users' orders require matching auth or admin.
-    if (order.userId && (!auth || (auth.role !== 'admin' && order.userId !== auth.userId))) {
+    if (order.userId && (!auth || (!can(auth.role, 'orders:read') && order.userId !== auth.userId))) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

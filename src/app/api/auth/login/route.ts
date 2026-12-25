@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma';
 import { validateLogin } from '@/lib/validation';
 import { createAccessToken, createRefreshToken, passwordVersion, setAuthCookies } from '@/lib/auth';
 import { checkRateLimit, clientIp } from '@/lib/rateLimit';
+import { isStaff } from '@/lib/permissions';
 import { debugLog } from '@/lib/debugLog';
 
 export async function POST(request: Request) {
@@ -118,7 +119,7 @@ export async function POST(request: Request) {
         role: user.role,
         avatar: user.avatar,
       },
-      redirectTo: user.role === 'admin' ? '/admin/dashboard' : '/account',
+      redirectTo: isStaff(user.role) ? '/admin/dashboard' : '/account',
     });
 
     const authCookies = setAuthCookies(accessToken, refreshToken, rememberMeBool);

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { requireAdmin, unauthorized } from "@/lib/admin-guard"
+import { requirePermission, unauthorized } from "@/lib/admin-guard"
 import {
   getHomepageSectionsForAdmin,
   getSiteContent,
@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic"
 
 /** Everything the Homepage Manager needs in one request. */
 export async function GET() {
-  if (!(await requireAdmin())) return unauthorized()
+  if (!(await requirePermission("content:read"))) return unauthorized()
 
   const [slides, sections, site] = await Promise.all([
     listPromoSlides(),

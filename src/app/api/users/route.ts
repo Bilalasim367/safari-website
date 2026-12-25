@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { verifyToken } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { cookies } from "next/headers";
 
 export async function GET(request: Request) {
@@ -8,7 +9,7 @@ export async function GET(request: Request) {
     const cookieStore = await cookies();
     const token = cookieStore.get("access_token")?.value;
     const auth = token ? await verifyToken(token) : null;
-    if (!auth || auth.role !== "admin") {
+    if (!auth || !can(auth.role, "users:manage")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
