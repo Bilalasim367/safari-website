@@ -211,7 +211,7 @@ npm run build
 ## 🎯 Next Steps After Deployment
 
 1. **Test the live site** at https://safari-perfumes.com
-2. **Create admin user** if needed: `npx tsx scripts/reset-admin.ts`
+2. **Create admin user** if needed: `node --env-file=.env scripts/reset-admin.mjs`
 3. **Monitor logs** in cPanel → "Setup Node.js App" → View Logs
 4. **Set up SSL** if not already done
 5. **Configure backups** for MySQL database
