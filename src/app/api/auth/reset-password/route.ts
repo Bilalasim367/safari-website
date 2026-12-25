@@ -2,16 +2,30 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma';
 import { validatePassword } from '@/lib/validation';
+import { invalidateUserSession } from '@/lib/auth';
+import { checkRateLimit, clientIp } from '@/lib/rateLimit';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { email, resetCode, newPassword } = body;
 
-    if (!email || !resetCode || !newPassword) {
+    if (typeof email !== 'string' || typeof resetCode !== 'string' || !email || !resetCode || !newPassword) {
       return NextResponse.json(
         { success: false, message: 'All fields are required' },
         { status: 400 }
+      );
+    }
+
+    // The code is short, so cap guesses per account as well as per address.
+    const account = email.toLowerCase();
+    if (
+      !checkRateLimit(`reset:ip:${clientIp(request)}`, 20) ||
+      !checkRateLimit(`reset:email:${account}`, 10)
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Too many attempts. Please try again later.' },
+        { status: 429 }
       );
     }
 
@@ -25,7 +39,7 @@ export async function POST(request: Request) {
 
     const user = await prisma.user.findFirst({ 
       where: { 
-        email: email.toLowerCase(),
+        email: account,
         resetCode: resetCode.toUpperCase(),
       },
     });
@@ -53,6 +67,8 @@ export async function POST(request: Request) {
         resetCodeExpiry: null,
       },
     });
+    // Sessions opened with the old password end here.
+    invalidateUserSession(user.id);
 
     return NextResponse.json({
       success: true,

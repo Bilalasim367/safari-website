@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { verifyToken, createAccessToken } from '@/lib/auth';
+import { verifyToken, createAccessToken, passwordVersion } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { debugLog } from '@/lib/debugLog';
 
@@ -15,7 +15,7 @@ export async function POST() {
 
     let decoded;
     try {
-      decoded = await verifyToken(refreshToken);
+      decoded = await verifyToken(refreshToken, 'refresh');
     } catch (jwtError) {
       debugLog('refresh:verifyToken', jwtError);
       return NextResponse.json({ success: false, error: 'Invalid refresh token' }, { status: 200 });
@@ -45,6 +45,7 @@ export async function POST() {
         userId: user.id,
         email: user.email,
         role: user.role,
+        pv: passwordVersion(user.password),
       });
     } catch (jwtError) {
       debugLog('refresh:createAccessToken', jwtError);

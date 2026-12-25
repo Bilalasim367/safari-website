@@ -2,13 +2,13 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma';
 import { validateLogin } from '@/lib/validation';
-import { createAccessToken, createRefreshToken, setAuthCookies } from '@/lib/auth';
-import { checkRateLimit } from '@/lib/rateLimit';
+import { createAccessToken, createRefreshToken, passwordVersion, setAuthCookies } from '@/lib/auth';
+import { checkRateLimit, clientIp } from '@/lib/rateLimit';
 import { debugLog } from '@/lib/debugLog';
 
 export async function POST(request: Request) {
   try {
-    const ip = request.headers.get('x-forwarded-for') || 'unknown';
+    const ip = clientIp(request);
     const rateLimitKey = `login:${ip}`;
 
     if (!checkRateLimit(rateLimitKey)) {
@@ -91,12 +91,14 @@ export async function POST(request: Request) {
       accessToken = await createAccessToken({
         userId: user.id,
         email: user.email,
-        role: user.role as 'customer' | 'admin',
+        role: user.role,
+        pv: passwordVersion(user.password),
       });
       refreshToken = await createRefreshToken({
         userId: user.id,
         email: user.email,
-        role: user.role as 'customer' | 'admin',
+        role: user.role,
+        pv: passwordVersion(user.password),
       }, rememberMeBool ? '30d' : '7d');
     } catch (jwtError) {
       debugLog('login:createToken', jwtError);

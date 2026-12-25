@@ -2,15 +2,15 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma';
 import { validateRegistration } from '@/lib/validation';
-import { createAccessToken, createRefreshToken, setAuthCookies } from '@/lib/auth';
-import { checkRateLimit } from '@/lib/rateLimit';
+import { createAccessToken, createRefreshToken, passwordVersion, setAuthCookies } from '@/lib/auth';
+import { checkRateLimit, clientIp } from '@/lib/rateLimit';
 import { debugLog } from '@/lib/debugLog';
 
 const ADMIN_SECRET_KEY = process.env.ADMIN_SECRET_KEY;
 
 export async function POST(request: Request) {
   try {
-    const ip = request.headers.get('x-forwarded-for') || 'unknown';
+    const ip = clientIp(request);
     const rateLimitKey = `register:${ip}`;
 
     if (!checkRateLimit(rateLimitKey)) {
@@ -110,11 +110,13 @@ export async function POST(request: Request) {
         userId: user.id,
         email: user.email,
         role: user.role,
+        pv: passwordVersion(user.password),
       });
       refreshToken = await createRefreshToken({
         userId: user.id,
         email: user.email,
         role: user.role,
+        pv: passwordVersion(user.password),
       });
     } catch (jwtError) {
       debugLog('register:createToken', jwtError);
