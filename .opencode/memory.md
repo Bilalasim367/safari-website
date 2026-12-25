@@ -1326,3 +1326,13 @@ per-change revert codes in `UPGRADE-REVERT.md`. No schema change, no new npm pac
 - Do not add `loading.tsx` under `/shop`: streaming would turn missing products into HTTP 200.
 - Not done on purpose: Redis, job queue, load balancing, OpenTelemetry (need a server beyond
   shared cPanel); Argon2id (project standard is bcryptjs, and new hashes would break a revert).
+
+# MOBILE UI + COLOUR RULES (2026-12-25)
+
+- **Gold**: `gold` (#B6965D) is for fills and for text on black. Text on light backgrounds uses
+  `gold-ink` (#80632F). Text on gold is always black, never white. No other yellows.
+- **Mobile header** is 72px and `main` has no top padding below `md`. Do not add `-mt-20`.
+- Products without a photo use `ProductImageFallback` (parent must be `relative`); the default shop
+  order and homepage carousels list products with a photo first.
+- Imported "nan" text: `cleanProductText()`. Ratings are hidden when there are 0 reviews.
+- `CartContext.ready` is false until the saved cart is read; never write the cart before that.

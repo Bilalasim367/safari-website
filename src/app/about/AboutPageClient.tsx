@@ -9,7 +9,7 @@ export default function AboutPage() {
   return (
     <div>
       <section className="relative h-[50vh] md:h-[55vh] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 grid grid-cols-2">
+        <div className="absolute inset-0 grid grid-cols-1 sm:grid-cols-2">
           <div className="relative">
             <Image
               src="/safari-lifestyle-1.webp"
