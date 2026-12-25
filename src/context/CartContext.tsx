@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { useAuth } from "./AuthContext";
 import { findSizeOption, resolveSizeOptions } from "@/lib/size-pricing";
 import { META_CURRENCY, metaTrack } from "@/lib/meta-client";
+import { MAX_BATCH_IDS } from "@/lib/pagination";
 
 export interface CartItem {
   id: string;
@@ -81,16 +82,12 @@ type FreshProduct = {
 /**
  * Outcome of validating one cart line against the catalogue.
  *
- * The distinction between `missing` and `error` is the whole point: only a
- * product the server positively reports as absent may be dropped from a
- * customer's bag. A timeout, an offline device, a 5xx or an expired session
- * all resolve to `error`, which leaves the line untouched. Treating an
- * unreachable server as "product deleted" would empty real carts.
+ * Only a product the server positively reports as absent may be dropped from a
+ * customer's bag. A timeout, an offline device or a 5xx leaves every line
+ * untouched: treating an unreachable server as "product deleted" would empty
+ * real carts.
  */
-type LineCheck =
-  | { status: 'ok'; product: FreshProduct }
-  | { status: 'missing' }
-  | { status: 'error' };
+type LineCheck = { status: 'ok'; product: FreshProduct } | { status: 'missing' };
 
 // Effective price for a cart line = the CURRENT retail price of the size the
 // customer actually selected, resolved from price{3,6,12,50}mlOnline via the
@@ -131,42 +128,36 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const ids = cartIdsKey === '' ? [] : cartIdsKey.split('|');
     if (ids.length === 0) return;
 
-    let checks: LineCheck[];
+    // One request for the whole bag instead of one per product.
+    const byId = new Map<string, LineCheck>();
     try {
-      checks = await Promise.all(
-        ids.map(async (id): Promise<LineCheck> => {
-          try {
-            const res = await fetch(`/api/products/${encodeURIComponent(id)}`, {
-              cache: 'no-store',
-            });
-            // Only an explicit 404 means "this product does not exist".
-            if (res.status === 404) return { status: 'missing' };
-            // 401/403 (expired session), 429, 5xx and anything else are
-            // inconclusive: keep the line exactly as it is.
-            if (!res.ok) return { status: 'error' };
-            return { status: 'ok', product: (await res.json()) as FreshProduct };
-          } catch {
-            // Offline, DNS failure, abort, CORS: never treat as deletion.
-            return { status: 'error' };
-          }
-        })
-      );
+      const res = await fetch(`/api/products/batch?ids=${ids.map(encodeURIComponent).join(',')}`, {
+        cache: 'no-store',
+      });
+      // 429, 5xx and anything else are inconclusive: keep every line as it is.
+      if (!res.ok) return;
+      const data = (await res.json()) as { products?: FreshProduct[] };
+      if (!Array.isArray(data.products)) return;
+      // Only a successful answer that omits an id means "does not exist".
+      const found = new Map(data.products.map((product) => [product.id, product]));
+      for (const id of ids.slice(0, MAX_BATCH_IDS)) {
+        const product = found.get(id);
+        byId.set(id, product ? { status: 'ok', product } : { status: 'missing' });
+      }
     } catch {
+      // Offline, DNS failure, abort, CORS: never treat as deletion.
       return;
     }
 
-    const byId = new Map<string, LineCheck>();
-    ids.forEach((id, i) => byId.set(id, checks[i]));
-
     // Counted outside the state updater: React may invoke the updater more than
     // once (StrictMode / concurrent re-render), which would double-count.
-    const missingCount = checks.filter((c) => c.status === 'missing').length;
+    const missingCount = [...byId.values()].filter((c) => c.status === 'missing').length;
 
     setItems((prev) =>
       prev.flatMap((item) => {
         const check = byId.get(item.id);
-        // Unknown id (added between renders) or inconclusive result: keep.
-        if (!check || check.status === 'error') return [item];
+        // Unknown id (added between renders): keep.
+        if (!check) return [item];
 
         if (check.status === 'missing') return [];
 

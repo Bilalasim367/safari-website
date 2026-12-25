@@ -9,3 +9,6 @@ export function clampInt(
   if (!Number.isFinite(parsed)) return fallback
   return Math.min(Math.max(parsed, min), max)
 }
+
+/** Most product ids one /api/products/batch request may ask for. */
+export const MAX_BATCH_IDS = 100
