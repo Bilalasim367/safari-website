@@ -6,6 +6,7 @@ import { readPopupSettings } from '@/lib/popup-settings'
 import { defaultSizeForType } from '@/lib/normalize'
 import { resolveDefaultPricing } from '@/lib/size-pricing'
 import ProductDetailClient, { type RelatedProduct } from './ProductDetailClient'
+import { jsonLdHtml } from '@/lib/json-ld'
 
 export const revalidate = 300
 export const dynamicParams = true
@@ -378,7 +379,7 @@ export default async function ProductPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={jsonLdHtml(jsonLd)}
       />
       <ProductDetailClient
         product={formattedProduct}

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { blogPosts, getBlogPost, type BlogBlock } from '@/data/blog'
 import { SITE_URL } from '@/lib/site'
+import { jsonLdHtml } from '@/lib/json-ld'
 
 export function generateStaticParams() {
   return blogPosts.map((p) => ({ slug: p.slug }))
@@ -107,7 +108,7 @@ export default async function BlogPostPage({
       <div className="max-w-3xl mx-auto px-6 pb-20">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={jsonLdHtml(jsonLd)}
         />
         <nav className="flex items-center gap-2 text-xs text-muted-foreground mb-10">
           <Link href="/" className="hover:text-foreground transition-colors">Home</Link>

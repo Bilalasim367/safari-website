@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import AddBundleToCart from '@/components/AddBundleToCart'
 import ScarcityLine from '@/components/ScarcityLine'
 import { SITE_URL } from '@/lib/site'
+import { jsonLdHtml } from '@/lib/json-ld'
 
 export const revalidate = 300
 
@@ -169,7 +170,7 @@ export default async function BundleDetailPage({ params }: { params: Promise<{ s
     <div className="min-h-screen bg-background">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(bundleJsonLd) }}
+        dangerouslySetInnerHTML={jsonLdHtml(bundleJsonLd)}
       />
       <div className="max-w-[1280px] mx-auto px-6 py-6">
         <nav className="flex items-center gap-2 text-xs text-muted-foreground mb-8">

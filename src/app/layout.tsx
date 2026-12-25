@@ -12,6 +12,7 @@ import { getSiteContent } from '@/lib/homepage-content-store'
 import { getMetaPublicConfig } from '@/lib/meta'
 import MetaPixel from '@/components/MetaPixel'
 import AttributionCapture from '@/components/AttributionCapture'
+import { jsonLdHtml } from '@/lib/json-ld'
 
 // Self-hosted copies of the Google Fonts (see scripts/fetch-local-fonts.mjs).
 // Loading them locally keeps `next build` working when Google Fonts serves
@@ -122,11 +123,11 @@ export default async function RootLayout({
         <AttributionCapture />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+          dangerouslySetInnerHTML={jsonLdHtml(organizationJsonLd)}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+          dangerouslySetInnerHTML={jsonLdHtml(websiteJsonLd)}
         />
         <TooltipProvider>
           <AuthProvider>

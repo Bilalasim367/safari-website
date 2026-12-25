@@ -6,6 +6,7 @@ import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbS
 import { SITE_URL } from '@/lib/site';
 import { debugLog } from '@/lib/debugLog';
 import { getShopLabel } from '@/lib/shop-label';
+import { jsonLdHtml } from '@/lib/json-ld'
 
 // Query params are whitelisted and clamped here so junk URLs never reach the
 // cached Prisma query in ShopContent (which revalidates every 300s).
@@ -129,7 +130,7 @@ export default async function ShopPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={jsonLdHtml(breadcrumbJsonLd)}
       />
       <div>
         <div className="bg-background border-b border-border py-16 md:py-20">
