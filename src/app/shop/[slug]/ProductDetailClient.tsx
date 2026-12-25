@@ -309,6 +309,8 @@ export default function ProductDetailClient({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     key={selectedImage}
+                    fetchPriority="high"
+                    decoding="async"
                     src={productImages[selectedImage]}
                     alt={`${product.name} perfume bottle - Safari Perfumes Pakistan`}
                     className="pdp-fade w-full h-full object-cover"
@@ -344,7 +346,7 @@ export default function ProductDetailClient({
                       aria-label={`View image ${index + 1}`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={img} alt={`${product.name} - View ${index + 1}`} className="w-full h-full object-cover" />
+                      <img loading="lazy" decoding="async" src={img} alt={`${product.name} - View ${index + 1}`} className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>

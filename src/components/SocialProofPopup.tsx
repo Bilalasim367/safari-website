@@ -168,7 +168,7 @@ export default function SocialProofPopup() {
         <div className="w-14 h-14 rounded-xl overflow-hidden bg-muted shrink-0 border border-border">
           {frame.product.image ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={frame.product.image} alt={frame.product.name} className="w-full h-full object-cover" />
+            <img loading="lazy" decoding="async" src={frame.product.image} alt={frame.product.name} className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-muted-foreground">
               SP

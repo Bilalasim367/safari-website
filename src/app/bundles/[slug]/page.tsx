@@ -186,7 +186,7 @@ export default async function BundleDetailPage({ params }: { params: Promise<{ s
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
           <div className="relative bg-muted rounded-xl overflow-hidden" style={{ minHeight: '450px' }}>
             {bundle.image ? (
-              <img src={bundle.image} alt={bundle.name} className="w-full h-full object-cover absolute inset-0" />
+              <img fetchPriority="high" decoding="async" src={bundle.image} alt={bundle.name} className="w-full h-full object-cover absolute inset-0" />
             ) : (
               <div className="w-full h-full flex items-center justify-center absolute inset-0">
                 <div className="text-center">
@@ -324,6 +324,8 @@ export default async function BundleDetailPage({ params }: { params: Promise<{ s
                     <div className="relative bg-muted overflow-hidden" style={{ height: '240px' }}>
                       {item.product.image ? (
                         <img
+                          loading="lazy"
+                          decoding="async"
                           src={item.product.image}
                           alt={item.product.name}
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -411,7 +413,7 @@ export default async function BundleDetailPage({ params }: { params: Promise<{ s
                   <Card className="h-full overflow-hidden hover:shadow-lg transition-all duration-300">
                     <div className="relative bg-muted overflow-hidden" style={{ height: '220px' }}>
                       {ob.image ? (
-                        <img src={ob.image} alt={ob.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                        <img loading="lazy" decoding="async" src={ob.image} alt={ob.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <span className="text-muted-foreground text-sm">No Image</span>

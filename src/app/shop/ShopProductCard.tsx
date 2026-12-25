@@ -94,7 +94,7 @@ export default function ShopProductCard({
                 src={images[1]}
                 alt={name}
                 fill
-                className="object-cover transition-opacity duration-300 opacity-0 lg:group-hover:opacity-100"
+                className="hidden lg:block object-cover transition-opacity duration-300 opacity-0 lg:group-hover:opacity-100"
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
               />
             )}

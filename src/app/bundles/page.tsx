@@ -87,7 +87,7 @@ export default async function BundlesPage() {
                     <Card className="h-full flex flex-col rounded-2xl overflow-hidden border-border bg-card transition-all duration-300 group-hover:shadow-2xl group-hover:shadow-gold/10 group-hover:-translate-y-1.5 group-hover:border-gold/40 overflow-hidden">
                       <div className="relative bg-muted overflow-hidden aspect-[4/3]">
                         {bundle.image ? (
-                          <img src={bundle.image} alt={bundle.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                          <img loading="lazy" decoding="async" src={bundle.image} alt={bundle.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">
                             <span className="text-muted-foreground text-lg">No Image</span>
