@@ -2,11 +2,19 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma';
 import { validateEmail, validatePassword } from '@/lib/validation';
+import { checkRateLimit, clientIp } from '@/lib/rateLimit';
 
 const ADMIN_SECRET_KEY = process.env.ADMIN_SECRET_KEY;
 
 export async function POST(request: Request) {
   try {
+    if (!checkRateLimit(`admin-setup:${clientIp(request)}`)) {
+      return NextResponse.json(
+        { success: false, message: 'Too many attempts. Please try again later.' },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const { email, password, firstName, lastName, adminKey } = body;
 

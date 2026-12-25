@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { checkRateLimit } from '@/lib/rateLimit';
+import { checkRateLimit, clientIp } from '@/lib/rateLimit';
 import { sendPasswordResetEmail } from '@/lib/email';
 
 export async function POST(request: Request) {
   try {
-    const ip = request.headers.get('x-forwarded-for') || 'unknown';
+    const ip = clientIp(request);
     const rateLimitKey = `forgot:${ip}`;
 
     if (!checkRateLimit(rateLimitKey)) {

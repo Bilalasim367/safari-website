@@ -7,6 +7,7 @@ import { priceCartLine } from '@/lib/order-pricing';
 import { sendMetaPurchaseEvent } from '@/lib/meta';
 import { sendOrderEmail } from '@/lib/notify';
 import { resolveDeliveryCharge } from '@/lib/delivery';
+import { checkRateLimit, clientIp } from '@/lib/rateLimit';
 
 
 function generateOrderNumber() {
@@ -57,6 +58,15 @@ const VALID_PAYMENT_METHODS = ['cod'];
 
 export async function POST(request: Request) {
   try {
+    // Generous on purpose: many customers share one mobile-network address.
+    const ip = clientIp(request);
+    if (ip !== 'unknown' && !checkRateLimit(`order:${ip}`, 30, 10 * 60 * 1000)) {
+      return NextResponse.json(
+        { success: false, message: 'Too many orders from this network. Please try again in a few minutes.' },
+        { status: 429 }
+      );
+    }
+
     const cookieStore = await cookies();
     const token = cookieStore.get('access_token')?.value;
     let userId: string | null = null;
