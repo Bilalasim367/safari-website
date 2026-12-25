@@ -1,5 +1,6 @@
 "use client";
 
+import ProductImageFallback from "@/components/ProductImageFallback";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -276,13 +277,13 @@ export default function ProductDetailClient({
   return (
     <>
       <div className={`md:-mt-28 bg-[#0a0a0a] text-[#b8b3ab] ${mobileBottomPadding}`}>
-        <div className="container-custom py-6 lg:py-12">
+        <div className="container-custom py-3 lg:py-12">
           {/* Mobile back row */}
           <button
             type="button"
             onClick={() => router.back()}
             aria-label="Go back"
-            className="lg:hidden inline-flex items-center gap-1 text-sm font-semibold text-[#8a867f] hover:text-[#c9a873] transition-colors mb-4"
+            className="lg:hidden inline-flex min-h-[44px] items-center gap-1 pr-4 text-sm font-semibold text-[#b8b3ab] hover:text-[#c9a873] transition-colors mb-1"
           >
             <ChevronLeft className="h-4 w-4" />
             Back
@@ -304,7 +305,7 @@ export default function ProductDetailClient({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16">
             {/* ── LEFT: image gallery (sticky on desktop) ── */}
             <div className="lg:sticky lg:top-[320px] lg:self-start">
-              <div className="relative bg-[#161616] overflow-hidden rounded-2xl border border-[#B6965D]/20 aspect-[3/4] lg:aspect-square">
+              <div className="relative bg-[#161616] overflow-hidden rounded-2xl border border-[#B6965D]/20 aspect-square">
                 {productImages[selectedImage] ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -316,9 +317,7 @@ export default function ProductDetailClient({
                     className="pdp-fade w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <span className="text-[#8a867f] text-lg">[Product Image]</span>
-                  </div>
+                  <ProductImageFallback />
                 )}
                 {product.isNew && (
                   <span className="absolute top-3 left-3 bg-[#B6965D] text-black text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
@@ -522,7 +521,7 @@ export default function ProductDetailClient({
                 <button
                   type="button"
                   onClick={() => setActiveTab("description")}
-                  className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${
+                  className={`min-h-[44px] rounded-full px-4 sm:px-5 py-2 text-sm font-semibold transition-colors ${
                     activeTab === "description"
                       ? "bg-[#B6965D] text-black"
                       : "border border-[#B6965D]/50 text-[#c9a873] hover:bg-[#B6965D]/10"
@@ -533,7 +532,7 @@ export default function ProductDetailClient({
                 <button
                   type="button"
                   onClick={() => setActiveTab("notes")}
-                  className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${
+                  className={`min-h-[44px] rounded-full px-4 sm:px-5 py-2 text-sm font-semibold transition-colors ${
                     activeTab === "notes"
                       ? "bg-[#B6965D] text-black"
                       : "border border-[#B6965D]/50 text-[#c9a873] hover:bg-[#B6965D]/10"
@@ -544,7 +543,7 @@ export default function ProductDetailClient({
                 <button
                   type="button"
                   onClick={() => setActiveTab("details")}
-                  className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${
+                  className={`min-h-[44px] rounded-full px-4 sm:px-5 py-2 text-sm font-semibold transition-colors ${
                     activeTab === "details"
                       ? "bg-[#B6965D] text-black"
                       : "border border-[#B6965D]/50 text-[#c9a873] hover:bg-[#B6965D]/10"
@@ -839,8 +838,8 @@ export default function ProductDetailClient({
       <div className="fixed bottom-0 left-0 right-0 z-50 lg:hidden bg-black border-t border-[#B6965D]/20 px-4 py-3 shadow-lg">
         <div className="flex items-center justify-between gap-3">
           <div className="flex-shrink-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#c9a873]">
-              {showSizeSelector ? `${sizeDisplay} · ${quantity} ×` : `Total · ${quantity} ×`}
+            <p className="whitespace-nowrap text-xs font-semibold text-[#c9a873]">
+              {showSizeSelector ? `${sizeDisplay} · ${quantity} ×` : "Total"}
             </p>
             <p className="text-lg font-bold text-white leading-tight">
               {displayPrice !== null ? `${currencySymbol} ${formatPrice(displayPrice * quantity)}` : "Unavailable"}
@@ -852,19 +851,19 @@ export default function ProductDetailClient({
             )}
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 border border-[#B6965D]/40 rounded-full h-12 px-1 bg-[#0f0f0f]">
+            <div className="flex items-center border border-[#B6965D]/40 rounded-full h-12 bg-[#0f0f0f]">
               <button
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
                 aria-label="Decrease quantity"
-                className="flex items-center justify-center rounded-full text-white/70 hover:text-[#c9a873] transition-colors w-11 h-11"
+                className="flex items-center justify-center rounded-full text-white hover:text-[#c9a873] transition-colors w-10 h-12"
               >
                 <Minus className="h-4 w-4" />
               </button>
-              <span className="w-7 text-center text-sm font-semibold text-white">{quantity}</span>
+              <span className="w-5 text-center text-sm font-semibold text-white">{quantity}</span>
               <button
                 onClick={() => setQuantity(quantity + 1)}
                 aria-label="Increase quantity"
-                className="flex items-center justify-center rounded-full text-white/70 hover:text-[#c9a873] transition-colors w-11 h-11"
+                className="flex items-center justify-center rounded-full text-white hover:text-[#c9a873] transition-colors w-10 h-12"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -873,7 +872,7 @@ export default function ProductDetailClient({
               onClick={handleAddToCart}
               disabled={!isPriced}
               aria-disabled={!isPriced}
-              className={`rounded-full text-sm font-bold uppercase tracking-wider px-5 h-12 transition-colors ${
+              className={`whitespace-nowrap rounded-full text-sm font-bold px-4 h-12 transition-colors ${
                 isPriced ? "bg-[#B6965D] hover:bg-[#c9a873] text-black" : "cursor-not-allowed bg-[#3a3a3a] text-white/50"
               }`}
             >

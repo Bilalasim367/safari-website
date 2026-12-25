@@ -77,11 +77,11 @@ export default function SignupPage() {
   return (
     <div className="min-h-screen pt-16 md:pt-20">
       {/* Hero */}
-      <div className="bg-background border-b border-border py-12">
+      <div className="bg-background border-b border-border py-6 md:py-12">
         <div className="container-custom">
           <div className="max-w-md">
             <p className="text-muted-foreground text-sm tracking-[0.3em] uppercase mb-4">Join Us</p>
-            <h1 className="text-4xl md:text-5xl font-serif text-foreground mb-4">Create Account</h1>
+            <h1 className="text-3xl md:text-5xl font-serif text-foreground mb-2 md:mb-4">Create Account</h1>
             <p className="text-muted-foreground">
               Create an account to track orders, save favorites, and get exclusive offers.
             </p>
@@ -90,7 +90,7 @@ export default function SignupPage() {
       </div>
 
       {/* Form */}
-      <div className="bg-background py-12">
+      <div className="bg-background py-6 md:py-12">
         <div className="container-custom">
           <div className="max-w-lg">
             <form onSubmit={handleSubmit} className="space-y-6">

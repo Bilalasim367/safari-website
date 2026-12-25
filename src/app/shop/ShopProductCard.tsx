@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import ProductImageFallback from "@/components/ProductImageFallback";
 import Image from "next/image";
 import { Heart } from "lucide-react";
 import { useCart } from "@/context/CartContext";
@@ -62,7 +63,7 @@ export default function ShopProductCard({
     setTimeout(() => setAdded(false), 2000);
   };
 
-  const buyButtonClasses = `w-full min-h-[48px] px-2 sm:px-4 whitespace-nowrap text-xs sm:text-sm font-semibold rounded-md transition-all duration-300 ease-in-out flex items-center justify-center gap-2 ${
+  const buyButtonClasses = `w-full min-h-[44px] px-2 sm:px-4 whitespace-nowrap text-xs sm:text-sm font-semibold rounded-md transition-all duration-300 ease-in-out flex items-center justify-center gap-2 ${
     added
       ? 'bg-charcoal text-background'
       : 'bg-[#B6965D] text-black hover:bg-[#B6965D]/90'
@@ -100,13 +101,7 @@ export default function ShopProductCard({
             )}
           </>
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-            <svg width="72" height="72" viewBox="0 0 72 72" fill="none" style={{ opacity: 0.18 }}>
-              <rect x="8" y="16" width="56" height="40" rx="4" stroke="currentColor" strokeWidth="2.5" />
-              <circle cx="26" cy="30" r="5" stroke="currentColor" strokeWidth="2.5" />
-              <path d="M8 46 L22 34 L32 44 L44 30 L64 50" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
+          <ProductImageFallback />
         )}
 
         {discount > 0 && (
@@ -127,23 +122,23 @@ export default function ShopProductCard({
       </div>
 
       <div className="flex-1 flex flex-col px-3 sm:px-4 pt-3 pb-3">
-        <h3 className={`text-sm sm:text-base font-semibold leading-tight ${variant === "dark" ? "text-white" : "text-foreground"}`}>
+        <h3 className={`line-clamp-2 text-sm sm:text-base font-semibold leading-tight ${variant === "dark" ? "text-white" : "text-foreground"}`}>
           {name}
         </h3>
 
-        {rating !== undefined && (
+        {rating !== undefined && Number(reviewCount) > 0 && (
           <div className="mt-1.5 mb-1">
             <Rating rating={rating} reviews={reviewCount} size="sm" />
           </div>
         )}
 
-        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-3">
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-2">
           <span className={`text-base sm:text-xl font-bold tracking-tight ${variant === "dark" ? "text-gold-light" : "text-foreground"}`}>
             <PriceLabel price={price} prefix={currency || "PKR"} />
           </span>
           {isPriced && originalPrice && originalPrice > price && (
             <span className={`text-xs sm:text-sm line-through ${variant === "dark" ? "text-[#9a958d]" : "text-muted-foreground"}`}>
-              Was: {(currency || "PKR") + " " + originalPrice.toLocaleString()}
+              {(currency || "PKR") + " " + originalPrice.toLocaleString()}
             </span>
           )}
         </div>

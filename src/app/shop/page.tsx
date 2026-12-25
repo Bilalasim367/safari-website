@@ -134,16 +134,16 @@ export default async function ShopPage({
         dangerouslySetInnerHTML={jsonLdHtml(breadcrumbJsonLd)}
       />
       <div>
-        <div className="bg-background border-b border-border py-16 md:py-20">
+        <div className="bg-background border-b border-border py-6 md:py-20">
           <div className="container-custom">
             <div className="max-w-2xl">
-              <p className="text-muted-foreground text-sm tracking-[0.3em] uppercase mb-4">Collection</p>
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-serif text-foreground mb-6">{label}</h1>
-              <p className="text-muted-foreground text-lg max-w-md">
+              <p className="text-muted-foreground hidden md:block text-sm tracking-[0.3em] uppercase mb-4">Collection</p>
+              <h1 className="text-3xl md:text-6xl lg:text-7xl font-serif text-foreground mb-2 md:mb-6">{label}</h1>
+              <p className="text-muted-foreground text-base md:text-lg max-w-md">
                 Discover our complete collection of luxury fragrances, crafted to elevate your senses.
               </p>
             </div>
-            <div className="mt-8">
+            <div className="mt-3 md:mt-8">
               <Breadcrumb>
                 <BreadcrumbList className="text-sm">
                   <BreadcrumbItem>

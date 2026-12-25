@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import ProductImageFallback from "@/components/ProductImageFallback";
 import Image from "next/image"
 import Link from "next/link"
 import { Rating } from "@/components/Rating"
@@ -131,13 +132,7 @@ export default function HotSellingCarousel({
                           onError={(e) => { e.currentTarget.src = '/placeholder-product.jpg'; }}
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <svg width="72" height="72" viewBox="0 0 72 72" fill="none" style={{ opacity: 0.18 }}>
-                            <rect x="8" y="16" width="56" height="40" rx="4" stroke="currentColor" strokeWidth="2.5" />
-                            <circle cx="26" cy="30" r="5" stroke="currentColor" strokeWidth="2.5" />
-                            <path d="M8 46 L22 34 L32 44 L44 30 L64 50" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
-                        </div>
+                        <ProductImageFallback />
                       )}
                       {(product.isHotSelling || product.isBestseller || product.isNew) && (
                         <div className="absolute top-2 md:top-3 left-2 md:left-3 flex gap-1 md:gap-2">
@@ -167,10 +162,12 @@ export default function HotSellingCarousel({
                       <h3 className="font-heading text-base md:text-lg font-semibold text-foreground group-hover:text-gold-ink transition-colors leading-tight">
                         {product.name}
                       </h3>
-                      <div className="flex items-center gap-1 md:gap-2">
+                      {Number(product.reviewCount) > 0 && (
+                    <div className="flex items-center gap-1 md:gap-2">
                         <Rating rating={product.rating} size="sm" color="gold" />
                         <span className="text-muted-foreground text-xs md:text-sm">({product.reviewCount})</span>
                       </div>
+                    )}
                       <div className="flex items-center gap-2 md:gap-3">
                         <PriceLabel
                           price={product.price}

@@ -101,20 +101,39 @@ const getShopProducts = unstable_cache(
     where: Prisma.ProductWhereInput,
     orderBy: Prisma.ProductOrderByWithRelationInput[],
     skip: number,
+    photosFirst: boolean,
   ) => {
-    const [products, count] = await Promise.all([
+    const find = (extra: Prisma.ProductWhereInput, from: number, take: number) =>
       prisma.product.findMany({
-        where,
+        where: { AND: [where, extra] },
         select: SHOP_PRODUCT_SELECT,
         orderBy,
-        skip,
-        take: PAGE_SIZE,
-      }),
+        skip: from,
+        take,
+      });
+
+    if (!photosFirst) {
+      const [products, count] = await Promise.all([
+        find({}, skip, PAGE_SIZE),
+        prisma.product.count({ where }),
+      ]);
+      return { products, count };
+    }
+
+    // One continuous list: every product with a photo, then the rest.
+    const [count, withPhoto] = await Promise.all([
       prisma.product.count({ where }),
+      prisma.product.count({ where: { AND: [where, { image: { not: '' } }] } }),
     ]);
+    const products = skip < withPhoto ? await find({ image: { not: '' } }, skip, PAGE_SIZE) : [];
+    if (products.length < PAGE_SIZE) {
+      products.push(
+        ...(await find({ image: '' }, Math.max(0, skip - withPhoto), PAGE_SIZE - products.length)),
+      );
+    }
     return { products, count };
   },
-  ['shop-products-v1'],
+  ['shop-products-v2'],
   { revalidate: 300, tags: [SHOP_PRODUCT_TAG] },
 );
 
@@ -339,6 +358,7 @@ export default async function ShopContent({
       where as Prisma.ProductWhereInput,
       orderBy,
       skip,
+      sort === 'featured',
     );
     total = count;
     formattedProducts = products.map((p) => mapToFormattedProduct(p));
@@ -375,7 +395,7 @@ export default async function ShopContent({
 
   return (
     <div className="bg-white">
-      <div className="container-custom py-12 lg:py-16">
+      <div className="container-custom py-5 lg:py-16">
         <div className="flex flex-col lg:flex-row gap-10 lg:gap-16">
           <aside className="lg:w-72 flex-shrink-0 hidden lg:block">
             <div className="sticky top-24">
@@ -435,12 +455,12 @@ export default async function ShopContent({
           </aside>
 
           <div className="flex-1">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-10 pb-6 border-b border-border">
-              <div className="flex items-center gap-4 w-full sm:w-auto">
-<p className="text-muted-foreground text-sm">
+            <div className="grid grid-cols-2 items-center gap-3 mb-5 pb-5 lg:flex lg:justify-between lg:gap-4 lg:mb-10 lg:pb-6 border-b border-border">
+              <div className="contents">
+                <p className="col-span-2 text-muted-foreground text-sm">
                     Showing {total === 0 ? 0 : shownOnPage} of {total} product{total !== 1 ? 's' : ''}
                   </p>
-                <div className="lg:hidden ml-auto">
+                <div className="lg:hidden">
                   <MobileFilterDrawer
                     filterCount={
                       selectedCategories.length + selectedFamilies.length + selectedGenders.length + selectedPriceRanges.length + selectedTypes.length
@@ -526,7 +546,7 @@ export default async function ShopContent({
                     ))}
                   </div>
                 )}
-                <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
+                <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6 lg:gap-8">
                   {formattedProducts.map((product) => (
                     <ShopProductCard
                       key={product.id}

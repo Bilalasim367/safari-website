@@ -56,11 +56,11 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen pt-16 md:pt-20">
       {/* Hero */}
-      <div className="bg-background border-b border-border py-12">
+      <div className="bg-background border-b border-border py-6 md:py-12">
         <div className="container-custom">
           <div className="max-w-md">
             <p className="text-muted-foreground text-sm tracking-[0.3em] uppercase mb-4">Welcome Back</p>
-            <h1 className="text-4xl md:text-5xl font-serif text-foreground mb-4">Sign In</h1>
+            <h1 className="text-3xl md:text-5xl font-serif text-foreground mb-2 md:mb-4">Sign In</h1>
             <p className="text-muted-foreground">
               Sign in to access your account and manage your orders.
             </p>
@@ -69,7 +69,7 @@ export default function LoginPage() {
       </div>
 
       {/* Form */}
-      <div className="bg-background py-12">
+      <div className="bg-background py-6 md:py-12">
         <div className="container-custom">
           <div className="max-w-md">
             <form onSubmit={handleSubmit} className="space-y-6">

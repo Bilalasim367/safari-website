@@ -6,6 +6,7 @@ import { readPopupSettings } from '@/lib/popup-settings'
 import { defaultSizeForType } from '@/lib/normalize'
 import { resolveDefaultPricing } from '@/lib/size-pricing'
 import ProductDetailClient, { type RelatedProduct } from './ProductDetailClient'
+import { cleanProductText } from '@/lib/clean-text'
 import { jsonLdHtml } from '@/lib/json-ld'
 
 export const revalidate = 300
@@ -92,8 +93,8 @@ function formatProduct(product: {
     fragranceFamily: product.fragranceFamily,
     rating: product.rating,
     reviews: product.reviewCount,
-    description: product.description || '',
-    shortDescription: product.shortDescription || undefined,
+    description: cleanProductText(product.description) || '',
+    shortDescription: cleanProductText(product.shortDescription) || undefined,
     isBestseller: product.isBestseller,
     isNew: product.isNew,
     inStock: product.inStock,
@@ -108,9 +109,9 @@ function formatProduct(product: {
     tags: product.tags || undefined,
     sizesAvailable: product.sizesAvailable || undefined,
     currency: product.currency || 'PKR',
-    longDescription: product.longDescription || undefined,
+    longDescription: cleanProductText(product.longDescription) || undefined,
     metaTitle: product.metaTitle || undefined,
-    metaDescription: product.metaDescription || undefined,
+    metaDescription: cleanProductText(product.metaDescription) || undefined,
     concentration: product.concentration || undefined,
     bottleStyle: product.bottleStyle || undefined,
     longevity: product.longevity || undefined,
@@ -202,7 +203,7 @@ export async function generateMetadata({
   const topNoteStr = Array.isArray(notesTop) ? notesTop.slice(0, 3).join(', ') : ''
   const baseNoteStr = Array.isArray(notesBase) ? notesBase.slice(0, 2).join(', ') : ''
   const manualDescription = product.metaDescription?.trim()
-  let description = manualDescription
+  let description = cleanProductText(manualDescription)
     || `${fragranceName} — a long-lasting ${typeLabel.toLowerCase()} impression${topNoteStr ? ` with ${topNoteStr} top notes` : ''}${baseNoteStr ? ` and ${baseNoteStr} base` : ''}. Alcohol-free, free delivery across Pakistan.`
   if (description.length > 155) {
     description = description.substring(0, 152).trimEnd() + '...'

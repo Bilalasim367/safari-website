@@ -4,6 +4,7 @@ import { verifyToken } from "@/lib/auth";
 import { can } from '@/lib/permissions';
 import { normalizeGender, normalizeType, defaultSizeForType } from "@/lib/normalize";
 import { cookies } from "next/headers";
+import { cleanProductText } from "@/lib/clean-text";
 import { clampInt } from "@/lib/pagination";
 
 const MAX_PAGE_SIZE = 500;
@@ -98,7 +99,7 @@ export async function GET(request: Request) {
       fragranceFamily: product.fragranceFamily,
       rating: product.rating,
       reviews: product.reviewCount,
-      description: product.description,
+      description: cleanProductText(product.description),
       isBestseller: product.isBestseller,
       isNew: product.isNew,
       inStock: product.inStock,
@@ -116,9 +117,9 @@ export async function GET(request: Request) {
       price12mlOnline: product.price12mlOnline,
       price50mlOnline: product.price50mlOnline,
       currency: product.currency,
-      longDescription: product.longDescription,
+      longDescription: cleanProductText(product.longDescription),
       metaTitle: product.metaTitle,
-      metaDescription: product.metaDescription,
+      metaDescription: cleanProductText(product.metaDescription),
       stockStatus: product.stockStatus,
       concentration: product.concentration,
       bottleStyle: product.bottleStyle,
@@ -127,7 +128,7 @@ export async function GET(request: Request) {
       applicatorType: product.applicatorType,
       origin: product.origin,
       ingredients: product.ingredients,
-      shortDescription: product.shortDescription,
+      shortDescription: cleanProductText(product.shortDescription),
       productId: product.productId,
       isFeatured: product.isFeatured,
       isActive: product.isActive,

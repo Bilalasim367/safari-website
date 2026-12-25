@@ -121,6 +121,20 @@ async function getProducts() {
       price50mlOnline: true,
     } as const
 
+    // Products with a photo first; ones without only fill the remaining places.
+    const genderSection = async (gender: string) => {
+      const find = (image: string | { not: string }, take: number) =>
+        prisma.product.findMany({
+          where: { gender, isActive: true, image },
+          select: { ...select, category: { select: { name: true } } },
+          take,
+          orderBy: [{ displayOrder: "desc" }, { createdAt: "desc" }],
+        })
+      const withPhoto = await find({ not: "" }, GENDER_SECTION_SIZE)
+      const missing = GENDER_SECTION_SIZE - withPhoto.length
+      return missing > 0 ? [...withPhoto, ...(await find("", missing))] : withPhoto
+    }
+
     const [pinnedProducts, hotSelling, menProducts, womenProducts, unisexProducts] = await Promise.all([
       prisma.product.findMany({
         where: { isActive: true, displayOrder: { gt: 0 } },
@@ -134,24 +148,9 @@ async function getProducts() {
         take: 8,
         orderBy: { createdAt: "desc" },
       }),
-      prisma.product.findMany({
-        where: { gender: 'Men', isActive: true },
-        select: { ...select, category: { select: { name: true } } },
-        take: GENDER_SECTION_SIZE,
-        orderBy: [{ displayOrder: "desc" }, { createdAt: "desc" }],
-      }),
-      prisma.product.findMany({
-        where: { gender: 'Women', isActive: true },
-        select: { ...select, category: { select: { name: true } } },
-        take: GENDER_SECTION_SIZE,
-        orderBy: [{ displayOrder: "desc" }, { createdAt: "desc" }],
-      }),
-      prisma.product.findMany({
-        where: { gender: 'Unisex', isActive: true },
-        select: { ...select, category: { select: { name: true } } },
-        take: GENDER_SECTION_SIZE,
-        orderBy: [{ displayOrder: "desc" }, { createdAt: "desc" }],
-      }),
+      genderSection('Men'),
+      genderSection('Women'),
+      genderSection('Unisex'),
     ])
 
     return {

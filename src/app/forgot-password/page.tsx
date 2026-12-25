@@ -81,7 +81,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="min-h-screen pt-16 md:pt-20 bg-background">
-      <div className="bg-background border-b border-border py-12">
+      <div className="bg-background border-b border-border py-6 md:py-12">
         <div className="container-custom">
           <h1 className="text-4xl font-serif text-foreground mb-2">Reset Password</h1>
           <p className="text-muted-foreground">We&apos;ll help you recover your account</p>

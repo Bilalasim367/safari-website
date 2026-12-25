@@ -22,7 +22,8 @@ export default function SortSelect({ currentSort }: { currentSort: string }) {
     <select
       defaultValue={currentSort}
       onChange={handleChange}
-      className="bg-transparent border border-input text-foreground text-sm px-4 min-h-[44px] outline-none focus:border-foreground transition-colors cursor-pointer"
+      aria-label="Sort products"
+      className="w-full lg:w-auto rounded-md bg-transparent border border-input text-foreground text-base lg:text-sm px-3 lg:px-4 min-h-[44px] outline-none focus:border-foreground transition-colors cursor-pointer"
     >
       <option value="featured">Sort: Featured</option>
       <option value="price-low">Price: Low to High</option>

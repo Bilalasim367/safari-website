@@ -121,7 +121,7 @@ export default function AccountPage() {
   return (
     <div>
       {/* Hero */}
-      <div className="bg-background border-b border-border py-12">
+      <div className="bg-background border-b border-border py-6 md:py-12">
         <div className="container-custom">
           <h1 className="text-4xl md:text-5xl font-serif text-foreground mb-2">My Account</h1>
           <p className="text-muted-foreground">
@@ -131,7 +131,7 @@ export default function AccountPage() {
       </div>
 
       {/* Main Content */}
-      <div className="bg-white py-12">
+      <div className="bg-white py-6 md:py-12">
         <div className="container-custom">
           <div className="flex flex-col lg:flex-row gap-8">
             {/* Sidebar */}
