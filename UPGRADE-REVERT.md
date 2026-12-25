@@ -1,20 +1,23 @@
 # Upgrade 2026-12-25: kya badla aur wapis kaise karein
 
-Sab kaam branch `upgrade/fast-secure-reliable` par hai. `main` ko haath nahi lagaya gaya,
-aur database ka schema nahi badla, is liye koi migration chalani ya wapis karni nahi.
+Yeh sab kaam `main` mein merge ho chuka hai. Database ka schema nahi badla, is liye koi
+migration chalani ya wapis karni nahi.
 
 ## Sab kuch wapis
 
 ```powershell
-git switch main
+git revert --no-edit 61e5213..HEAD
 ```
 
-`main` bilkul pehle jaisa hai. Purana point tag `before-upgrade-2026-12-25` par bhi mehfooz hai.
+Yeh code ko bilkul upgrade se pehle wali halat (`61e5213`) par le aata hai aur history mehfooz
+rehti hai. Is ke baad `npm run build` chalayein. Agar baad mein aur commits bhi hue hon to woh
+bhi wapis chale jayenge.
+
 Purani build `.next.bak-20261225-before-upgrade` mein rakhi hai (us mein cache bhi hai, is liye bari hai).
 
 ## Sirf ek cheez wapis
 
-Is branch par reh kar neeche table se poori command chalayein. Kuch changes doosron par
+`main` par reh kar neeche table se poori command chalayein. Kuch changes doosron par
 bane hain, is liye un ki command mein ek se zyada code hain, isi order mein. Matlab un ke saath
 woh doosre changes bhi wapis chale jayenge. Har command alag copy mein test ki gayi hai.
 
