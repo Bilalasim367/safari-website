@@ -702,7 +702,7 @@ export default function ProductForm({ initialData, mode, productId, productType 
                       </Label>
                       <Label className="flex items-center gap-2 text-sm font-normal cursor-pointer">
                         <Checkbox checked={form.watch('isFeatured') ?? false} onCheckedChange={(c) => form.setValue('isFeatured', c as boolean)} />
-                        Featured
+                        Our own product
                       </Label>
                       <Label className="flex items-center gap-2 text-sm font-normal cursor-pointer">
                         <Checkbox checked={form.watch('isBestseller') ?? false} onCheckedChange={(c) => form.setValue('isBestseller', c as boolean)} />
@@ -721,6 +721,10 @@ export default function ProductForm({ initialData, mode, productId, productType 
                         Hot Selling
                       </Label>
                     </div>
+                    <p className="mt-4 text-xs text-muted-foreground">
+                      Our own product, Bestseller, New Arrival and Hot Selling each add the product to that
+                      section of the site. Trending adds a badge.
+                    </p>
                   </CardContent>
                 </Card>
 

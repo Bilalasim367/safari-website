@@ -1,5 +1,6 @@
 import BundleImage from '@/components/BundleImage'
 import prisma from '@/lib/prisma'
+import { LIVE_DEAL_WHERE } from '@/lib/deals'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { Button } from '@/components/ui/button'
@@ -30,7 +31,7 @@ export default async function BundlesPage() {
 
   try {
     bundles = await prisma.bundle.findMany({
-      where: { isActive: true },
+      where: LIVE_DEAL_WHERE,
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,

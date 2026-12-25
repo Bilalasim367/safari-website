@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import { getBundleById } from '@/app/admin/(protected)/actions'
 import BundleForm from '@/components/admin/BundleForm'
+import type { DealItem } from '@/components/admin/ProductPicker'
 
 export default function EditBundlePage() {
   const params = useParams()
@@ -21,7 +22,7 @@ export default function EditBundlePage() {
     inStock: boolean
     isActive: boolean
   } | null>(null)
-  const [initialProductIds, setInitialProductIds] = useState<string[]>([])
+  const [initialItems, setInitialItems] = useState<DealItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -46,7 +47,7 @@ export default function EditBundlePage() {
           inStock: b.inStock,
           isActive: b.isActive,
         })
-        setInitialProductIds((b.items || []).map((item: { productId: string }) => item.productId))
+        setInitialItems(b.items.map(({ productId, quantity }) => ({ productId, quantity })))
       }
       setLoading(false)
     })()
@@ -74,5 +75,5 @@ export default function EditBundlePage() {
     )
   }
 
-  return <BundleForm initialData={initialData!} initialProductIds={initialProductIds} mode="edit" bundleId={id} />
+  return <BundleForm initialData={initialData!} initialItems={initialItems} mode="edit" bundleId={id} />
 }

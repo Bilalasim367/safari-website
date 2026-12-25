@@ -5,6 +5,7 @@ import { classifyProductType } from "@/lib/product-types"
 import { defaultSizeForType } from "@/lib/normalize"
 import { resolveDefaultPricing } from "@/lib/size-pricing"
 import { cleanProductText } from "@/lib/clean-text"
+import { LIVE_DEAL_WHERE } from "@/lib/deals"
 import { SITE_URL } from "@/lib/site"
 import type { Metadata } from "next"
 
@@ -136,7 +137,7 @@ async function getProducts() {
       return missing > 0 ? [...withPhoto, ...(await find("", missing))] : withPhoto
     }
 
-    const [pinnedProducts, hotSelling, menProducts, womenProducts, unisexProducts] = await Promise.all([
+    const [pinnedProducts, hotSelling, ownProducts, deals, menProducts, womenProducts, unisexProducts] = await Promise.all([
       prisma.product.findMany({
         where: { isActive: true, displayOrder: { gt: 0 } },
         select: { ...select, category: { select: { name: true } } },
@@ -144,10 +145,22 @@ async function getProducts() {
         orderBy: [{ displayOrder: "desc" }, { createdAt: "desc" }],
       }),
       prisma.product.findMany({
-        where: { isHotSelling: true, isActive: true, displayOrder: 0 },
+        where: { isHotSelling: true, isActive: true },
         select: { ...select, category: { select: { name: true } } },
         take: 8,
         orderBy: { createdAt: "desc" },
+      }),
+      prisma.product.findMany({
+        where: { isFeatured: true, isActive: true },
+        select: { ...select, category: { select: { name: true } } },
+        take: 12,
+        orderBy: [{ displayOrder: "desc" }, { createdAt: "desc" }],
+      }),
+      prisma.bundle.findMany({
+        where: LIVE_DEAL_WHERE,
+        orderBy: { createdAt: "desc" },
+        take: 8,
+        select: { id: true, name: true, slug: true, price: true, originalPrice: true, image: true, size: true },
       }),
       genderSection('Men'),
       genderSection('Women'),
@@ -157,24 +170,28 @@ async function getProducts() {
     return {
       pinnedProducts: pinnedProducts.map(mapProduct),
       hotSelling: hotSelling.map(mapProduct),
+      ownProducts: ownProducts.map(mapProduct),
+      deals,
       menProducts: menProducts.map(mapProduct),
       womenProducts: womenProducts.map(mapProduct),
       unisexProducts: unisexProducts.map(mapProduct),
     }
   } catch (error) {
     console.error("Error fetching products:", error)
-    return { pinnedProducts: [], hotSelling: [], menProducts: [], womenProducts: [], unisexProducts: [] }
+    return { pinnedProducts: [], hotSelling: [], ownProducts: [], deals: [], menProducts: [], womenProducts: [], unisexProducts: [] }
   }
 }
 
 export default async function Home() {
-  const [{ pinnedProducts, hotSelling, menProducts, womenProducts, unisexProducts }, content] =
+  const [{ pinnedProducts, hotSelling, ownProducts, deals, menProducts, womenProducts, unisexProducts }, content] =
     await Promise.all([getProducts(), getHomepageContent()])
 
   return (
     <HomePage
       pinnedProducts={pinnedProducts}
       hotSelling={hotSelling}
+      ownProducts={ownProducts}
+      deals={deals}
       menProducts={menProducts}
       womenProducts={womenProducts}
       unisexProducts={unisexProducts}

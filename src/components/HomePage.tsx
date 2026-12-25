@@ -8,6 +8,7 @@ import LifestyleBanner from "@/components/LifestyleBanner"
 import HotSellingCarousel from "@/components/HotSellingCarousel"
 import HomePromoSlider from "@/components/HomePromoSlider"
 import FeaturedCollections from "@/components/FeaturedCollectionsV2"
+import DealsCarousel, { type HomeDeal } from "@/components/DealsCarousel"
 import MenCollection from "@/components/MenCollection"
 import WomenCollection from "@/components/WomenCollection"
 import UnisexTrend from "@/components/UnisexTrend"
@@ -21,6 +22,8 @@ import type { HomepageContent, HomepageSectionView } from "@/lib/homepage-conten
 interface HomePageProps {
   pinnedProducts: ProductCategory[]
   hotSelling: ProductCategory[]
+  ownProducts: ProductCategory[]
+  deals: HomeDeal[]
   menProducts: ProductCategory[]
   womenProducts: ProductCategory[]
   unisexProducts: ProductCategory[]
@@ -47,6 +50,8 @@ const DIVIDER_BEFORE = new Set([
 export default function HomePage({
   pinnedProducts,
   hotSelling,
+  ownProducts,
+  deals,
   menProducts,
   womenProducts,
   unisexProducts,
@@ -77,9 +82,26 @@ export default function HomePage({
         return <HomePromoSlider slides={content.slides} />
 
       case "trending":
+        if (hotSelling.length === 0) return null
         return (
           <HotSellingCarousel
             products={hotSelling}
+            eyebrow={section.config.eyebrow}
+            title={section.config.title}
+            viewAllLabel={section.config.viewAllLabel}
+            viewAllHref={section.config.viewAllHref}
+            ariaLabel={section.config.ariaLabel}
+          />
+        )
+
+      case "deals":
+        return deals.length > 0 ? <DealsCarousel deals={deals} copy={section.config} /> : null
+
+      case "own_products":
+        if (ownProducts.length === 0) return null
+        return (
+          <HotSellingCarousel
+            products={ownProducts}
             eyebrow={section.config.eyebrow}
             title={section.config.title}
             viewAllLabel={section.config.viewAllLabel}

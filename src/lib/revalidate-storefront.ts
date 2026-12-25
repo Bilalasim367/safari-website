@@ -1,4 +1,13 @@
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
+
+/**
+ * Call after any change to products, deals or categories. Clears the cached
+ * shop queries and every page that can list them, so the change shows at once.
+ */
+export function revalidateCatalog() {
+  revalidateTag("shop-products", { expire: 0 })
+  revalidatePath("/", "layout")
+}
 
 /**
  * Invalidate the cached storefront so dashboard changes appear immediately.

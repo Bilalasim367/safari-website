@@ -13,7 +13,7 @@ import { Separator } from '@/components/ui/separator'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { ArrowLeft } from '@/lib/lucide-icons'
 import { useImageUpload } from '@/hooks/useImageUpload'
-import ProductPicker from '@/components/admin/ProductPicker'
+import ProductPicker, { type DealItem } from '@/components/admin/ProductPicker'
 
 interface BundleFormData {
   name: string
@@ -43,15 +43,15 @@ const defaultFormState: BundleFormData = {
 
 interface BundleFormProps {
   initialData?: BundleFormData
-  initialProductIds?: string[]
+  initialItems?: DealItem[]
   mode: 'create' | 'edit'
   bundleId?: string
 }
 
-export default function BundleForm({ initialData, initialProductIds = [], mode, bundleId }: BundleFormProps) {
+export default function BundleForm({ initialData, initialItems = [], mode, bundleId }: BundleFormProps) {
   const router = useRouter()
   const [form, setForm] = useState<BundleFormData>(initialData || { ...defaultFormState })
-  const [selectedProductIds, setSelectedProductIds] = useState<string[]>(initialProductIds)
+  const [items, setItems] = useState<DealItem[]>(initialItems)
   const [saving, setSaving] = useState(false)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   const { uploadMainImage, isUploading: uploadingImage } = useImageUpload()
@@ -92,19 +92,7 @@ export default function BundleForm({ initialData, initialProductIds = [], mode, 
     setSaving(true)
 
     try {
-      const payload = {
-        name: form.name,
-        slug: form.slug,
-        description: form.description || undefined,
-        price: Number(form.price),
-        originalPrice: form.originalPrice ? Number(form.originalPrice) : undefined,
-        image: form.image || undefined,
-        save: form.save || undefined,
-        size: form.size || undefined,
-        inStock: form.inStock,
-        isActive: form.isActive,
-        productIds: selectedProductIds,
-      }
+      const payload = { ...form, price: Number(form.price), items }
 
       let result
       if (mode === 'edit' && bundleId) {
@@ -114,7 +102,7 @@ export default function BundleForm({ initialData, initialProductIds = [], mode, 
       }
 
       if (result.success) {
-        toast.success(mode === 'edit' ? 'Bundle updated' : 'Bundle created')
+        toast.success(mode === 'edit' ? 'Deal saved and live on the site' : 'Deal created and live on the site')
         router.push('/admin/bundles')
       } else {
         toast.error(result.error || 'Failed to save bundle')
@@ -131,10 +119,10 @@ export default function BundleForm({ initialData, initialProductIds = [], mode, 
       <div className="flex items-start justify-between gap-4 mb-6">
         <div>
           <button type="button" onClick={() => router.push('/admin/bundles')} className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 mb-3">
-            <ArrowLeft className="h-3 w-3" /> Back to Bundles
+            <ArrowLeft className="h-3 w-3" /> Back to Deals
           </button>
           <h1 className="text-3xl font-serif font-bold">
-            {mode === 'edit' ? 'Edit Bundle' : 'Create New Bundle'}
+            {mode === 'edit' ? 'Edit Deal' : 'Create New Deal'}
           </h1>
           {mode === 'edit' && form.name ? (
             <p className="text-sm text-muted-foreground mt-1">Editing: {form.name}</p>
@@ -147,7 +135,7 @@ export default function BundleForm({ initialData, initialProductIds = [], mode, 
             Cancel
           </Button>
           <Button type="submit" disabled={saving}>
-            {saving ? 'Saving...' : mode === 'edit' ? 'Update Bundle' : 'Create Bundle'}
+            {saving ? 'Saving...' : mode === 'edit' ? 'Save Deal' : 'Create Deal'}
           </Button>
         </div>
       </div>
@@ -166,11 +154,11 @@ export default function BundleForm({ initialData, initialProductIds = [], mode, 
               <div className="space-y-2">
                 <Label htmlFor="slug">Slug *</Label>
                 <Input id="slug" value={form.slug} onChange={(e) => set('slug', e.target.value)} required />
-                <p className="text-xs text-muted-foreground">Auto-generated from name for new bundles</p>
+                <p className="text-xs text-muted-foreground">Auto-generated from name for new deals</p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
-                <Textarea id="description" rows={4} value={form.description} onChange={(e) => set('description', e.target.value)} placeholder="Bundle description..." />
+                <Textarea id="description" rows={4} value={form.description} onChange={(e) => set('description', e.target.value)} placeholder="What is in this deal and who is it for?" />
               </div>
             </CardContent>
           </Card>
@@ -204,11 +192,11 @@ export default function BundleForm({ initialData, initialProductIds = [], mode, 
           </Card>
 
           <Card>
-            <CardHeader><CardTitle>Products in this Bundle</CardTitle></CardHeader>
+            <CardHeader><CardTitle>Products in this Deal</CardTitle></CardHeader>
             <CardContent>
               <ProductPicker
-                selectedIds={selectedProductIds}
-                onChange={setSelectedProductIds}
+                items={items}
+                onChange={setItems}
                 bundlePrice={Number(form.price) || 0}
               />
             </CardContent>
@@ -223,12 +211,12 @@ export default function BundleForm({ initialData, initialProductIds = [], mode, 
                   <Input id="price" type="number" min="0" step="0.01" value={form.price} onChange={(e) => set('price', Number(e.target.value))} required />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="originalPrice">Original Price (was)</Label>
+                  <Label htmlFor="originalPrice">Original Price (empty = total of products)</Label>
                   <Input id="originalPrice" type="number" min="0" step="0.01" value={form.originalPrice ?? ''} onChange={(e) => set('originalPrice', e.target.value ? Number(e.target.value) : null)} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="save">Save Badge</Label>
-                  <Input id="save" value={form.save} onChange={(e) => set('save', e.target.value)} placeholder="e.g. 28%" />
+                  <Input id="save" value={form.save} onChange={(e) => set('save', e.target.value)} placeholder="Leave empty: worked out for you" />
                 </div>
               </div>
             </CardContent>
@@ -247,6 +235,9 @@ export default function BundleForm({ initialData, initialProductIds = [], mode, 
                 <Checkbox checked={form.inStock} onCheckedChange={(c) => set('inStock', c as boolean)} />
                 In Stock
               </Label>
+              <p className="text-xs text-muted-foreground">
+                An active deal shows on the homepage and the deals page as soon as you save.
+              </p>
             </CardContent>
           </Card>
 
@@ -268,7 +259,7 @@ export default function BundleForm({ initialData, initialProductIds = [], mode, 
           Cancel
         </Button>
         <Button type="submit" disabled={saving}>
-          {saving ? 'Saving...' : mode === 'edit' ? 'Update Bundle' : 'Create Bundle'}
+          {saving ? 'Saving...' : mode === 'edit' ? 'Save Deal' : 'Create Deal'}
         </Button>
       </div>
     </form>

@@ -68,6 +68,8 @@ export const HOMEPAGE_SECTION_KEYS = [
   "launch_banner",
   "promo_slider",
   "trending",
+  "deals",
+  "own_products",
   "signature",
   "men",
   "lifestyle",
@@ -126,6 +128,20 @@ export const HOMEPAGE_SECTION_META: HomepageSectionMeta[] = [
     description: "Hot Selling products (Admin → Products → Hot Selling).",
     editable: true,
     defaultSortOrder: 40,
+  },
+  {
+    key: "deals",
+    label: "Deals",
+    description: "Active deals (Admin → Deals). Hidden while there are none.",
+    editable: true,
+    defaultSortOrder: 42,
+  },
+  {
+    key: "own_products",
+    label: "Our own products",
+    description: "Products ticked 'Our own product' (Admin → Products → Status & Flags). Hidden while there are none.",
+    editable: true,
+    defaultSortOrder: 44,
   },
   {
     key: "signature",
@@ -288,8 +304,24 @@ export const DEFAULT_TRENDING = {
   eyebrow: "Hot Selling",
   title: "Trending This Week",
   viewAllLabel: "View All",
-  viewAllHref: "/shop?sort=hot",
+  viewAllHref: "/shop?isHot=true",
   ariaLabel: "Hot selling products carousel",
+}
+
+export const DEFAULT_DEALS = {
+  eyebrow: "Save More",
+  title: "Deals",
+  viewAllLabel: "View All Deals",
+  viewAllHref: "/bundles",
+  ariaLabel: "Deals carousel",
+}
+
+export const DEFAULT_OWN_PRODUCTS = {
+  eyebrow: "Made by Safari",
+  title: "Our Own Products",
+  viewAllLabel: "View All",
+  viewAllHref: "/shop?own=true",
+  ariaLabel: "Our own products carousel",
 }
 
 export const DEFAULT_MEN = {
@@ -573,6 +605,8 @@ export interface HomepageSectionConfigMap {
   launch_banner: LaunchBannerConfig
   promo_slider: null
   trending: CarouselConfig
+  deals: CarouselConfig
+  own_products: CarouselConfig
   signature: null
   men: CarouselConfig
   lifestyle: LifestyleConfig
@@ -590,6 +624,8 @@ export const DEFAULT_SECTION_CONFIGS: HomepageSectionConfigMap = {
   launch_banner: DEFAULT_LAUNCH_BANNER as LaunchBannerConfig,
   promo_slider: null,
   trending: DEFAULT_TRENDING as CarouselConfig,
+  deals: DEFAULT_DEALS as CarouselConfig,
+  own_products: DEFAULT_OWN_PRODUCTS as CarouselConfig,
   signature: null,
   men: DEFAULT_MEN as CarouselConfig,
   lifestyle: DEFAULT_LIFESTYLE as LifestyleConfig,
@@ -611,6 +647,8 @@ const SECTION_SCHEMAS: {
   launch_banner: launchBannerConfigSchema,
   promo_slider: null,
   trending: carouselConfigSchema,
+  deals: carouselConfigSchema,
+  own_products: carouselConfigSchema,
   signature: null,
   men: carouselConfigSchema,
   lifestyle: lifestyleConfigSchema,
@@ -708,6 +746,8 @@ export const SECTION_FIELDS: Partial<Record<HomepageSectionKey, SectionField[]>>
   ],
   new_season: carouselFields("New This Season"),
   trending: carouselFields("Trending This Week"),
+  deals: carouselFields("Deals"),
+  own_products: carouselFields("Our Own Products"),
   men: carouselFields("Men Collection"),
   women: carouselFields("Women Collection"),
   unisex: carouselFields("Unisex Trend"),

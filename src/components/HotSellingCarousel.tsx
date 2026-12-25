@@ -39,7 +39,7 @@ export default function HotSellingCarousel({
   eyebrow = "Hot Selling",
   title = "Trending This Week",
   viewAllLabel = "View All",
-  viewAllHref = "/shop?sort=hot",
+  viewAllHref = "/shop?isHot=true",
   ariaLabel = "Hot selling products carousel",
 }: HotSellingCarouselProps) {
   const hotSelling = products.slice(0, 12)

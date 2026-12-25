@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import prisma from '@/lib/prisma'
+import { LIVE_DEAL_WHERE } from '@/lib/deals'
 import { SITE_URL } from '@/lib/site'
 
 export const revalidate = 300
@@ -11,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       select: { slug: true, updatedAt: true },
     }),
     prisma.bundle.findMany({
-      where: { isActive: true },
+      where: LIVE_DEAL_WHERE,
       select: { slug: true, updatedAt: true },
     }),
   ])

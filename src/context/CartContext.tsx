@@ -89,7 +89,19 @@ type FreshProduct = {
  * untouched: treating an unreachable server as "product deleted" would empty
  * real carts.
  */
-type LineCheck = { status: 'ok'; product: FreshProduct } | { status: 'missing' };
+type FreshDeal = {
+  id: string;
+  name: string;
+  price: number;
+  image: string;
+  size: string;
+  available: boolean;
+};
+
+type LineCheck =
+  | { status: 'ok'; product: FreshProduct }
+  | { status: 'deal'; deal: FreshDeal }
+  | { status: 'missing' };
 
 // Effective price for a cart line = the CURRENT retail price of the size the
 // customer actually selected, resolved from price{3,6,12,50}mlOnline via the
@@ -139,13 +151,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
       });
       // 429, 5xx and anything else are inconclusive: keep every line as it is.
       if (!res.ok) return;
-      const data = (await res.json()) as { products?: FreshProduct[] };
-      if (!Array.isArray(data.products)) return;
+      const data = (await res.json()) as { products?: FreshProduct[]; deals?: FreshDeal[] };
+      if (!Array.isArray(data.products) || !Array.isArray(data.deals)) return;
       // Only a successful answer that omits an id means "does not exist".
       const found = new Map(data.products.map((product) => [product.id, product]));
+      const deals = new Map(data.deals.map((deal) => [deal.id, deal]));
       for (const id of ids.slice(0, MAX_BATCH_IDS)) {
         const product = found.get(id);
-        byId.set(id, product ? { status: 'ok', product } : { status: 'missing' });
+        const deal = deals.get(id);
+        if (product) byId.set(id, { status: 'ok', product });
+        else if (deal) byId.set(id, { status: 'deal', deal });
+        else byId.set(id, { status: 'missing' });
       }
     } catch {
       // Offline, DNS failure, abort, CORS: never treat as deletion.
@@ -163,6 +179,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (!check) return [item];
 
         if (check.status === 'missing') return [];
+
+        if (check.status === 'deal') {
+          const { name, price, image, size, available } = check.deal;
+          return [{ ...item, name, price, image, size, unavailable: !available }];
+        }
 
         const p = check.product;
         const price = effectivePrice(p, item.size);

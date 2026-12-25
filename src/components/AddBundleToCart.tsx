@@ -24,7 +24,7 @@ export default function AddBundleToCart({ bundleId, name, price, image, size, in
       name,
       price,
       image: image || "",
-      size: size || "Bundle",
+      size: size?.trim() || "Deal",
       quantity: 1,
     })
     setAdded(true)

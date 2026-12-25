@@ -2,25 +2,12 @@
 
 import prisma from '@/lib/prisma';
 import { cookies } from 'next/headers';
-import { revalidatePath, revalidateTag } from 'next/cache';
 import { verifyToken } from '@/lib/auth';
 import { can } from '@/lib/permissions';
 import { normalizeGender, normalizeType, defaultSizeForType } from '@/lib/normalize';
-import { resolveOnlinePrices } from '@/lib/size-pricing';
-
-// Purge the cached storefront product listing so admin edits are visible
-// immediately, without waiting for the 5-minute revalidate window.
-function revalidateShopProducts() {
-  // Product prices/data appear in cached shop queries, ISR pages, and layout chrome.
-  // Use both tag invalidation and broad path invalidation for production safety.
-  revalidateTag('shop-products', 'max');
-  revalidateTag('shop-products', { expire: 0 });
-  revalidatePath('/', 'layout');
-  revalidatePath('/');
-  revalidatePath('/shop');
-  revalidatePath('/shop/[slug]', 'page');
-  revalidatePath('/collections');
-}
+import { resolveDefaultPricing, resolveOnlinePrices } from '@/lib/size-pricing';
+import { revalidateCatalog } from '@/lib/revalidate-storefront';
+import { PRICE_FIELDS_SELECT, dealContentsTotal } from '@/lib/deals';
 
 async function getAuth() {
   const cookieStore = await cookies();
@@ -129,6 +116,8 @@ export interface ProductFormData {
   inStock?: boolean;
   isBestseller?: boolean;
   isNew?: boolean;
+  isTrending?: boolean;
+  isHotSelling?: boolean;
   productId?: string | null;
   gender?: string | null;
   type?: string | null;
@@ -233,9 +222,12 @@ export async function createProduct(data: ProductFormData) {
         notesTop: JSON.stringify(data.notesTop || []),
         notesHeart: JSON.stringify(data.notesHeart || []),
         notesBase: JSON.stringify(data.notesBase || []),
-        inStock: data.inStock ?? true,
+        // "Out of Stock" in either control means it cannot be bought.
+        inStock: (data.inStock ?? true) && data.stockStatus !== 'out_of_stock',
         isBestseller: data.isBestseller ?? false,
         isNew: data.isNew ?? false,
+        isTrending: data.isTrending ?? false,
+        isHotSelling: data.isHotSelling ?? false,
         productId,
         gender: normalizeGender(data.gender),
         type: normalizeType(data.type),
@@ -273,7 +265,7 @@ export async function createProduct(data: ProductFormData) {
         notes: data.notes || null,
       },
     });
-    revalidateShopProducts();
+    revalidateCatalog();
     return { success: true, product };
   } catch (e) {
     return { error: 'Failed to create product', detail: String(e) };
@@ -320,9 +312,12 @@ export async function updateProduct(id: string, data: ProductFormData) {
         notesTop: JSON.stringify(data.notesTop || []),
         notesHeart: JSON.stringify(data.notesHeart || []),
         notesBase: JSON.stringify(data.notesBase || []),
-        inStock: data.inStock ?? true,
+        // "Out of Stock" in either control means it cannot be bought.
+        inStock: (data.inStock ?? true) && data.stockStatus !== 'out_of_stock',
         isBestseller: data.isBestseller ?? false,
         isNew: data.isNew ?? false,
+        isTrending: data.isTrending ?? false,
+        isHotSelling: data.isHotSelling ?? false,
         productId: data.productId || null,
         gender: normalizeGender(data.gender),
         type: normalizeType(data.type),
@@ -360,7 +355,7 @@ export async function updateProduct(id: string, data: ProductFormData) {
         notes: data.notes || null,
       },
     });
-    revalidateShopProducts();
+    revalidateCatalog();
     return { success: true };
   } catch (e) {
     console.error('updateProduct error:', e);
@@ -379,7 +374,7 @@ export async function deleteProduct(id: string) {
       where: { id },
       data: { isActive: false },
     });
-    revalidateShopProducts();
+    revalidateCatalog();
     return { success: true };
   } catch (e) {
     console.error('deleteProduct error:', e);
@@ -429,7 +424,7 @@ export async function updateProductPartial(id: string, data: Record<string, unkn
       where: { id },
       data: payload,
     });
-    revalidateShopProducts();
+    revalidateCatalog();
     return { success: true };
   } catch {
     return { error: 'Failed to update product' };
@@ -469,7 +464,7 @@ export async function setProductsPinned(ids: string[], pinned: boolean) {
         where: { id: { in: cleanIds } },
         data: { displayOrder: 0 },
       });
-      revalidateShopProducts();
+      revalidateCatalog();
       return { success: true, updated: cleanIds.length };
     }
 
@@ -496,7 +491,7 @@ export async function setProductsPinned(ids: string[], pinned: boolean) {
       )
     );
 
-    revalidateShopProducts();
+    revalidateCatalog();
     return { success: true, updated: products.length };
   } catch (e) {
     console.error('setProductsPinned error:', e);
@@ -550,7 +545,7 @@ export async function movePinnedProduct(id: string, direction: 'up' | 'down') {
       )
     );
 
-    revalidateShopProducts();
+    revalidateCatalog();
     return { success: true };
   } catch (e) {
     console.error('movePinnedProduct error:', e);
@@ -568,19 +563,31 @@ export async function getBundlePickerProducts() {
 
   try {
     const products = await prisma.product.findMany({
-      where: { isActive: true },
       orderBy: { name: 'asc' },
       select: {
         id: true,
         name: true,
         slug: true,
-        price: true,
-        originalPrice: true,
         productId: true,
-        type: true,
+        isActive: true,
+        inStock: true,
+        ...PRICE_FIELDS_SELECT,
       },
     });
-    return { success: true, products };
+    return {
+      success: true,
+      products: products.map((product) => ({
+        id: product.id,
+        name: product.name,
+        slug: product.slug,
+        productId: product.productId,
+        type: product.type,
+        isActive: product.isActive,
+        inStock: product.inStock,
+        // The price customers pay, not the old base price.
+        price: resolveDefaultPricing(product)?.price ?? null,
+      })),
+    };
   } catch {
     return { error: 'Failed to fetch products', products: [] };
   }
@@ -595,7 +602,6 @@ export async function getAdminBundles() {
   try {
     const bundles = await prisma.bundle.findMany({
       orderBy: { createdAt: 'desc' },
-      take: 50,
       select: {
         id: true,
         name: true,
@@ -607,9 +613,19 @@ export async function getAdminBundles() {
         size: true,
         inStock: true,
         isActive: true,
+        items: { select: { product: { select: { name: true, isActive: true, inStock: true } } } },
       },
     });
-    return { success: true, bundles };
+    return {
+      success: true,
+      bundles: bundles.map(({ items, ...bundle }) => ({
+        ...bundle,
+        productCount: items.length,
+        // Any of these keeps the deal off the site.
+        hiddenBy: items.filter((i) => !i.product.isActive).map((i) => i.product.name),
+        outOfStock: !bundle.inStock || items.some((i) => !i.product.inStock),
+      })),
+    };
   } catch {
     return { error: 'Failed to fetch bundles', bundles: [] };
   }
@@ -624,22 +640,7 @@ export async function getBundleById(id: string) {
   try {
     const bundle = await prisma.bundle.findUnique({
       where: { id },
-      include: {
-        items: {
-          include: {
-            product: {
-              select: {
-                id: true,
-                name: true,
-                slug: true,
-                price: true,
-                productId: true,
-                type: true,
-              },
-            },
-          },
-        },
-      },
+      include: { items: { select: { productId: true, quantity: true } } },
     });
 
     if (!bundle) {
@@ -652,82 +653,124 @@ export async function getBundleById(id: string) {
   }
 }
 
-export async function createBundle(data: {
+export interface BundleFormInput {
   name: string;
   slug: string;
-  description?: string;
+  description: string;
   price: number;
-  originalPrice?: number;
-  image?: string;
-  save?: string;
-  size?: string;
-  inStock?: boolean;
-  isActive?: boolean;
-  productIds?: string[];
-}) {
+  originalPrice: number | null;
+  image: string;
+  save: string;
+  size: string;
+  inStock: boolean;
+  isActive: boolean;
+  items: { productId: string; quantity: number }[];
+}
+
+type BundleInputResult =
+  | { ok: false; error: string }
+  | {
+      ok: true;
+      fields: Omit<BundleFormInput, 'items' | 'image' | 'save' | 'size'> & {
+        image: string | null;
+        save: string | null;
+        size: string | null;
+      };
+      items: { productId: string; quantity: number }[];
+    };
+
+/** Check and tidy a deal before saving. Fills the "was" price when left empty. */
+async function prepareBundle(input: BundleFormInput, currentId?: string): Promise<BundleInputResult> {
+  const name = String(input.name ?? '').trim();
+  const price = Number(input.price);
+  if (!name) return { ok: false, error: 'Name is required' };
+  if (!Number.isFinite(price) || price <= 0) return { ok: false, error: 'Price must be more than 0' };
+
+  const quantities = new Map<string, number>();
+  for (const item of Array.isArray(input.items) ? input.items : []) {
+    if (typeof item?.productId !== 'string' || !item.productId) continue;
+    quantities.set(item.productId, Math.min(Math.max(Math.floor(Number(item.quantity)) || 1, 1), 99));
+  }
+  const products = await prisma.product.findMany({
+    where: { id: { in: [...quantities.keys()] } },
+    select: { id: true, ...PRICE_FIELDS_SELECT },
+  });
+  const items = products.map(({ id }) => ({ productId: id, quantity: quantities.get(id) ?? 1 }));
+
+  // Use the total of the separate prices so the saving shown is a real one.
+  const contentsTotal = dealContentsTotal(
+    products.map((product) => ({ product, quantity: quantities.get(product.id) ?? 1 })),
+  );
+  const typedOriginal = Number(input.originalPrice) || 0;
+  const original = typedOriginal > 0 ? typedOriginal : (contentsTotal ?? 0);
+
+  const baseSlug =
+    String(input.slug || name)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'deal';
+  let slug = baseSlug;
+  for (let n = 1; ; n += 1) {
+    const taken = await prisma.bundle.findUnique({ where: { slug }, select: { id: true } });
+    if (!taken || taken.id === currentId) break;
+    slug = `${baseSlug}-${n}`;
+  }
+
+  return {
+    ok: true,
+    fields: {
+      name,
+      slug,
+      description: String(input.description ?? '').trim(),
+      price,
+      originalPrice: original > price ? original : null,
+      image: input.image || null,
+      save: String(input.save ?? '').trim() || null,
+      size: String(input.size ?? '').trim() || null,
+      inStock: input.inStock !== false,
+      isActive: input.isActive !== false,
+    },
+    items,
+  };
+}
+
+export async function createBundle(data: BundleFormInput) {
   const auth = await getAuth();
   if (!auth || !can(auth.role, 'catalog:write')) {
     return { error: 'Unauthorized' };
   }
 
   try {
+    const prepared = await prepareBundle(data);
+    if (!prepared.ok) return { error: prepared.error };
     const bundle = await prisma.bundle.create({
-      data: {
-        name: data.name,
-        slug: data.slug,
-        description: data.description || '',
-        price: data.price,
-        originalPrice: data.originalPrice ?? null,
-        image: data.image || null,
-        save: data.save || null,
-        size: data.size || null,
-        inStock: data.inStock ?? true,
-        isActive: data.isActive ?? true,
-        items: {
-          create: (data.productIds || []).map((productId) => ({
-            productId,
-            quantity: 1,
-          })),
-        },
-      },
+      data: { ...prepared.fields, items: { create: prepared.items } },
     });
+    revalidateCatalog();
     return { success: true, bundle };
-  } catch {
+  } catch (e) {
+    console.error('createBundle error:', e);
     return { error: 'Failed to create bundle' };
   }
 }
 
-export async function updateBundle(id: string, data: Record<string, unknown>) {
+export async function updateBundle(id: string, data: BundleFormInput) {
   const auth = await getAuth();
   if (!auth || !can(auth.role, 'catalog:write')) {
     return { error: 'Unauthorized' };
   }
 
   try {
-    const { productIds, ...rest } = data as Record<string, unknown> & { productIds?: string[] };
-
-    await prisma.$transaction(async (tx) => {
-      await tx.bundle.update({
-        where: { id },
-        data: rest,
-      });
-
-      if (Array.isArray(productIds)) {
-        await tx.bundleItem.deleteMany({ where: { bundleId: id } });
-        if (productIds.length > 0) {
-          await tx.bundleItem.createMany({
-            data: productIds.map((productId) => ({
-              bundleId: id,
-              productId: String(productId),
-              quantity: 1,
-            })),
-          });
-        }
-      }
+    const prepared = await prepareBundle(data, id);
+    if (!prepared.ok) return { error: prepared.error };
+    await prisma.bundle.update({
+      where: { id },
+      data: { ...prepared.fields, items: { deleteMany: {}, create: prepared.items } },
     });
-
+    revalidateCatalog();
     return { success: true };
-  } catch {
+  } catch (e) {
+    console.error('updateBundle error:', e);
     return { error: 'Failed to update bundle' };
   }
 }
@@ -740,8 +783,10 @@ export async function deleteBundle(id: string) {
 
   try {
     await prisma.bundle.delete({ where: { id } });
+    revalidateCatalog();
     return { success: true };
-  } catch {
+  } catch (e) {
+    console.error('deleteBundle error:', e);
     return { error: 'Failed to delete bundle' };
   }
 }

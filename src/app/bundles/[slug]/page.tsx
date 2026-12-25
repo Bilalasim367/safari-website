@@ -1,5 +1,6 @@
 import BundleImage from '@/components/BundleImage'
 import prisma from '@/lib/prisma'
+import { LIVE_DEAL_WHERE } from '@/lib/deals'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -14,8 +15,8 @@ export const revalidate = 300
 
 async function getBundle(slug: string) {
   try {
-    return await prisma.bundle.findUnique({
-      where: { slug },
+    const bundle = await prisma.bundle.findFirst({
+      where: { ...LIVE_DEAL_WHERE, slug },
       select: {
         id: true,
         name: true,
@@ -39,12 +40,19 @@ async function getBundle(slug: string) {
                 fragranceFamily: true,
                 categorySlug: true,
                 size: true,
+                inStock: true,
               },
             },
           },
         },
       },
     })
+    if (!bundle) return null
+    // One product out of stock means the whole deal is.
+    return {
+      ...bundle,
+      inStock: bundle.inStock && bundle.items.every((item) => item.product.inStock),
+    }
   } catch (e) {
     console.error('Error fetching bundle:', e)
     return null
@@ -54,7 +62,7 @@ async function getBundle(slug: string) {
 async function getOtherBundles(currentSlug: string) {
   try {
     return await prisma.bundle.findMany({
-      where: { isActive: true, slug: { not: currentSlug } },
+      where: { ...LIVE_DEAL_WHERE, slug: { not: currentSlug } },
       orderBy: { createdAt: 'desc' },
       take: 3,
       select: {

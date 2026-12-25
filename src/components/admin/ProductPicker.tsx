@@ -11,19 +11,34 @@ export interface PickerProduct {
   id: string
   name: string
   slug: string
-  price: number
-  originalPrice?: number | null
+  /** What customers pay for one, or null when it has no price yet. */
+  price: number | null
+  isActive: boolean
+  inStock: boolean
   productId?: string | null
   type?: string | null
 }
 
+export interface DealItem {
+  productId: string
+  quantity: number
+}
+
 interface ProductPickerProps {
-  selectedIds: string[]
-  onChange: (ids: string[]) => void
+  items: DealItem[]
+  onChange: (items: DealItem[]) => void
   bundlePrice: number
 }
 
-export default function ProductPicker({ selectedIds, onChange, bundlePrice }: ProductPickerProps) {
+export default function ProductPicker({ items, onChange, bundlePrice }: ProductPickerProps) {
+  const selectedIds = useMemo(() => items.map((item) => item.productId), [items])
+  const quantityOf = (id: string) => items.find((item) => item.productId === id)?.quantity ?? 1
+  const setQuantity = (id: string, quantity: number) =>
+    onChange(
+      items.map((item) =>
+        item.productId === id ? { ...item, quantity: Math.min(Math.max(quantity, 1), 99) } : item
+      )
+    )
   const [products, setProducts] = useState<PickerProduct[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -55,10 +70,11 @@ export default function ProductPicker({ selectedIds, onChange, bundlePrice }: Pr
 
   const selectedProductsList = useMemo(() => Array.from(selectedMap.values()), [selectedMap])
 
-  const totalValue = useMemo(
-    () => selectedProductsList.reduce((sum, p) => sum + p.price, 0),
-    [selectedProductsList]
+  const totalValue = selectedProductsList.reduce(
+    (sum, p) => sum + (p.price ?? 0) * quantityOf(p.id),
+    0
   )
+  const switchedOff = selectedProductsList.filter((p) => !p.isActive)
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -70,20 +86,20 @@ export default function ProductPicker({ selectedIds, onChange, bundlePrice }: Pr
             (p.slug || '').toLowerCase().includes(q)
         )
       : products
-    return base.filter((p) => !selectedIds.includes(p.id)).slice(0, 30)
+    return base.filter((p) => p.isActive && !selectedIds.includes(p.id)).slice(0, 30)
   }, [products, search, selectedIds])
 
   const toggleAdd = (p: PickerProduct) => {
     if (selectedIds.includes(p.id)) return
-    onChange([...selectedIds, p.id])
+    onChange([...items, { productId: p.id, quantity: 1 }])
     setSearch('')
   }
 
   const removeId = useCallback(
     (id: string) => {
-      onChange(selectedIds.filter((existing) => existing !== id))
+      onChange(items.filter((item) => item.productId !== id))
     },
-    [selectedIds, onChange]
+    [items, onChange]
   )
 
   const savings = bundlePrice > 0 && totalValue > bundlePrice ? Math.round(((totalValue - bundlePrice) / totalValue) * 100) : 0
@@ -135,7 +151,7 @@ export default function ProductPicker({ selectedIds, onChange, bundlePrice }: Pr
                           {[p.type, p.productId].filter(Boolean).join(' · ') || 'Product'}
                         </p>
                       </div>
-                      <span className="text-sm font-semibold text-foreground shrink-0">PKR {p.price.toLocaleString()}</span>
+                      <span className="text-sm font-semibold text-foreground shrink-0">{p.price === null ? 'No price' : `PKR ${p.price.toLocaleString()}`}</span>
                       <Check className="h-4 w-4 text-primary shrink-0 opacity-0" />
                     </button>
                   ))
@@ -153,10 +169,23 @@ export default function ProductPicker({ selectedIds, onChange, bundlePrice }: Pr
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-foreground truncate">{p.name}</p>
                 <p className="text-xs text-muted-foreground truncate">
-                  {p.productId || '—'} · {p.type || 'Product'}
+                  {p.type || 'Product'}
+                  {!p.isActive && <span className="ml-2 font-semibold text-destructive">Switched off</span>}
+                  {p.isActive && !p.inStock && <span className="ml-2 font-semibold text-destructive">Out of stock</span>}
                 </p>
               </div>
-              <span className="text-sm font-semibold text-foreground shrink-0">PKR {p.price.toLocaleString()}</span>
+              <Input
+                type="number"
+                min={1}
+                max={99}
+                value={quantityOf(p.id)}
+                onChange={(e) => setQuantity(p.id, Number(e.target.value) || 1)}
+                aria-label={`Quantity of ${p.name}`}
+                className="w-16 shrink-0 text-center"
+              />
+              <span className="w-24 text-right text-sm font-semibold text-foreground shrink-0">
+                {p.price === null ? 'No price' : `PKR ${(p.price * quantityOf(p.id)).toLocaleString()}`}
+              </span>
               <button
                 type="button"
                 onClick={() => removeId(p.id)}
@@ -170,6 +199,13 @@ export default function ProductPicker({ selectedIds, onChange, bundlePrice }: Pr
         </div>
       )}
 
+      {switchedOff.length > 0 && (
+        <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+          This deal will not show on the site: {switchedOff.map((p) => p.name).join(', ')}{' '}
+          {switchedOff.length === 1 ? 'is' : 'are'} switched off. Remove or switch on.
+        </p>
+      )}
+
       <div className="rounded-md bg-muted/50 border border-border p-3.5 space-y-1.5">
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground flex items-center gap-1.5">
@@ -180,11 +216,11 @@ export default function ProductPicker({ selectedIds, onChange, bundlePrice }: Pr
         </div>
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">Bundle price (you charge)</span>
-          <span className="font-semibold text-gold">PKR {bundlePrice.toLocaleString()}</span>
+          <span className="font-semibold text-gold-ink">PKR {bundlePrice.toLocaleString()}</span>
         </div>
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">Customer saving</span>
-          <span className={`font-semibold ${savings > 0 ? 'text-gold' : 'text-muted-foreground'}`}>
+          <span className={`font-semibold ${savings > 0 ? 'text-gold-ink' : 'text-muted-foreground'}`}>
             {totalValue > bundlePrice ? `${savings}%` : '—'}
           </span>
         </div>

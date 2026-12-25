@@ -6,6 +6,7 @@ import prisma from '@/lib/prisma';
 import { verifyToken } from '@/lib/auth';
 import { sendOrderConfirmationEmail } from '@/lib/email';
 import { priceCartLine } from '@/lib/order-pricing';
+import { DEAL_LINE_SELECT, dealOrderName, dealSizeLabel, isDealAvailable } from '@/lib/deals';
 import { sendMetaPurchaseEvent } from '@/lib/meta';
 import { sendOrderEmail } from '@/lib/notify';
 import { ownerMailBreaker } from '@/lib/circuit-breaker';
@@ -154,17 +155,41 @@ export async function POST(request: Request) {
 
     // Server-side pricing: never trust client-supplied prices
     const productIds = [...new Set(items.map((item: OrderItem) => item.id).filter(Boolean))];
-    const [products, settings, user] = await Promise.all([
+    const [products, deals, settings, user] = await Promise.all([
       prisma.product.findMany({
         where: { id: { in: productIds }, isActive: true },
       }),
+      prisma.bundle.findMany({ where: { id: { in: productIds } }, select: DEAL_LINE_SELECT }),
       prisma.settings.findFirst(),
       userId ? prisma.user.findUnique({ where: { id: userId } }) : Promise.resolve(null),
     ]);
     const productMap = new Map(products.map((p) => [p.id, p]));
+    const dealMap = new Map(deals.map((deal) => [deal.id, deal]));
 
     const validatedItems: OrderItem[] = [];
     for (const item of items as OrderItem[]) {
+      const quantity = Math.min(Math.max(parseInt(String(item.quantity)) || 1, 1), 99);
+
+      // A deal is one line at the deal price, naming everything inside it.
+      const deal = dealMap.get(item.id);
+      if (deal) {
+        if (!isDealAvailable(deal)) {
+          return NextResponse.json(
+            { success: false, message: `Currently unavailable: ${deal.name}`, code: 'unavailable' },
+            { status: 400 }
+          );
+        }
+        validatedItems.push({
+          id: deal.id,
+          name: dealOrderName(deal),
+          price: deal.price,
+          quantity,
+          size: dealSizeLabel(deal),
+          image: deal.image || '',
+        });
+        continue;
+      }
+
       const product = productMap.get(item.id);
       // Unknown id, or a product that has been deactivated: both mean this
       // line cannot be bought. `productMap` is built from an `isActive: true`
@@ -188,7 +213,6 @@ export async function POST(request: Request) {
         );
       }
 
-      const quantity = Math.min(Math.max(parseInt(String(item.quantity)) || 1, 1), 99);
       validatedItems.push({
         id: product.id,
         name: product.name,

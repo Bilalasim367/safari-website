@@ -20,6 +20,9 @@ interface Bundle {
   size: string | null;
   inStock: boolean;
   isActive: boolean;
+  productCount: number;
+  hiddenBy: string[];
+  outOfStock: boolean;
 }
 
 export default function BundlesPage() {
@@ -66,7 +69,7 @@ export default function BundlesPage() {
   );
 
   const handleDelete = async (id: string) => {
-    if (confirm("Are you sure you want to delete this bundle?")) {
+    if (confirm("Are you sure you want to delete this deal?")) {
       const result = await deleteBundle(id);
       if (result.success) {
         loadBundles();
@@ -108,10 +111,10 @@ export default function BundlesPage() {
   return (
     <div className="p-8">
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-2xl font-bold">Bundles</h1>
+        <h1 className="text-2xl font-bold">Deals</h1>
         <Link href="/admin/bundles/new">
           <Button>
-            Add Bundle
+            Add Deal
           </Button>
         </Link>
       </div>
@@ -119,7 +122,7 @@ export default function BundlesPage() {
       <div className="mb-4">
         <Input
           type="text"
-          placeholder="Search bundles..."
+          placeholder="Search deals..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="max-w-md"
@@ -149,15 +152,28 @@ export default function BundlesPage() {
                     )}
                   </div>
                 </TableCell>
-                <TableCell className="font-medium">{bundle.name}</TableCell>
+                <TableCell className="font-medium">
+                  {bundle.name}
+                  <span className="block text-xs font-normal text-muted-foreground">
+                    {bundle.productCount} {bundle.productCount === 1 ? 'product' : 'products'}
+                  </span>
+                </TableCell>
                 <TableCell>PKR {bundle.price.toLocaleString()}</TableCell>
                 <TableCell>
                   <div className="flex gap-1">
                     {!bundle.isActive && (
                       <Badge variant="destructive">Inactive</Badge>
                     )}
-                    {!bundle.inStock && bundle.isActive && (
-                      <Badge variant="secondary">Out</Badge>
+                    {bundle.isActive && bundle.hiddenBy.length > 0 && (
+                      <Badge variant="destructive" title={`Switched off: ${bundle.hiddenBy.join(', ')}`}>
+                        Hidden: product off
+                      </Badge>
+                    )}
+                    {bundle.isActive && bundle.hiddenBy.length === 0 && !bundle.outOfStock && (
+                      <Badge className="bg-green-100 text-green-800 hover:bg-green-100">Live</Badge>
+                    )}
+                    {bundle.outOfStock && bundle.isActive && (
+                      <Badge variant="secondary">Out of stock</Badge>
                     )}
                     {bundle.save && (
                       <Badge>Save {bundle.save}</Badge>
