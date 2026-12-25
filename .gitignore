@@ -86,3 +86,6 @@ next.zip
 
 # Deployment bundles
 *.tar.gz
+
+# Database backups (customer data)
+/backups/

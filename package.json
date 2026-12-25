@@ -11,6 +11,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:status": "prisma migrate status",
     "db:seed": "tsx prisma/seed.ts",
+    "db:backup": "node --env-file=.env.local scripts/backup-db.mjs",
     "vercel-build": "prisma generate && next build --webpack",
     "postinstall": "prisma generate"
   },
