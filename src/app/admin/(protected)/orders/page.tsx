@@ -8,6 +8,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
+import { toast } from "sonner";
+import AdminPager from "@/components/admin/AdminPager";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 interface OrderItem {
   id: string;
@@ -55,22 +58,38 @@ export default function OrdersPage() {
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [trackingInput, setTrackingInput] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [statusCounts, setStatusCounts] = useState<Record<string, number>>({});
+  const [reloadKey, setReloadKey] = useState(0);
+  const debouncedSearch = useDebouncedValue(searchTerm);
+  const totalOrders = Object.values(statusCounts).reduce((sum, n) => sum + n, 0);
+
   useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams({ page: String(page) });
+    if (debouncedSearch) params.set("q", debouncedSearch);
+    if (statusFilter) params.set("status", statusFilter);
+
     (async () => {
-      setLoading(true);
       try {
-        const res = await fetch("/api/admin/orders");
+        const res = await fetch(`/api/admin/orders?${params}`, { signal: controller.signal });
         const data = await res.json();
-        if (data.orders) {
-          setOrders(data.orders);
-        }
+        if (!data.success) throw new Error(data.message || "Failed to load");
+        setOrders(data.orders);
+        setTotalPages(data.totalPages);
+        setStatusCounts(data.statusCounts);
       } catch (err) {
+        if (controller.signal.aborted) return;
         console.error("Error fetching orders:", err);
+        toast.error("Could not load orders. Please try again.");
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     })();
-  }, []);
+
+    return () => controller.abort();
+  }, [page, debouncedSearch, statusFilter, reloadKey]);
 
   const openOrder = (order: Order) => {
     setTrackingInput(order.trackingNumber || "");
@@ -99,6 +118,9 @@ export default function OrdersPage() {
         if (selectedOrder && selectedOrder.id === id) {
           setSelectedOrder({ ...selectedOrder, ...updatedOrder });
         }
+        setReloadKey((key) => key + 1);
+      } else {
+        toast.error(data.message || 'Could not update this order');
       }
     } catch (err) {
       console.error('Error updating order:', err);
@@ -118,19 +140,13 @@ export default function OrdersPage() {
         if (selectedOrder && selectedOrder.id === id) {
           setSelectedOrder({ ...selectedOrder, paymentStatus });
         }
+      } else {
+        toast.error(data.message || 'Could not update this order');
       }
     } catch (err) {
       console.error('Error updating payment status:', err);
     }
   };
-
-  const filteredOrders = orders.filter((order) => {
-    const matchesSearch = 
-      order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.customerName.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = !statusFilter || order.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
 
   const statusOptions = ["pending", "processing", "shipped", "delivered", "cancelled"];
 
@@ -147,7 +163,7 @@ export default function OrdersPage() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-serif font-bold">Orders</h1>
-          <p className="text-muted-foreground mt-1">{orders.length} total orders</p>
+          <p className="text-muted-foreground mt-1">{totalOrders} total orders</p>
         </div>
       </div>
 
@@ -156,7 +172,7 @@ export default function OrdersPage() {
           <Card key={status} className="p-4">
             <p className="text-muted-foreground text-xs uppercase tracking-wide">{status}</p>
             <p className="text-2xl font-serif font-bold mt-1">
-              {orders.filter(o => o.status === status).length}
+              {statusCounts[status] ?? 0}
             </p>
           </Card>
         ))}
@@ -168,12 +184,12 @@ export default function OrdersPage() {
             type="text"
             placeholder="Search orders..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
             className="flex-1"
           />
           <Select
             value={statusFilter}
-            onValueChange={(value) => setStatusFilter(value)}
+            onValueChange={(value) => { setStatusFilter(value || null); setPage(1); }}
           >
             <SelectTrigger>
               <SelectValue />
@@ -189,7 +205,7 @@ export default function OrdersPage() {
       </Card>
 
       <div className="grid grid-cols-1 gap-3">
-        {filteredOrders.map((order) => (
+        {orders.map((order) => (
           <div 
             key={order.id} 
             className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow cursor-pointer"
@@ -226,12 +242,14 @@ export default function OrdersPage() {
           </div>
         ))}
         
-       {filteredOrders.length === 0 && (
+       {orders.length === 0 && (
          <div className="text-center py-12 bg-white rounded-xl border border-gray-100">
            <p className="text-muted-foreground">No orders found</p>
          </div>
        )}
        </div>
+
+       <AdminPager page={page} totalPages={totalPages} onChange={setPage} />
 
        {selectedOrder && (
         <Dialog open={!!selectedOrder} onOpenChange={(open) => !open && setSelectedOrder(null)}>

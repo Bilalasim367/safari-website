@@ -3,9 +3,18 @@ import prisma from '@/lib/prisma';
 import { verifyToken } from '@/lib/auth';
 import { can } from '@/lib/permissions';
 import { cookies } from 'next/headers';
+import type { Prisma } from '@prisma/client';
+import { clampInt } from '@/lib/pagination';
 import { sendOrderShippedEmail } from '@/lib/email';
 
-export async function GET() {
+const PAGE_SIZE = 30;
+const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+
+/**
+ * With `page`, returns one page plus totals (`q` and `status` filter it).
+ * Without `page`, returns every order, which the dashboard totals rely on.
+ */
+export async function GET(request: Request) {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get('access_token')?.value;
@@ -19,8 +28,20 @@ export async function GET() {
       return NextResponse.json({ success: false, orders: [] }, { status: 403 });
     }
 
+    const { searchParams } = new URL(request.url);
+    const paged = searchParams.has('page');
+    const page = clampInt(searchParams.get('page'), 1, 1, 10000);
+    const q = (searchParams.get('q') || '').trim().slice(0, 100);
+    const statusParam = searchParams.get('status') || '';
+    const where: Prisma.OrderWhereInput = {
+      ...(ORDER_STATUSES.includes(statusParam) ? { status: statusParam } : {}),
+      ...(q ? { OR: [{ orderNumber: { contains: q } }, { customerName: { contains: q } }] } : {}),
+    };
+
     const orders = await prisma.order.findMany({
-      orderBy: { createdAt: "desc" },
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      ...(paged ? { skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE } : {}),
       select: {
         id: true,
         orderNumber: true,
@@ -49,6 +70,13 @@ export async function GET() {
         },
       },
     });
+
+    const [matching, statusCounts] = paged
+      ? await Promise.all([
+          prisma.order.count({ where }),
+          prisma.order.groupBy({ by: ['status'], _count: true }),
+        ])
+      : [orders.length, []];
 
     const parseAddress = (raw: string | null) => {
       if (!raw) return null;
@@ -82,6 +110,9 @@ export async function GET() {
         createdAt: order.createdAt,
         updatedAt: order.updatedAt,
       })),
+      page,
+      totalPages: paged ? Math.max(1, Math.ceil(matching / PAGE_SIZE)) : 1,
+      statusCounts: Object.fromEntries(statusCounts.map((s) => [s.status, s._count])),
     });
   } catch (error) {
     console.error('Error fetching orders:', error);
@@ -113,7 +144,6 @@ export async function PUT(request: Request) {
       return NextResponse.json({ success: false, message: 'Order ID required' }, { status: 400 });
     }
 
-    const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
     const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded'];
 
     if (status !== undefined && !ORDER_STATUSES.includes(status)) {
