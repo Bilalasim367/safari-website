@@ -1,16 +1,8 @@
 import Link from 'next/link';
 
 const FILTERS = {
-  categories: ['men', 'women', 'unisex'],
   genders: ['men', 'women', 'unisex'],
-  fragranceFamilies: ['Floral', 'Woody', 'Oriental', 'Fresh'],
   productTypes: ['attar', 'perfume'],
-  priceRanges: [
-    { label: 'Under PKR 5,000', min: 0, max: 5000 },
-    { label: 'PKR 5,000 - PKR 15,000', min: 5000, max: 15000 },
-    { label: 'PKR 15,000 - PKR 25,000', min: 15000, max: 25000 },
-    { label: 'Over PKR 25,000', min: 25000, max: Infinity },
-  ],
 };
 
 interface SearchParams {
@@ -25,11 +17,14 @@ interface SearchParams {
   gender?: string;
   isBestseller?: string;
   isNew?: string;
+  isHot?: string;
+  own?: string;
 }
 
 export function FilterSection({
   title,
   options,
+  labels,
   selected,
   paramKey,
   priceRanges,
@@ -39,6 +34,8 @@ export function FilterSection({
 }: {
   title: string;
   options: string[];
+  /** Text to show when it differs from the option's own value. */
+  labels?: Record<string, string>;
   selected: string[];
   paramKey: string;
   priceRanges?: { label: string; min: number; max: number }[];
@@ -49,10 +46,13 @@ export function FilterSection({
   const buildHref = (option: string, isSelected: boolean) => {
     const sp = new URLSearchParams();
     for (const [key, val] of Object.entries(currentParams)) {
-      if (val && key !== paramKey) sp.set(key, val);
+      if (!val || key === paramKey || key === 'page') continue;
+      if (paramKey === 'price' && (key === 'minPrice' || key === 'maxPrice')) continue;
+      sp.set(key, val);
     }
 
     if (paramKey === 'price' && priceRanges) {
+      if (isSelected) return sp.size > 0 ? `/shop?${sp}` : '/shop';
       const range = priceRanges.find((r) => r.label === option);
       const newMin = range?.min ?? '';
       const newMax = range?.max === Infinity ? '' : range?.max ?? '';
@@ -74,6 +74,9 @@ export function FilterSection({
     const qs = sp.toString();
     return qs ? `/shop?${qs}` : '/shop';
   };
+
+  // Nothing to choose from until the admin adds some.
+  if (options.length === 0) return null;
 
   return (
     <div className="mb-8">
@@ -99,7 +102,7 @@ export function FilterSection({
                 )}
               </span>
               <span className="text-muted-foreground group-hover:text-foreground transition-colors text-sm">
-                {option.charAt(0).toUpperCase() + option.slice(1)}
+                {labels?.[option] ?? option.charAt(0).toUpperCase() + option.slice(1)}
               </span>
             </Link>
           );

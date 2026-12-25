@@ -25,7 +25,7 @@ export function getShopLabel(params: ShopSearchParams): string {
   let label = 'Shop All';
 
   if (category && !['men', 'women', 'unisex'].includes(category.toLowerCase())) {
-    label = capitalize(category);
+    label = capitalize(category.replace(/-/g, ' '));
   } else if (type === 'attar' && gender) {
     label = `Attars for ${capitalize(gender)}`;
   } else if (type === 'perfume' && gender) {
@@ -38,6 +38,8 @@ export function getShopLabel(params: ShopSearchParams): string {
     label = `${capitalize(gender)} Fragrances`;
   }
 
+  if (firstValue(params.isHot) === 'true') label = 'Hot Selling';
+  if (firstValue(params.own) === 'true') label = 'Our Own Products';
   if (isNew) label = 'New Arrivals';
   if (isBestseller) label = 'Bestsellers';
 

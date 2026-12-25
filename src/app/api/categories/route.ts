@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/admin-guard";
+import { revalidateCatalog } from "@/lib/revalidate-storefront";
 
 export async function GET() {
   try {
@@ -56,6 +57,7 @@ export async function POST(request: Request) {
       },
     });
 
+    revalidateCatalog();
     return NextResponse.json(category);
   } catch (error) {
     console.error("Error creating category:", error);
@@ -84,6 +86,11 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Category slug already exists" }, { status: 400 });
     }
 
+    const before = await prisma.category.findUnique({ where: { id: body.id }, select: { slug: true } });
+    if (!before) {
+      return NextResponse.json({ error: "Category not found" }, { status: 404 });
+    }
+
     const category = await prisma.category.update({
       where: { id: body.id },
       data: {
@@ -94,6 +101,11 @@ export async function PUT(request: Request) {
       },
     });
 
+    // Products point at the category by slug, so keep them attached.
+    if (before.slug !== slug) {
+      await prisma.product.updateMany({ where: { categorySlug: before.slug }, data: { categorySlug: slug } });
+    }
+    revalidateCatalog();
     return NextResponse.json(category);
   } catch (error) {
     console.error("Error updating category:", error);
@@ -119,7 +131,16 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Category not found" }, { status: 404 });
     }
 
+    const inUse = await prisma.product.count({ where: { categorySlug: category.slug, isActive: true } });
+    if (inUse > 0) {
+      return NextResponse.json(
+        { error: `${inUse} product${inUse === 1 ? " uses" : "s use"} this category. Move them first.` },
+        { status: 409 }
+      );
+    }
+
     await prisma.category.delete({ where: { id } });
+    revalidateCatalog();
 
     return NextResponse.json({ success: true });
   } catch (error) {

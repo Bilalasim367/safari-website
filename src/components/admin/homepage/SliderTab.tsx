@@ -454,7 +454,7 @@ export default function SliderTab({
                 <Input
                   value={draft.href}
                   onChange={(event) => update({ href: event.target.value })}
-                  placeholder="/shop?sort=hot"
+                  placeholder="/shop?isHot=true"
                 />
               </div>
               <div className="space-y-2">

@@ -8,6 +8,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 
+import { toast } from "sonner";
+import { useImageUpload } from "@/hooks/useImageUpload";
+
 interface Category {
   id: string;
   name: string;
@@ -29,6 +32,7 @@ export default function CategoriesPage() {
     image: "",
   });
   const [imagePreview, setImagePreview] = useState("");
+  const { uploadMainImage, isUploading } = useImageUpload();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchCategories = async () => {
@@ -107,10 +111,11 @@ export default function CategoriesPage() {
       const data = await res.json();
 
       if (res.ok) {
+        toast.success('Category saved');
         fetchCategories();
         handleCloseModal();
       } else {
-        console.error('Error saving category:', data.error || 'Unknown error');
+        toast.error(data.error || 'Could not save this category');
       }
     } catch (error) {
       console.error('Error saving category:', error);
@@ -125,7 +130,7 @@ export default function CategoriesPage() {
           fetchCategories();
         } else {
           const data = await res.json();
-          console.error('Error deleting category:', data.error || 'Unknown error');
+          toast.error(data.error || 'Could not delete this category');
         }
       } catch (error) {
         console.error('Error deleting category:', error);
@@ -137,16 +142,15 @@ export default function CategoriesPage() {
     return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const result = reader.result as string;
-        setImagePreview(result);
-        setFormData({ ...formData, image: result });
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    try {
+      const url = await uploadMainImage(file);
+      setImagePreview(url);
+      setFormData((prev) => ({ ...prev, image: url }));
+    } catch {
+      // The upload hook has already shown the reason.
     }
   };
 
@@ -322,7 +326,7 @@ export default function CategoriesPage() {
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 mx-auto text-muted-foreground/30 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
-                    <p className="text-muted-foreground text-sm">Click to upload</p>
+                    <p className="text-muted-foreground text-sm">{isUploading ? "Uploading..." : "Click to upload"}</p>
                   </>
                 )}
               </div>

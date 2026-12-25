@@ -5,6 +5,7 @@ import { can } from '@/lib/permissions';
 import { normalizeGender, normalizeType, defaultSizeForType } from "@/lib/normalize";
 import { cookies } from "next/headers";
 import { cleanProductText } from "@/lib/clean-text";
+import { revalidateCatalog } from "@/lib/revalidate-storefront";
 import { clampInt } from "@/lib/pagination";
 
 const MAX_PAGE_SIZE = 500;
@@ -241,6 +242,7 @@ export async function POST(request: Request) {
       include: { category: true },
     });
 
+    revalidateCatalog();
     return NextResponse.json(product);
   } catch (error) {
     console.error("Error creating product:", error);

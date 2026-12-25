@@ -7,14 +7,16 @@ import Footer from '@/components/Footer'
 import CartSidebar from '@/components/CartSidebar'
 import FloatingWhatsApp from '@/components/FloatingWhatsApp'
 import SocialProofPopup from '@/components/SocialProofPopup'
+import type { StoreNavLink } from '@/lib/store-nav'
 import type { SiteContentBundle } from '@/lib/homepage-content-store'
 
 interface SiteShellProps {
   children: React.ReactNode
   siteContent: SiteContentBundle
+  navLinks: StoreNavLink[]
 }
 
-export default function SiteShell({ children, siteContent }: SiteShellProps) {
+export default function SiteShell({ children, siteContent, navLinks }: SiteShellProps) {
   const pathname = usePathname() || ''
   const isAdmin = pathname.startsWith('/admin')
   const mainRef = useRef<HTMLElement>(null)
@@ -45,7 +47,7 @@ export default function SiteShell({ children, siteContent }: SiteShellProps) {
 
   return (
     <>
-      {!isAdmin && <Header content={siteContent.header} />}
+      {!isAdmin && <Header content={siteContent.header} navLinks={navLinks} />}
       {isAdmin ? (
         children
       ) : (

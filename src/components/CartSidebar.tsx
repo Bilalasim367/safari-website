@@ -9,15 +9,15 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useUpsells, type UpsellProduct } from "@/hooks/useUpsells";
 import ProductImageFallback from "@/components/ProductImageFallback";
-import { DELIVERY_CHARGE } from "@/lib/delivery";
+import { useOrderTotals } from "@/hooks/useOrderTotals";
 
 const UPSELL_LIMIT = 4;
 
 export default function CartSidebar() {
   const { items, addItem, removeItem, updateQuantity, subtotal, isCartOpen, setIsCartOpen, hasUnavailableItems, removedNotice, dismissRemovedNotice } = useCart();
   const router = useRouter();
-  const shipping = DELIVERY_CHARGE;
-  const total = subtotal + shipping;
+  // Settings are read when the bag opens, so an admin change shows next time.
+  const totals = useOrderTotals(subtotal, isCartOpen);
 
   // Real catalogue rows only. When loading or on failure this is empty, so the
   // "You Might Also Like" block renders nothing rather than placeholder items.
@@ -196,11 +196,17 @@ export default function CartSidebar() {
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Delivery</span>
-                  <span className="text-sm font-medium text-foreground">PKR {shipping.toLocaleString()}</span>
+                  <span className="text-sm font-medium text-foreground">{!totals ? '…' : totals.shipping === 0 ? 'Free' : `PKR ${totals.shipping.toLocaleString()}`}</span>
                 </div>
+                {totals && totals.tax > 0 && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-muted-foreground">Tax</span>
+                    <span className="text-sm font-medium text-foreground">PKR {totals.tax.toLocaleString()}</span>
+                  </div>
+                )}
                 <div className="flex justify-between items-center pt-3 border-t border-muted/50">
                   <span className="text-foreground font-medium">Total</span>
-                  <span className="text-xl font-heading text-foreground font-bold">PKR {total.toLocaleString()}</span>
+                  <span className="text-xl font-heading text-foreground font-bold">{totals ? `PKR ${totals.total.toLocaleString()}` : '…'}</span>
                 </div>
               </div>
 

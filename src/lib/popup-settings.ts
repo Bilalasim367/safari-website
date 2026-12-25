@@ -1,5 +1,4 @@
-import fs from 'fs'
-import path from 'path'
+import { readSiteJson, writeSiteJson } from './site-json'
 
 export interface PopupSettings {
   enabled: boolean
@@ -21,16 +20,15 @@ export const DEFAULT_POPUP_SETTINGS: PopupSettings = {
   ],
 }
 
-const DATA_DIR = path.join(process.cwd(), 'data')
-const SETTINGS_FILE = path.join(DATA_DIR, 'popup-settings.json')
+const KEY = 'popup_settings'
 
-export function readPopupSettings(): PopupSettings {
+export async function readPopupSettings(): Promise<PopupSettings> {
   try {
-    if (!fs.existsSync(SETTINGS_FILE)) return DEFAULT_POPUP_SETTINGS
-    const raw = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf-8'))
+    const raw = (await readSiteJson(KEY, 'popup-settings.json')) as Partial<PopupSettings> | null
+    if (!raw) return DEFAULT_POPUP_SETTINGS
     return {
       enabled: raw.enabled !== false,
-      whatsappNumber: (raw.whatsappNumber as string) || DEFAULT_POPUP_SETTINGS.whatsappNumber,
+      whatsappNumber: raw.whatsappNumber || DEFAULT_POPUP_SETTINGS.whatsappNumber,
       names: Array.isArray(raw.names) && raw.names.length ? raw.names : DEFAULT_POPUP_SETTINGS.names,
       cities: Array.isArray(raw.cities) && raw.cities.length ? raw.cities : DEFAULT_POPUP_SETTINGS.cities,
     }
@@ -39,12 +37,6 @@ export function readPopupSettings(): PopupSettings {
   }
 }
 
-export function writePopupSettings(settings: PopupSettings): { ok: boolean; error?: string } {
-  try {
-    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true })
-    fs.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2), 'utf-8')
-    return { ok: true }
-  } catch (e) {
-    return { ok: false, error: String(e) }
-  }
+export function writePopupSettings(settings: PopupSettings): Promise<void> {
+  return writeSiteJson(KEY, settings)
 }

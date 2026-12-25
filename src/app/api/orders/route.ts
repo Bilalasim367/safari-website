@@ -10,7 +10,7 @@ import { DEAL_LINE_SELECT, dealOrderName, dealSizeLabel, isDealAvailable } from 
 import { sendMetaPurchaseEvent } from '@/lib/meta';
 import { sendOrderEmail } from '@/lib/notify';
 import { ownerMailBreaker } from '@/lib/circuit-breaker';
-import { resolveDeliveryCharge } from '@/lib/delivery';
+import { computeOrderTotals } from '@/lib/delivery';
 import { logEvent } from '@/lib/logger';
 import { checkRateLimit, clientIp } from '@/lib/rateLimit';
 
@@ -225,14 +225,8 @@ export async function POST(request: Request) {
       });
     }
 
-    const taxRate = settings?.taxRate ?? 0;
-
     const subtotal = validatedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    // Flat delivery charge (PKR 250 by default) shown on the customer bill.
-    // Never folded into product prices.
-    const shipping = resolveDeliveryCharge(subtotal, settings);
-    const tax = Math.round(subtotal * (taxRate / 100) * 100) / 100;
-    const total = Math.round((subtotal + shipping + tax) * 100) / 100;
+    const { shipping, tax, total } = computeOrderTotals(subtotal, settings);
 
     const orderNumber = generateOrderNumber();
 

@@ -9,6 +9,7 @@ import { Toaster } from '@/components/ui/toaster'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { SITE_URL, SITE_NAME } from '@/lib/site'
 import { getSiteContent } from '@/lib/homepage-content-store'
+import { getStoreNavLinks } from '@/lib/store-nav'
 import { getMetaPublicConfig } from '@/lib/meta'
 import MetaPixel from '@/components/MetaPixel'
 import AttributionCapture from '@/components/AttributionCapture'
@@ -111,7 +112,11 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  const [siteContent, meta] = await Promise.all([getSiteContent(), getMetaPublicConfig()])
+  const [siteContent, meta, navLinks] = await Promise.all([
+    getSiteContent(),
+    getMetaPublicConfig(),
+    getStoreNavLinks(),
+  ])
 
   return (
     <html lang='en' className={`${playfair.variable} ${montserrat.variable}`} data-scroll-behavior="smooth">
@@ -133,7 +138,7 @@ export default async function RootLayout({
           <AuthProvider>
             <CartProvider>
               <WishlistProvider>
-                <SiteShell siteContent={siteContent}>{children}</SiteShell>
+                <SiteShell siteContent={siteContent} navLinks={navLinks}>{children}</SiteShell>
                 <Toaster />
               </WishlistProvider>
             </CartProvider>

@@ -30,3 +30,13 @@ export function resolveDeliveryCharge(
 
   return DELIVERY_CHARGE;
 }
+
+export type OrderSettings = DeliverySettings & { taxRate?: number | null };
+
+/** The bill. The bag, the checkout and the saved order all use this. */
+export function computeOrderTotals(subtotal: number, settings?: OrderSettings | null) {
+  const shipping = resolveDeliveryCharge(subtotal, settings);
+  const tax = Math.round(subtotal * ((settings?.taxRate ?? 0) / 100) * 100) / 100;
+  const total = Math.round((subtotal + shipping + tax) * 100) / 100;
+  return { shipping, tax, total };
+}

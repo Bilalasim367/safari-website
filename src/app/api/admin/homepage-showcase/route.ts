@@ -26,7 +26,7 @@ export async function GET() {
   if (!auth) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
-  return NextResponse.json(readHomepageShowcase())
+  return NextResponse.json(await readHomepageShowcase())
 }
 
 export async function PUT(request: Request) {
@@ -68,10 +68,7 @@ export async function PUT(request: Request) {
       image: str(body.image),
     }
 
-    const result = writeHomepageShowcase(next)
-    if (!result.ok) {
-      return NextResponse.json({ error: result.error || 'Failed to save showcase' }, { status: 500 })
-    }
+    await writeHomepageShowcase(next)
 
     return NextResponse.json(next)
   } catch {

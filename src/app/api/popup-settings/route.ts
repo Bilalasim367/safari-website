@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server'
 import { requirePermission } from '@/lib/admin-guard'
+import { revalidateSiteChrome } from '@/lib/revalidate-storefront'
 import { readPopupSettings, writePopupSettings, type PopupSettings } from '@/lib/popup-settings'
 
 export async function GET() {
-  const settings = readPopupSettings()
+  const settings = await readPopupSettings()
   return NextResponse.json(settings)
 }
 
@@ -32,10 +33,9 @@ export async function PUT(request: Request) {
           : [],
     }
 
-    const result = writePopupSettings(next)
-    if (!result.ok) {
-      return NextResponse.json({ error: result.error || 'Failed to save settings' }, { status: 500 })
-    }
+    await writePopupSettings(next)
+    // Product pages carry the WhatsApp number.
+    revalidateSiteChrome()
     return NextResponse.json(next)
   } catch {
     return NextResponse.json({ error: 'Failed to update settings' }, { status: 500 })

@@ -338,7 +338,7 @@ export default async function ProductPage({
         '@type': 'Offer',
         url: productUrl,
         priceCurrency: product.currency || 'PKR',
-        price: String(Math.round(product.price)),
+        price: String(resolveDefaultPricing(product)?.price ?? Math.round(product.price)),
         itemCondition: 'https://schema.org/NewCondition',
         availability: product.inStock
           ? 'https://schema.org/InStock'
@@ -374,7 +374,7 @@ export default async function ProductPage({
       <ProductDetailClient
         product={formattedProduct}
         relatedProducts={relatedProducts}
-        whatsappNumber={readPopupSettings().whatsappNumber}
+        whatsappNumber={(await readPopupSettings()).whatsappNumber}
         reviewsList={reviewsList}
       />
     </>

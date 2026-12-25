@@ -1,6 +1,6 @@
 import prisma from "@/lib/prisma"
 import HomePage from "@/components/HomePage"
-import { getHomepageContent } from "@/lib/homepage-content-store"
+import { getHomepageContent, type HomepageContent } from "@/lib/homepage-content-store"
 import { classifyProductType } from "@/lib/product-types"
 import { defaultSizeForType } from "@/lib/normalize"
 import { resolveDefaultPricing } from "@/lib/size-pricing"
@@ -182,9 +182,54 @@ async function getProducts() {
   }
 }
 
+/** Live product counts for the collection cards, by the page each card opens. */
+async function getCollectionCounts(): Promise<Record<string, number>> {
+  const count = (where: object = {}) => prisma.product.count({ where: { isActive: true, ...where } })
+  try {
+    const [all, attar, perfume, own] = await Promise.all([
+      count(),
+      count({ type: "Attar" }),
+      count({ type: "Perfume" }),
+      count({ isFeatured: true }),
+    ])
+    return {
+      "/collections": all,
+      "/shop": all,
+      "/shop?type=attar": attar,
+      "/shop?type=perfume": perfume,
+      "/shop?own=true": own,
+    }
+  } catch (error) {
+    console.error("Error counting products:", error)
+    return {}
+  }
+}
+
+/** Replaces typed counts such as "319 Products"; other text is left alone. */
+function withLiveCounts(content: HomepageContent, counts: Record<string, number>): HomepageContent {
+  return {
+    ...content,
+    sections: content.sections.map((section) =>
+      section.key === "collections"
+        ? {
+            ...section,
+            config: {
+              ...section.config,
+              cards: section.config.cards.map((card) =>
+                card.href in counts && /^\d[\d,]*\s+products?$/i.test(card.count.trim())
+                  ? { ...card, count: `${counts[card.href]} Products` }
+                  : card
+              ),
+            },
+          }
+        : section
+    ),
+  }
+}
+
 export default async function Home() {
-  const [{ pinnedProducts, hotSelling, ownProducts, deals, menProducts, womenProducts, unisexProducts }, content] =
-    await Promise.all([getProducts(), getHomepageContent()])
+  const [{ pinnedProducts, hotSelling, ownProducts, deals, menProducts, womenProducts, unisexProducts }, content, counts] =
+    await Promise.all([getProducts(), getHomepageContent(), getCollectionCounts()])
 
   return (
     <HomePage
@@ -195,7 +240,7 @@ export default async function Home() {
       menProducts={menProducts}
       womenProducts={womenProducts}
       unisexProducts={unisexProducts}
-      content={content}
+      content={withLiveCounts(content, counts)}
     />
   )
 }

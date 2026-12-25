@@ -4,6 +4,7 @@ import { verifyToken } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { normalizeGender, normalizeType } from "@/lib/normalize";
 import { cookies } from "next/headers";
+import { revalidateCatalog } from "@/lib/revalidate-storefront";
 import { PUBLIC_PRODUCT_SELECT } from "@/lib/public-product";
 
 function jsonOrUndefined(val: unknown): string | undefined {
@@ -89,6 +90,7 @@ export async function PUT(
       include: { category: true },
     });
 
+    revalidateCatalog();
     return NextResponse.json(product);
   } catch (error) {
     console.error("Error updating product:", error);
@@ -109,6 +111,7 @@ export async function DELETE(
     const { id } = await params;
     await prisma.product.delete({ where: { id } });
 
+    revalidateCatalog();
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Error deleting product:", error);

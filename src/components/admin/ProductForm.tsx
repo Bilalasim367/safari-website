@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -173,6 +173,24 @@ export default function ProductForm({ initialData, mode, productId, productType 
   const [activeTab, setActiveTab] = useState('pricing')
   const { uploadMainImage, uploadGalleryImage, isUploading: uploadingImage, progress } = useImageUpload()
   const [saving, setSaving] = useState(false)
+  const [categories, setCategories] = useState([
+    { name: 'Men', slug: 'men' },
+    { name: 'Women', slug: 'women' },
+    { name: 'Unisex', slug: 'unisex' },
+  ])
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/categories')
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && Array.isArray(data) && data.length > 0) setCategories(data)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
   const [imagePreview, setImagePreview] = useState<string | null>(null)
 
   const canonicalType = productType === 'perfume' ? 'Perfume' : 'Attar'
@@ -845,9 +863,9 @@ export default function ProductForm({ initialData, mode, productId, productType 
                   onChange={(e) => form.setValue('categorySlug', e.target.value)}
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <option value="men">Men</option>
-                  <option value="women">Women</option>
-                  <option value="unisex">Unisex</option>
+                  {categories.map((category) => (
+                    <option key={category.slug} value={category.slug}>{category.name}</option>
+                  ))}
                 </select>
               </div>
               <div className="space-y-2">
@@ -864,7 +882,9 @@ export default function ProductForm({ initialData, mode, productId, productType 
                       Women: 'women',
                       Unisex: 'unisex'
                     };
-                    if (categoryMap[genderValue]) {
+                    // Keep a category the admin added, such as Gift Sets.
+                    const current = form.getValues('categorySlug') || 'men';
+                    if (categoryMap[genderValue] && Object.values(categoryMap).includes(current)) {
                       form.setValue('categorySlug', categoryMap[genderValue]);
                     }
                   }}

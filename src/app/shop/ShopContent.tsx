@@ -10,6 +10,8 @@ import { classifyProductType, type ProductCategoryType } from '@/lib/product-typ
 import { normalizeGender, normalizeType, defaultSizeForType } from '@/lib/normalize';
 import { resolveDefaultPricing } from '@/lib/size-pricing';
 import { debugLog } from '@/lib/debugLog';
+import { PRICE_FIELDS_SELECT } from '@/lib/deals';
+import { getCustomCategories } from '@/lib/store-nav';
 
 interface Product {
   id: string;
@@ -57,6 +59,10 @@ interface SearchParams {
   gender?: string;
   isBestseller?: string;
   isNew?: string;
+  /** Hot Selling products. */
+  isHot?: string;
+  /** Our own products. */
+  own?: string;
   q?: string;
 }
 
@@ -102,7 +108,29 @@ const getShopProducts = unstable_cache(
     orderBy: Prisma.ProductOrderByWithRelationInput[],
     skip: number,
     photosFirst: boolean,
+    priceOrder: 'asc' | 'desc' | null,
   ) => {
+    // The shown price can sit in either size column, so sort on the resolved one.
+    if (priceOrder) {
+      const rows = await prisma.product.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, ...PRICE_FIELDS_SELECT },
+      });
+      const ids = rows
+        .map((row) => ({ id: row.id, price: resolveDefaultPricing(row)?.price ?? null }))
+        .sort((a, b) => {
+          // Products with no price go last either way.
+          if (a.price === null || b.price === null) return Number(a.price === null) - Number(b.price === null);
+          return priceOrder === 'asc' ? a.price - b.price : b.price - a.price;
+        })
+        .slice(skip, skip + PAGE_SIZE)
+        .map((row) => row.id);
+      const page = await prisma.product.findMany({ where: { id: { in: ids } }, select: SHOP_PRODUCT_SELECT });
+      const products = ids.flatMap((id) => page.find((product) => product.id === id) ?? []);
+      return { products, count: rows.length };
+    }
+
     const find = (extra: Prisma.ProductWhereInput, from: number, take: number) =>
       prisma.product.findMany({
         where: { AND: [where, extra] },
@@ -133,9 +161,46 @@ const getShopProducts = unstable_cache(
     }
     return { products, count };
   },
-  ['shop-products-v2'],
+  ['shop-products-v3'],
   { revalidate: 300, tags: [SHOP_PRODUCT_TAG] },
 );
+
+const getShopFilters = unstable_cache(
+  async () => {
+    const [families, products, categories] = await Promise.all([
+      prisma.product.groupBy({
+        by: ['fragranceFamily'],
+        where: { isActive: true, AND: [{ fragranceFamily: { not: null } }, { fragranceFamily: { not: '' } }] },
+        orderBy: { fragranceFamily: 'asc' },
+      }),
+      prisma.product.findMany({ where: { isActive: true }, select: PRICE_FIELDS_SELECT }),
+      getCustomCategories(),
+    ]);
+    const prices = products.flatMap((product) => resolveDefaultPricing(product)?.price ?? []);
+    return {
+      families: families.flatMap((row) => row.fragranceFamily ?? []),
+      categories,
+      priceRanges: priceRangesFor(prices),
+    };
+  },
+  ['shop-filters-v1'],
+  { revalidate: 300, tags: [SHOP_PRODUCT_TAG] },
+);
+
+/** Up to four ranges that split the current prices into similar-sized groups. */
+function priceRangesFor(prices: number[]): { label: string; min: number; max: number | null }[] {
+  if (prices.length === 0) return [];
+  const sorted = [...prices].sort((a, b) => a - b);
+  const at = (part: number) => Math.round(sorted[Math.floor(sorted.length * part)] / 100) * 100;
+  const cuts = [...new Set([at(0.25), at(0.5), at(0.75)])].filter((cut) => cut > sorted[0]);
+  if (cuts.length === 0) return [];
+  const money = (value: number) => `PKR ${value.toLocaleString('en-US')}`;
+  return [
+    { label: `Under ${money(cuts[0])}`, min: 0, max: cuts[0] },
+    ...cuts.slice(1).map((cut, i) => ({ label: `${money(cuts[i])} - ${money(cut)}`, min: cuts[i], max: cut })),
+    { label: `Over ${money(cuts[cuts.length - 1])}`, min: cuts[cuts.length - 1], max: null },
+  ];
+}
 
 function buildParamString(params: SearchParams): string {
   const sp = new URLSearchParams();
@@ -154,8 +219,7 @@ function withoutFilter(params: SearchParams, key: string, value: string): string
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
     if (!v || k === 'page') continue;
-    if (k === 'minPrice' || k === 'maxPrice') continue;
-    if (key === 'price' && k === 'minPrice' || key === 'price' && k === 'maxPrice') continue;
+    if (key === 'price' && (k === 'minPrice' || k === 'maxPrice')) continue;
     if (k === key) {
       if (key === 'price') continue;
       const remaining = v.split(',').filter((x: string) => x !== value).filter(Boolean);
@@ -168,15 +232,17 @@ function withoutFilter(params: SearchParams, key: string, value: string): string
   return qs ? `/shop?${qs}` : '/shop';
 }
 
-function buildChips(params: SearchParams, selectedCategories: string[], selectedGenders: string[], selectedFamilies: string[], selectedTypes: string[], selectedPriceRanges: string[]): { label: string; href: string }[] {
+function buildChips(params: SearchParams, categoryLabels: Record<string, string>, selectedCategories: string[], selectedGenders: string[], selectedFamilies: string[], selectedTypes: string[], selectedPriceRanges: string[]): { label: string; href: string }[] {
   const chips: { label: string; href: string }[] = [];
-  selectedCategories.forEach((v) => chips.push({ label: capitalize(v), href: withoutFilter(params, 'category', v) }));
+  selectedCategories.forEach((v) => chips.push({ label: categoryLabels[v] ?? capitalize(v), href: withoutFilter(params, 'category', v) }));
   selectedGenders.forEach((v) => chips.push({ label: capitalize(v), href: withoutFilter(params, 'gender', v) }));
   selectedFamilies.forEach((v) => chips.push({ label: v, href: withoutFilter(params, 'fragranceFamily', v) }));
   selectedTypes.forEach((v) => chips.push({ label: capitalize(v), href: withoutFilter(params, 'type', v) }));
   selectedPriceRanges.forEach((label) => chips.push({ label, href: withoutFilter(params, 'price', '') }));
   if (params.isBestseller === 'true') chips.push({ label: 'Bestseller', href: withoutFilter(params, 'isBestseller', 'true') });
   if (params.isNew === 'true') chips.push({ label: 'New Arrivals', href: withoutFilter(params, 'isNew', 'true') });
+  if (params.isHot === 'true') chips.push({ label: 'Hot Selling', href: withoutFilter(params, 'isHot', 'true') });
+  if (params.own === 'true') chips.push({ label: 'Our Own Products', href: withoutFilter(params, 'own', 'true') });
   if (params.q) chips.push({ label: `Search: ${params.q}`, href: withoutFilter(params, 'q', params.q) });
   return chips;
 }
@@ -202,6 +268,8 @@ export default async function ShopContent({
     gender: Array.isArray(searchParams.gender) ? searchParams.gender.join(',') : (searchParams.gender || collectionMap?.gender),
     isBestseller: (typeof searchParams.isBestseller === 'string' ? searchParams.isBestseller : Array.isArray(searchParams.isBestseller) ? searchParams.isBestseller[0] : undefined) || collectionMap?.isBestseller,
     isNew: (typeof searchParams.isNew === 'string' ? searchParams.isNew : Array.isArray(searchParams.isNew) ? searchParams.isNew[0] : undefined) || collectionMap?.isNew,
+    isHot: searchParams.isHot === 'true' ? 'true' : undefined,
+    own: searchParams.own === 'true' ? 'true' : undefined,
     q: Array.isArray(searchParams.q) ? searchParams.q.join(' ') : searchParams.q,
   };
 
@@ -237,16 +305,27 @@ export default async function ShopContent({
   if (params.isNew === 'true') {
     where.isNew = true;
   }
+  if (params.isHot === 'true') {
+    where.isHotSelling = true;
+  }
+  if (params.own === 'true') {
+    where.isFeatured = true;
+  }
   if (params.minPrice || params.maxPrice) {
-    where.price = {};
-    if (params.minPrice) {
-      const n = parseFloat(params.minPrice);
-      if (Number.isFinite(n) && n >= 0) (where.price as Record<string, number>).gte = n;
-    }
-    if (params.maxPrice && params.maxPrice !== 'Infinity') {
-      const n = parseFloat(params.maxPrice);
-      if (Number.isFinite(n) && n >= 0) (where.price as Record<string, number>).lte = n;
-    }
+    // The price on the card: attars sell at 12ml, perfumes at 50ml.
+    const range: { gte?: number; lte?: number } = {};
+    const min = parseFloat(params.minPrice || '');
+    const max = parseFloat(params.maxPrice || '');
+    if (Number.isFinite(min) && min >= 0) range.gte = min;
+    if (Number.isFinite(max) && max >= 0) range.lte = max;
+    where.AND = [
+      {
+        OR: [
+          { type: 'Attar', price12mlOnline: range },
+          { type: 'Perfume', price50mlOnline: range },
+        ],
+      },
+    ];
   }
   if (params.q) {
     const qv = String(params.q).replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, 60);
@@ -268,12 +347,6 @@ export default async function ShopContent({
     { createdAt: 'desc' },
   ];
   switch (sort) {
-    case 'price-low':
-      orderBy = [{ price: 'asc' }, { createdAt: 'desc' }];
-      break;
-    case 'price-high':
-      orderBy = [{ price: 'desc' }, { createdAt: 'desc' }];
-      break;
     case 'newest':
       orderBy = [{ createdAt: 'desc' }];
       break;
@@ -359,6 +432,7 @@ export default async function ShopContent({
       orderBy,
       skip,
       sort === 'featured',
+      sort === 'price-low' ? 'asc' : sort === 'price-high' ? 'desc' : null,
     );
     total = count;
     formattedProducts = products.map((p) => mapToFormattedProduct(p));
@@ -375,6 +449,13 @@ export default async function ShopContent({
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const shownOnPage = Math.min(total, page * PAGE_SIZE);
 
+  const filters = await getShopFilters().catch((error) => {
+    debugLog('ShopContent:filters', error);
+    return { families: [], categories: [], priceRanges: [] };
+  });
+  const priceRanges = filters.priceRanges.map((range) => ({ ...range, max: range.max ?? Infinity }));
+  const categoryLabels = Object.fromEntries(filters.categories.map(({ slug, name }) => [slug, name]));
+
   const selectedCategories = params.category?.split(',').filter(Boolean) || [];
   const selectedFamilies = params.fragranceFamily?.split(',').filter(Boolean) || [];
   const selectedGenders = params.gender?.split(',').filter(Boolean) || [];
@@ -382,16 +463,16 @@ export default async function ShopContent({
   const selectedTypes = params.type ? [params.type] : [];
 
   if (params.minPrice || params.maxPrice) {
-    FILTERS.priceRanges.forEach((range) => {
+    priceRanges.forEach((range) => {
       const minMatch = params.minPrice === range.min.toString();
-      const maxMatch = params.maxPrice === (range.max === Infinity ? '' : range.max?.toString());
+      const maxMatch = (params.maxPrice || '') === (range.max === Infinity ? '' : range.max.toString());
       if (minMatch && maxMatch) {
         selectedPriceRanges.push(range.label);
       }
     });
   }
 
-  const chips = buildChips(params, selectedCategories, selectedGenders, selectedFamilies, selectedTypes, selectedPriceRanges);
+  const chips = buildChips(params, categoryLabels, selectedCategories, selectedGenders, selectedFamilies, selectedTypes, selectedPriceRanges);
 
   return (
     <div className="bg-white">
@@ -413,7 +494,8 @@ export default async function ShopContent({
 
               <FilterSection
                 title="Category"
-                options={FILTERS.categories}
+                options={filters.categories.map(({ slug }) => slug)}
+                labels={categoryLabels}
                 selected={selectedCategories}
                 paramKey="category"
                 currentParams={params}
@@ -421,7 +503,7 @@ export default async function ShopContent({
 
               <FilterSection
                 title="Gender"
-                options={FILTERS.categories}
+                options={FILTERS.genders}
                 selected={selectedGenders}
                 paramKey="gender"
                 currentParams={params}
@@ -429,7 +511,7 @@ export default async function ShopContent({
 
               <FilterSection
                 title="Fragrance Family"
-                options={FILTERS.fragranceFamilies}
+                options={filters.families}
                 selected={selectedFamilies}
                 paramKey="fragranceFamily"
                 currentParams={params}
@@ -437,10 +519,10 @@ export default async function ShopContent({
 
               <FilterSection
                 title="Price"
-                options={FILTERS.priceRanges.map((r) => r.label)}
+                options={priceRanges.map((r) => r.label)}
                 selected={selectedPriceRanges}
                 paramKey="price"
-                priceRanges={FILTERS.priceRanges}
+                priceRanges={priceRanges}
                 currentParams={params}
               />
 
@@ -468,7 +550,8 @@ export default async function ShopContent({
                   >
                     <FilterSection
                       title="Category"
-                      options={FILTERS.categories}
+                      options={filters.categories.map(({ slug }) => slug)}
+                      labels={categoryLabels}
                       selected={selectedCategories}
                       paramKey="category"
                       currentParams={params}
@@ -477,7 +560,7 @@ export default async function ShopContent({
                     />
                     <FilterSection
                       title="Gender"
-                      options={FILTERS.categories}
+                      options={FILTERS.genders}
                       selected={selectedGenders}
                       paramKey="gender"
                       currentParams={params}
@@ -486,7 +569,7 @@ export default async function ShopContent({
                     />
                     <FilterSection
                       title="Fragrance Family"
-                      options={FILTERS.fragranceFamilies}
+                      options={filters.families}
                       selected={selectedFamilies}
                       paramKey="fragranceFamily"
                       currentParams={params}
@@ -495,10 +578,10 @@ export default async function ShopContent({
                     />
                     <FilterSection
                       title="Price"
-                      options={FILTERS.priceRanges.map((r) => r.label)}
+                      options={priceRanges.map((r) => r.label)}
                       selected={selectedPriceRanges}
                       paramKey="price"
-                      priceRanges={FILTERS.priceRanges}
+                      priceRanges={priceRanges}
                       currentParams={params}
                       headingClassName="text-foreground text-base font-bold uppercase tracking-wider mb-4"
                       rowClassName="min-h-[44px] items-center"

@@ -10,6 +10,15 @@ interface UseImageUploadOptions {
   onError?: (error: string) => void
 }
 
+async function uploadToServer(image: Blob, filename: string, signal: AbortSignal): Promise<string> {
+  const body = new FormData()
+  body.append('file', new File([image], filename, { type: image.type }))
+  const res = await fetch('/api/admin/homepage/upload', { method: 'POST', body, signal })
+  const data = await res.json().catch(() => null)
+  if (!res.ok || !data?.url) throw new Error(data?.error || 'Upload failed')
+  return data.url
+}
+
 export function useImageUpload(opts?: UseImageUploadOptions) {
   const [isUploading, setIsUploading] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -35,7 +44,7 @@ export function useImageUpload(opts?: UseImageUploadOptions) {
       const filename = file.name.replace(/\.[^.]+$/, '.webp')
 
       try {
-        const blob = await upload(filename, compressed, {
+        const url = await upload(filename, compressed, {
           access: 'public',
           handleUploadUrl: '/api/upload',
           abortSignal: controller.signal,
@@ -43,14 +52,21 @@ export function useImageUpload(opts?: UseImageUploadOptions) {
             setProgress(p.percentage)
             opts?.onProgress?.(p.percentage)
           },
-        })
+        }).then(
+          (blob) => blob.url,
+          (error) => {
+            if (controller.signal.aborted) throw error
+            console.warn('Cloud upload failed, saving on this server instead:', error)
+            return uploadToServer(compressed, filename, controller.signal)
+          },
+        )
 
         const saved = ((originalSize - compressedSize) / originalSize * 100).toFixed(0)
         console.info(
           `Image: ${formatFileSize(originalSize)} → ${formatFileSize(compressedSize)} (${saved}% saved)`
         )
 
-        return blob.url
+        return url
       } finally {
         setIsUploading(false)
         setProgress(100)

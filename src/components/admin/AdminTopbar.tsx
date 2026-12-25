@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useAuth } from '@/context/AuthContext'
+import { timeAgo, useNotifications } from '@/hooks/useNotifications'
 import { Button } from '@/components/ui/button'
 import { Menu, ChevronDown, Bell } from '@/lib/lucide-icons'
 import {
@@ -13,14 +14,6 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu'
 
-const notifications = [
-  { id: '1', text: 'New order #SAF-MTVH received', time: '2 min ago' },
-  { id: '2', text: 'Order #SAF-MTV3 marked as delivered', time: '1 hr ago' },
-  { id: '3', text: 'Low stock alert: Oud Royal (3 left)', time: '3 hrs ago' },
-  { id: '4', text: 'New customer registered', time: 'Yesterday' },
-  { id: '5', text: 'Payment received for #SAF-MTHA', time: '2 days ago' },
-]
-
 function getPageTitle(pathname: string) {
   const segment = pathname.split('/').pop() || 'dashboard'
   return segment.charAt(0).toUpperCase() + segment.slice(1)
@@ -30,6 +23,7 @@ export default function AdminTopbar({ onMenuClick }: { onMenuClick: () => void }
   const pathname = usePathname()
   const router = useRouter()
   const { user, logout } = useAuth()
+  const { notifications, unread } = useNotifications()
 
   const getInitials = (name: string) =>
     name?.split(' ').map(n => n[0]).join('').toUpperCase() || 'A'
@@ -52,20 +46,25 @@ export default function AdminTopbar({ onMenuClick }: { onMenuClick: () => void }
         <DropdownMenu>
           <DropdownMenuTrigger className="relative flex h-11 w-11 items-center justify-center rounded-lg hover:bg-[#f5f2ec] transition-colors cursor-pointer">
             <Bell className="w-5 h-5 text-[#444]" strokeWidth={2} />
+            {unread > 0 && (
             <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#B6965D] text-[10px] font-bold text-black">
-              3
+              {unread > 9 ? '9+' : unread}
             </span>
+            )}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-80 max-w-[calc(100vw-2rem)] p-0">
             <div className="px-4 py-3 border-b border-border">
               <p className="font-heading text-base font-semibold text-foreground">Notifications</p>
-              <p className="text-xs text-muted-foreground mt-0.5">3 unread</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{unread} unread</p>
             </div>
             <div className="divide-y divide-border max-h-[320px] overflow-y-auto">
-              {notifications.map((n) => (
-                <div key={n.id} className="flex flex-col gap-1 px-4 py-3 hover:bg-[#faf8f5] transition-colors cursor-pointer">
-                  <p className="text-sm text-foreground leading-snug">{n.text}</p>
-                  <p className="text-[11px] text-muted-foreground">{n.time}</p>
+              {notifications?.length === 0 && (
+                <p className="px-4 py-6 text-center text-sm text-muted-foreground">No notifications yet</p>
+              )}
+              {notifications?.slice(0, 6).map((n) => (
+                <div key={n.id} className="flex flex-col gap-1 px-4 py-3 hover:bg-[#faf8f5]">
+                  <p className="text-sm text-foreground leading-snug">{n.message}</p>
+                  <p className="text-[11px] text-muted-foreground">{timeAgo(n.createdAt)}</p>
                 </div>
               ))}
             </div>

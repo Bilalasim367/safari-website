@@ -12,7 +12,7 @@ import { Card } from "@/components/ui/card";
 import { META_CURRENCY, metaTrack } from "@/lib/meta-client";
 import { getStoredAttribution } from "@/lib/meta-attribution";
 import ProductImageFallback from "@/components/ProductImageFallback";
-import { DELIVERY_CHARGE } from "@/lib/delivery";
+import { useOrderTotals } from "@/hooks/useOrderTotals";
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart, ready } = useCart();
@@ -25,8 +25,7 @@ export default function CheckoutPage() {
   const attempt = useRef<{ content: string; key: string } | null>(null);
 
   // Delivery is a separate line item; product prices stay untouched.
-  const delivery = DELIVERY_CHARGE;
-  const orderTotal = Math.round((subtotal + delivery) * 100) / 100;
+  const totals = useOrderTotals(subtotal);
 
   useEffect(() => {
     if (initiateCheckoutTracked.current || items.length === 0) return;
@@ -460,11 +459,17 @@ export default function CheckoutPage() {
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Delivery</span>
-                  <span className="text-foreground font-medium">PKR {delivery.toLocaleString()}</span>
+                  <span className="text-foreground font-medium">{!totals ? "…" : totals.shipping === 0 ? "Free" : `PKR ${totals.shipping.toLocaleString()}`}</span>
                 </div>
+                {totals && totals.tax > 0 && (
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Tax</span>
+                    <span>PKR {totals.tax.toLocaleString()}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-foreground font-semibold text-lg pt-3 border-t border-border">
                   <span>Total</span>
-                  <span>PKR {orderTotal.toLocaleString()}</span>
+                  <span>{totals ? `PKR ${totals.total.toLocaleString()}` : "…"}</span>
                 </div>
               </div>
             </Card>

@@ -13,7 +13,7 @@ import { jsonLdHtml } from '@/lib/json-ld'
 // cached Prisma query in ShopContent (which revalidates every 300s).
 
 
-const ALLOWED_PARAMS = new Set(['category', 'size', 'fragranceFamily', 'minPrice', 'maxPrice', 'page', 'sort', 'type', 'collection', 'gender', 'isBestseller', 'isNew', 'q']);
+const ALLOWED_PARAMS = new Set(['category', 'size', 'fragranceFamily', 'minPrice', 'maxPrice', 'page', 'sort', 'type', 'collection', 'gender', 'isBestseller', 'isNew', 'isHot', 'own', 'q']);
 const MAX_SEARCH_LEN = 60;
 const MAX_MULTI = 10;
 const ALLOWED_SORT = new Set(['featured', 'price-low', 'price-high', 'newest', 'rating']);

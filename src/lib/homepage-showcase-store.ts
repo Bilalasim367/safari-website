@@ -1,14 +1,12 @@
-import fs from 'fs'
-import path from 'path'
+import { readSiteJson, writeSiteJson } from './site-json'
 import { DEFAULT_SHOWCASE_CONFIG, type ShowcaseConfig } from './homepage-showcase'
 
-const DATA_DIR = path.join(process.cwd(), 'data')
-const SHOWCASE_FILE = path.join(DATA_DIR, 'homepage-showcase.json')
+const KEY = 'homepage_showcase'
 
-export function readHomepageShowcase(): ShowcaseConfig {
+export async function readHomepageShowcase(): Promise<ShowcaseConfig> {
   try {
-    if (!fs.existsSync(SHOWCASE_FILE)) return { ...DEFAULT_SHOWCASE_CONFIG }
-    const raw = JSON.parse(fs.readFileSync(SHOWCASE_FILE, 'utf-8')) as Record<string, unknown>
+    const raw = (await readSiteJson(KEY, 'homepage-showcase.json')) as Record<string, unknown> | null
+    if (!raw) return { ...DEFAULT_SHOWCASE_CONFIG }
     return {
       visible: typeof raw.visible === 'boolean' ? raw.visible : DEFAULT_SHOWCASE_CONFIG.visible,
       productSlug:
@@ -34,12 +32,6 @@ export function readHomepageShowcase(): ShowcaseConfig {
   }
 }
 
-export function writeHomepageShowcase(settings: ShowcaseConfig): { ok: boolean; error?: string } {
-  try {
-    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true })
-    fs.writeFileSync(SHOWCASE_FILE, JSON.stringify(settings, null, 2), 'utf-8')
-    return { ok: true }
-  } catch (e) {
-    return { ok: false, error: String(e) }
-  }
+export function writeHomepageShowcase(settings: ShowcaseConfig): Promise<void> {
+  return writeSiteJson(KEY, settings)
 }

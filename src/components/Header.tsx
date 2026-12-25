@@ -18,7 +18,7 @@ interface NavItem {
   hasDropdown?: boolean;
 }
 
-const navItems: NavItem[] = [
+const baseNavItems: NavItem[] = [
   { label: 'Bestsellers', href: '/shop?isBestseller=true' },
   { label: 'New Arrival', href: '/shop?isNew=true' },
   { label: 'Our Collection', href: '/collections' },
@@ -40,7 +40,7 @@ const navItems: NavItem[] = [
       { label: 'Unisex', href: '/shop?type=perfume&gender=unisex' },
     ],
   },
-  { label: 'Bundles/Offers', href: '/bundles' },
+  { label: 'Deals', href: '/bundles' },
   { label: 'Blog', href: '/blog' },
 ];
 
@@ -54,9 +54,12 @@ const DEFAULT_SOCIALS = DEFAULT_HEADER.socials
 
 interface HeaderProps {
   content?: HeaderContent
+  /** Links for things added in the admin panel. */
+  navLinks?: NavItem[]
 }
 
-export default function Header({ content = DEFAULT_HEADER }: HeaderProps) {
+export default function Header({ content = DEFAULT_HEADER, navLinks = [] }: HeaderProps) {
+  const navItems = [baseNavItems[0], baseNavItems[1], ...navLinks, ...baseNavItems.slice(2)]
   const socials = content.socials?.length ? content.socials : DEFAULT_SOCIALS
   const announcementText = content.announcementText || DEFAULT_HEADER.announcementText
   const announcementHref = content.announcementHref

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePermission } from "@/lib/admin-guard";
+import { revalidateSiteChrome } from "@/lib/revalidate-storefront";
 import { invalidateMetaSettings } from "@/lib/meta";
 
 const PIXEL_ID_PATTERN = /^\d{6,20}$/;
@@ -140,6 +141,7 @@ export async function PUT(request: Request) {
 
     // The storefront caches Meta config for 60s; drop it so a save is instant.
     invalidateMetaSettings();
+    revalidateSiteChrome();
 
     return NextResponse.json(maskSettings(settings));
   } catch (error) {
