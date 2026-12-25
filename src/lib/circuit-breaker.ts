@@ -1,3 +1,5 @@
+import { logEvent } from '@/lib/logger'
+
 const FAILURE_LIMIT = 5
 const COOLDOWN_MS = 60_000
 
@@ -29,6 +31,7 @@ class CircuitBreaker {
       this.failures += 1
       if (this.failures >= FAILURE_LIMIT) {
         this.openUntil = Date.now() + COOLDOWN_MS
+        logEvent('warn', 'circuit.opened', { service: this.name, seconds: COOLDOWN_MS / 1000 })
       }
       throw error
     }

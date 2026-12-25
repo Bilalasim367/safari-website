@@ -10,6 +10,7 @@ import { sendMetaPurchaseEvent } from '@/lib/meta';
 import { sendOrderEmail } from '@/lib/notify';
 import { ownerMailBreaker } from '@/lib/circuit-breaker';
 import { resolveDeliveryCharge } from '@/lib/delivery';
+import { logEvent } from '@/lib/logger';
 import { checkRateLimit, clientIp } from '@/lib/rateLimit';
 
 
@@ -145,7 +146,10 @@ export async function POST(request: Request) {
     const orderId = rawKey && IDEMPOTENCY_KEY_PATTERN.test(rawKey) ? orderIdForKey(rawKey) : undefined;
     if (orderId) {
       const previous = await prisma.order.findUnique({ where: { id: orderId } });
-      if (previous) return orderPlaced(previous);
+      if (previous) {
+        logEvent('info', 'order.replayed', { orderNumber: previous.orderNumber });
+        return orderPlaced(previous);
+      }
     }
 
     // Server-side pricing: never trust client-supplied prices
@@ -259,7 +263,11 @@ export async function POST(request: Request) {
       }
       throw error;
     });
-    if ('duplicateOf' in order) return orderPlaced(order.duplicateOf);
+    if ('duplicateOf' in order) {
+      logEvent('info', 'order.replayed', { orderNumber: order.duplicateOf.orderNumber });
+      return orderPlaced(order.duplicateOf);
+    }
+    logEvent('info', 'order.created', { orderNumber, total, items: validatedItems.length, guest: !userId });
 
     // Server-side Purchase, deduplicated with the browser Pixel event via
     // event_id = orderNumber. Fire-and-forget: tracking must not block checkout.
