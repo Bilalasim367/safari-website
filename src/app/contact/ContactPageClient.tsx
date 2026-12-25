@@ -62,7 +62,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <h3 className="text-foreground font-medium mb-1">Phone</h3>
-                    <p className="text-muted-foreground">+92 324 7277489</p>
+                    <p className="text-muted-foreground">+92 3107435020</p>
                     <p className="text-muted-foreground text-sm">Mon-Fri: 9AM - 6PM PKT</p>
                   </div>
                 </div>

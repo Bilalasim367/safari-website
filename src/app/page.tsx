@@ -4,6 +4,7 @@ import { getHomepageContent } from "@/lib/homepage-content-store"
 import { classifyProductType } from "@/lib/product-types"
 import { defaultSizeForType } from "@/lib/normalize"
 import { resolveDefaultPricing } from "@/lib/size-pricing"
+import { cleanProductText } from "@/lib/clean-text"
 import { SITE_URL } from "@/lib/site"
 import type { Metadata } from "next"
 
@@ -68,7 +69,7 @@ function mapProduct(p: {
     images: JSON.parse(p.images || "[]") as string[],
     categorySlug: p.categorySlug,
     category: p.category ? { name: p.category.name } : null,
-    description: p.description,
+    description: cleanProductText(p.description),
     isBestseller: p.isBestseller,
     isNew: p.isNew,
     isHotSelling: p.isHotSelling,

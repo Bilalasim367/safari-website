@@ -21,13 +21,13 @@ export const metadata: Metadata = {
 export default function BlogPage() {
   return (
     <div className="min-h-screen bg-background">
-      <div className="px-6 md:px-12 pb-24">
+      <div className="px-4 md:px-12 pt-8 md:pt-0 pb-12 md:pb-24">
         <div className="container-custom">
-          <div className="text-center mb-16">
-            <p className="text-sm tracking-[0.5em] uppercase mb-4 text-muted-foreground">
+          <div className="text-center mb-8 md:mb-16">
+            <p className="text-sm tracking-[0.2em] md:tracking-[0.5em] uppercase mb-2 md:mb-4 text-muted-foreground">
               Fragrance Guides
             </p>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading text-foreground">
+            <h1 className="text-3xl md:text-5xl lg:text-6xl font-heading text-foreground">
               Guides &amp; Tips
             </h1>
             <p className="text-muted-foreground text-lg mt-4 max-w-2xl mx-auto">

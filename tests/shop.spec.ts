@@ -32,6 +32,8 @@ test.describe('Shop Page', () => {
     await page.locator('a[href*="gender=men"]').first().click();
     await expect(page).toHaveURL(/gender=men/, { timeout: 30000 });
     const products = page.locator('div.grid > a[href^="/shop/"]');
+    // The skeleton shows while the filtered products load.
+    await expect(products.first()).toBeVisible();
     const count = await products.count();
     expect(count).toBeGreaterThan(0);
   });

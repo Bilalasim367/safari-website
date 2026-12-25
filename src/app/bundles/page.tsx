@@ -1,3 +1,4 @@
+import BundleImage from '@/components/BundleImage'
 import prisma from '@/lib/prisma'
 import Link from 'next/link'
 import type { Metadata } from 'next'
@@ -50,13 +51,13 @@ export default async function BundlesPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="px-6 md:px-12 pb-24">
+      <div className="px-4 md:px-12 pt-8 md:pt-0 pb-12 md:pb-24">
         <div className="container-custom">
-          <div className="text-center mb-16">
-            <p className="text-sm tracking-[0.5em] uppercase mb-4 text-muted-foreground">
+          <div className="text-center mb-8 md:mb-16">
+            <p className="text-sm tracking-[0.2em] md:tracking-[0.5em] uppercase mb-2 md:mb-4 text-muted-foreground">
               Perfect Gifts
             </p>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading text-foreground">
+            <h1 className="text-3xl md:text-5xl lg:text-6xl font-heading text-foreground">
               Bundles & Gift Sets
             </h1>
           </div>
@@ -87,7 +88,7 @@ export default async function BundlesPage() {
                     <Card className="h-full flex flex-col rounded-2xl overflow-hidden border-border bg-card transition-all duration-300 group-hover:shadow-2xl group-hover:shadow-gold/10 group-hover:-translate-y-1.5 group-hover:border-gold/40 overflow-hidden">
                       <div className="relative bg-muted overflow-hidden aspect-[4/3]">
                         {bundle.image ? (
-                          <img loading="lazy" decoding="async" src={bundle.image} alt={bundle.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                          <BundleImage loading="lazy" decoding="async" src={bundle.image} alt={bundle.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">
                             <span className="text-muted-foreground text-lg">No Image</span>

@@ -220,7 +220,7 @@ export default function SignaturePerfumeShowcase() {
                   {display.currency} {formatPrice(display.price)}
                 </span>
                 {display.originalPrice ? (
-                  <span className="text-lg text-[#b8b3ab]/60 line-through md:text-xl">
+                  <span className="text-lg text-[#b8b3ab]/80 line-through md:text-xl">
                     {display.currency} {formatPrice(display.originalPrice)}
                   </span>
                 ) : null}
