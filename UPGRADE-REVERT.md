@@ -1,7 +1,8 @@
 # Upgrade 2026-12-25: kya badla aur wapis kaise karein
 
-Yeh sab kaam `main` mein merge ho chuka hai. Database ka schema nahi badla, is liye koi
-migration chalani ya wapis karni nahi.
+Yeh sab kaam `main` mein merge ho chuka hai. Database mein sirf ek khana bara
+kiya gaya hai (`notification.message`). Woh purane code ke saath bhi chalta hai, is liye revert par
+migration wapis karne ki zaroorat nahi.
 
 ## Sab kuch wapis
 
@@ -15,7 +16,15 @@ bhi wapis chale jayenge.
 
 Purani build `.next.bak-20261225-before-upgrade` mein rakhi hai (us mein cache bhi hai, is liye bari hai).
 
+## Sirf admin-driven store wala kaam wapis (deals, own products, contact, dashboard)
+
+```powershell
+git revert --no-edit 7428ce9..HEAD
+```
+
 ## Sirf ek cheez wapis
+
+Neeche ki commands se pehle upar wali command chala lein, kyun ke baad ka kaam inhi files par hai.
 
 `main` par reh kar neeche table se poori command chalayein. Kuch changes doosron par
 bane hain, is liye un ki command mein ek se zyada code hain, isi order mein. Matlab un ke saath

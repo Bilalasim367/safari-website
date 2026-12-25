@@ -1353,3 +1353,9 @@ Whatever is added in the admin panel shows on the site by itself. No schema chan
 - **Uploads** try Vercel Blob, then `public/uploads/homepage`, served by a route handler.
 - Shop filters, price ranges, categories and menu links come from the database.
 - `npm run test:api` includes `tests/admin-storefront.spec.ts`, which uses the real admin forms.
+- **Contact form** saves a `contact` notification and emails the owner (`/api/contact`); customers edit
+  their details through `/api/account`. Dashboard figures come only from real orders.
+- Migration `20261225000000_notification_message_text` widens `notification.message` to TEXT. It must
+  be applied on the server (`after-upload.sh` does it).
+- Admin password: `node --env-file=.env scripts/reset-admin.mjs`. Never put a password in the code:
+  the `safari-website` repository was public.
