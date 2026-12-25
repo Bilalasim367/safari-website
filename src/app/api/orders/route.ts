@@ -1,4 +1,6 @@
+import { createHash } from 'crypto';
 import { NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
 import { cookies } from 'next/headers';
 import prisma from '@/lib/prisma';
 import { verifyToken } from '@/lib/auth';
@@ -15,6 +17,33 @@ function generateOrderNumber() {
   const timestamp = Date.now().toString(36).toUpperCase();
   const random = Math.random().toString(36).substring(2, 6).toUpperCase();
   return `${prefix}-${timestamp}-${random}`;
+}
+
+const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9-]{16,100}$/;
+
+/**
+ * The order id for a checkout attempt. Deriving it from the browser's key lets
+ * the primary key itself reject a second copy, even when two requests race.
+ */
+function orderIdForKey(key: string): string {
+  return `idem_${createHash('sha256').update(key).digest('hex').slice(0, 40)}`;
+}
+
+type OrderTotals = {
+  id: string;
+  orderNumber: string;
+  subtotal: number;
+  shipping: number;
+  tax: number;
+  total: number;
+};
+
+function orderPlaced({ id, orderNumber, subtotal, shipping, tax, total }: OrderTotals) {
+  return NextResponse.json({
+    success: true,
+    message: 'Order placed successfully',
+    order: { id, orderNumber, subtotal, shipping, tax, total },
+  });
 }
 
 const ATTRIBUTION_KEYS = [
@@ -110,6 +139,14 @@ export async function POST(request: Request) {
       );
     }
 
+    // A retry of a checkout that already went through gets the same order back.
+    const rawKey = request.headers.get('idempotency-key');
+    const orderId = rawKey && IDEMPOTENCY_KEY_PATTERN.test(rawKey) ? orderIdForKey(rawKey) : undefined;
+    if (orderId) {
+      const previous = await prisma.order.findUnique({ where: { id: orderId } });
+      if (previous) return orderPlaced(previous);
+    }
+
     // Server-side pricing: never trust client-supplied prices
     const productIds = [...new Set(items.map((item: OrderItem) => item.id).filter(Boolean))];
     const [products, settings, user] = await Promise.all([
@@ -181,6 +218,7 @@ export async function POST(request: Request) {
 
     const order = await prisma.order.create({
       data: {
+        id: orderId,
         orderNumber,
         userId,
         customerName,
@@ -212,7 +250,15 @@ export async function POST(request: Request) {
         },
       },
       include: { items: true },
+    }).catch(async (error: unknown) => {
+      // The same checkout was submitted twice at once and the other one won.
+      if (orderId && error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        const winner = await prisma.order.findUnique({ where: { id: orderId } });
+        if (winner) return { duplicateOf: winner };
+      }
+      throw error;
     });
+    if ('duplicateOf' in order) return orderPlaced(order.duplicateOf);
 
     // Server-side Purchase, deduplicated with the browser Pixel event via
     // event_id = orderNumber. Fire-and-forget: tracking must not block checkout.
@@ -275,18 +321,7 @@ export async function POST(request: Request) {
     // Owner notification — new order email to admin
     sendOrderEmail(order).catch(e => console.error('Owner notification email failed:', e))
 
-    return NextResponse.json({
-      success: true,
-      message: 'Order placed successfully',
-      order: {
-        id: order.id,
-        orderNumber: order.orderNumber,
-        subtotal,
-        shipping,
-        tax,
-        total,
-      },
-    });
+    return orderPlaced(order);
   } catch (error) {
     console.error('Order creation error:', error);
     return NextResponse.json(

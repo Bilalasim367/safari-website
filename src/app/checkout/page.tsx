@@ -21,6 +21,7 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
   const [step, setStep] = useState(1);
   const initiateCheckoutTracked = useRef(false);
+  const attempt = useRef<{ content: string; key: string } | null>(null);
 
   // Delivery is a separate line item; product prices stay untouched.
   const delivery = DELIVERY_CHARGE;
@@ -84,9 +85,25 @@ export default function CheckoutPage() {
         email: formData.email,
       };
 
+      // Pressing the button again for the same bag and address reuses the key,
+      // so the server can never create the order twice.
+      const content = JSON.stringify([
+        items.map((item) => [item.id, item.size, item.quantity]),
+        shippingAddress,
+      ]);
+      if (attempt.current?.content !== content) {
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        const key = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+        attempt.current = { content, key };
+      }
+
       const res = await fetch("/api/orders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": attempt.current.key,
+        },
+        signal: AbortSignal.timeout(30_000),
         body: JSON.stringify({
           items,
           shippingAddress,
@@ -116,6 +133,7 @@ export default function CheckoutPage() {
           },
           data.order.orderNumber
         );
+        attempt.current = null;
         clearCart();
         router.push(`/track?order=${data.order.orderNumber}`);
       } else {
