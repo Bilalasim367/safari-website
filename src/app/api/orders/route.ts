@@ -8,6 +8,7 @@ import { sendOrderConfirmationEmail } from '@/lib/email';
 import { priceCartLine } from '@/lib/order-pricing';
 import { sendMetaPurchaseEvent } from '@/lib/meta';
 import { sendOrderEmail } from '@/lib/notify';
+import { ownerMailBreaker } from '@/lib/circuit-breaker';
 import { resolveDeliveryCharge } from '@/lib/delivery';
 import { checkRateLimit, clientIp } from '@/lib/rateLimit';
 
@@ -319,7 +320,7 @@ export async function POST(request: Request) {
     ).catch(e => console.error('Order confirmation email failed:', e))
 
     // Owner notification — new order email to admin
-    sendOrderEmail(order).catch(e => console.error('Owner notification email failed:', e))
+    ownerMailBreaker.run(() => sendOrderEmail(order)).catch(e => console.error('Owner notification email failed:', e))
 
     return orderPlaced(order);
   } catch (error) {

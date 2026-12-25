@@ -1,6 +1,7 @@
 import { createHash } from "crypto"
 import prisma from "@/lib/prisma"
 import { SITE_URL } from "@/lib/site"
+import { metaBreaker } from "@/lib/circuit-breaker"
 
 /* ============================================================================
  * Meta (Facebook) Conversions API
@@ -161,7 +162,8 @@ export async function sendMetaPurchaseEvent(
 ): Promise<{ sent: boolean; skipped?: string }> {
   try {
     const settings = await getMetaSettings()
-    if (!settings.capiEnabled || !settings.pixelId || !settings.capiToken) {
+    const { pixelId, capiToken } = settings
+    if (!settings.capiEnabled || !pixelId || !capiToken) {
       return { sent: false, skipped: "Conversions API is not configured" }
     }
 
@@ -214,15 +216,15 @@ export async function sendMetaPurchaseEvent(
     const body: Record<string, unknown> = { data: [payload] }
     if (settings.testEventCode) body.test_event_code = settings.testEventCode
 
-    const response = await fetch(
-      `https://graph.facebook.com/v21.0/${encodeURIComponent(settings.pixelId)}/events?access_token=${encodeURIComponent(settings.capiToken)}`,
+    const response = await metaBreaker.run(() => fetch(
+      `https://graph.facebook.com/v21.0/${encodeURIComponent(pixelId)}/events?access_token=${encodeURIComponent(capiToken)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(8000),
       }
-    )
+    ))
 
     if (!response.ok) {
       const detail = await response.text().catch(() => "")

@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer'
 import prisma from '@/lib/prisma'
+import { smtpBreaker } from '@/lib/circuit-breaker'
 
 interface ConfirmationItem {
   name: string
@@ -24,7 +25,11 @@ export async function getTransporter() {
     return null
   }
 
-  return nodemailer.createTransport({
+  const transport = nodemailer.createTransport({
+    // Without limits a dead mail server can hold a request for minutes.
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
     host: settings.smtpHost,
     port: settings.smtpPort,
     secure: settings.smtpPort === 465,
@@ -32,6 +37,11 @@ export async function getTransporter() {
       ? { user: settings.smtpUser, pass: settings.smtpPassword }
       : undefined,
   })
+
+  return {
+    sendMail: (message: Parameters<typeof transport.sendMail>[0]) =>
+      smtpBreaker.run(() => transport.sendMail(message)),
+  }
 }
 
 export async function sendOrderShippedEmail(
