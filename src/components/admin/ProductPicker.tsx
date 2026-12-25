@@ -93,6 +93,7 @@ export default function ProductPicker({ items, onChange, bundlePrice }: ProductP
     if (selectedIds.includes(p.id)) return
     onChange([...items, { productId: p.id, quantity: 1 }])
     setSearch('')
+    setDropdownOpen(false)
   }
 
   const removeId = useCallback(
@@ -122,6 +123,7 @@ export default function ProductPicker({ items, onChange, bundlePrice }: ProductP
                 setDropdownOpen(true)
               }}
               onFocus={() => setDropdownOpen(true)}
+              onClick={() => setDropdownOpen(true)}
               placeholder="Search products to add..."
               className="pl-9"
             />

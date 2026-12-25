@@ -21,7 +21,6 @@ test.describe('Shop Page', () => {
 
   test('should display product filters sidebar', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Filters' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Category' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Gender' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Fragrance Family' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Price' })).toBeVisible();

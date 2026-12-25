@@ -1336,3 +1336,20 @@ per-change revert codes in `UPGRADE-REVERT.md`. No schema change, no new npm pac
   order and homepage carousels list products with a photo first.
 - Imported "nan" text: `cleanProductText()`. Ratings are hidden when there are 0 reviews.
 - `CartContext.ready` is false until the saved cart is read; never write the cart before that.
+
+# ADMIN-DRIVEN STORE (2026-12-25)
+
+Whatever is added in the admin panel shows on the site by itself. No schema change.
+
+- **Refresh**: after any change to products, deals or categories call `revalidateCatalog()`.
+- **Deals** = `Bundle` table. Rules in `src/lib/deals.ts`: shown when active, priced and no product
+  inside is switched off. The bag (`/api/products/batch` -> `deals`) and `/api/orders` price a deal
+  by its bundle id; the order line names the contents.
+- **Our own products** = `Product.isFeatured` (homepage section `own_products`, `/shop?own=true`,
+  menu link). Homepage section `deals` lists live deals. Empty sections hide themselves.
+- **Totals**: `computeOrderTotals()` is the only formula; the bag and checkout read the admin
+  settings through `useOrderTotals()`.
+- **Showcase and popup settings** are in `SiteContent` (`data/*.json` is only the first-time value).
+- **Uploads** try Vercel Blob, then `public/uploads/homepage`, served by a route handler.
+- Shop filters, price ranges, categories and menu links come from the database.
+- `npm run test:api` includes `tests/admin-storefront.spec.ts`, which uses the real admin forms.
