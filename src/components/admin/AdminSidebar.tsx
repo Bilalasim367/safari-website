@@ -36,6 +36,7 @@ const navItems = [
   { href: '/admin/homepage', label: 'Homepage Manager', icon: LayoutDashboard },
   { href: '/admin/marketing', label: 'Marketing & Meta', icon: Megaphone },
   { href: '/admin/popup-settings', label: 'Popup Settings', icon: Megaphone },
+  { href: '/admin/health', label: 'Site Health', icon: LayoutDashboard },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ]
 
