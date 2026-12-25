@@ -8,7 +8,7 @@ import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import SearchOverlay from './SearchOverlay';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetClose } from '@/components/ui/sheet';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { DEFAULT_HEADER, safeHref, type HeaderContent } from '@/lib/homepage-content';
 
 interface NavItem {
@@ -124,7 +124,7 @@ export default function Header({ content = DEFAULT_HEADER }: HeaderProps) {
   return (
     <>
       {/* Announcement Bar */}
-      <div className='bg-primary text-primary-foreground h-7 md:h-12 flex items-center'>
+      <div className='hidden md:flex bg-primary text-primary-foreground h-12 items-center'>
         <div className='w-full container-custom'>
           <div className='flex items-center justify-between text-sm'>
             <nav className='hidden md:flex items-center gap-5'>
@@ -193,8 +193,8 @@ export default function Header({ content = DEFAULT_HEADER }: HeaderProps) {
       </div>
 
 {/* TIER 1: TOP HEADER - Sticky */}
-      <header className={`sticky top-0 z-50 h-32 md:h-48 transition-all duration-300 ${scrolled ? 'bg-black/95 backdrop-blur-sm' : 'bg-black'} border-b border-white/10`}>
-        <div className='container-custom grid grid-cols-[1fr_auto_1fr] items-center h-full px-4 md:px-8'>
+      <header className={`sticky top-0 z-50 h-[72px] md:h-48 transition-all duration-300 ${scrolled ? 'bg-black/95 backdrop-blur-sm' : 'bg-black'} border-b border-white/10`}>
+        <div className='container-custom grid grid-cols-[1fr_auto_1fr] items-center h-full px-2 md:px-8'>
           {/* LEFT: Search - Desktop Input / Mobile Button */}
           <div className='flex items-center justify-start'>
             {/* Desktop Search Input */}
@@ -235,12 +235,12 @@ export default function Header({ content = DEFAULT_HEADER }: HeaderProps) {
               width={352}
               height={112}
                 priority
-              className='h-24 md:h-40 w-auto object-contain'
+              className='h-16 md:h-40 w-auto object-contain'
             />
           </Link>
 
           {/* RIGHT: Profile + Cart (+ Mobile Menu) */}
-          <div className='flex items-center justify-end gap-4'>
+          <div className='flex items-center justify-end md:gap-4'>
             {/* Cart */}
             <Button
               variant="ghost"
@@ -253,7 +253,7 @@ export default function Header({ content = DEFAULT_HEADER }: HeaderProps) {
                 <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={1.5} d='M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z' />
               </svg>
               {isClient && totalItems > 0 && (
-                <span className='absolute -top-1 -right-1 w-5 h-5 bg-gold text-black text-xs font-bold rounded-full flex items-center justify-center'>
+                <span className='absolute top-0 right-0 w-5 h-5 bg-gold text-black text-xs font-bold rounded-full flex items-center justify-center'>
                   {totalItems > 99 ? '99+' : totalItems}
                 </span>
               )}
@@ -351,15 +351,15 @@ export default function Header({ content = DEFAULT_HEADER }: HeaderProps) {
 
       {/* MOBILE DRAWER */}
 <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="left" className="w-[350px] max-w-[90vw] p-0 bg-black">
+        <SheetContent side="left" className="w-[350px] max-w-[90vw] p-0 bg-black [&_[data-slot=sheet-close]]:text-white">
           <div className='flex flex-col h-full'>
             {/* Drawer Header */}
-            <div className='flex items-center justify-between p-6 border-b border-white/10'>
+            <div className='flex items-center justify-between px-6 py-4 border-b border-white/10'>
               <h2 className='text-xl font-serif font-bold tracking-[0.3em] text-white'>MENU</h2>
             </div>
 
             {/* Mobile Search in Drawer */}
-            <form onSubmit={handleSearchSubmit} className='p-6 border-b border-white/10'>
+            <form onSubmit={(e) => { handleSearchSubmit(e); setMenuOpen(false); }} className='px-6 py-4 border-b border-white/10'>
               <div className='relative'>
                 <svg className='absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40' fill='none' viewBox='0 0 24 24' stroke='currentColor' aria-hidden="true">
                   <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={1.5} d='M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z' />
@@ -368,14 +368,14 @@ export default function Header({ content = DEFAULT_HEADER }: HeaderProps) {
                   type="search"
                   name="q"
                   placeholder="Search fragrances..."
-                  className='bg-white/5 border border-white/10 text-white placeholder-white/40 focus:border-gold focus:ring-1 focus:ring-gold/20 rounded-lg pl-10 pr-4 py-3 w-full transition-colors duration-200'
+                  className='bg-white/5 border border-white/10 text-white placeholder-white/40 focus:border-gold focus:ring-1 focus:ring-gold/20 rounded-lg pl-10 pr-4 py-3 text-base w-full transition-colors duration-200'
                   aria-label="Search fragrances"
                 />
               </div>
             </form>
 
             {/* Navigation in Drawer */}
-            <nav className='flex-1 p-6 space-y-1 overflow-y-auto'>
+            <nav className='flex-1 px-6 py-2 overflow-y-auto' aria-label='Menu'>
               {navItems.map((item) => {
                 if (item.hasDropdown && item.children) {
                   const isAttar = item.label === 'Attar Collection';
@@ -386,7 +386,8 @@ export default function Header({ content = DEFAULT_HEADER }: HeaderProps) {
                     <div key={item.label} className='border-b border-white/10'>
                       <button
                         onClick={() => setOpen(!isOpen)}
-                        className='w-full flex items-center justify-between text-base text-white/80 hover:text-gold transition-colors py-4 font-medium'
+                        className='w-full flex items-center justify-between min-h-[52px] text-base text-white hover:text-gold transition-colors font-medium'
+                        aria-expanded={isOpen}
                       >
                         <span>{item.label}</span>
                         <svg
@@ -401,14 +402,14 @@ export default function Header({ content = DEFAULT_HEADER }: HeaderProps) {
                       <div className={`overflow-hidden transition-all duration-200 ${isOpen ? 'max-h-60' : 'max-h-0'}`}>
                         <div className='pb-2 space-y-1 pl-4'>
                           {item.children.map((child) => (
-                            <SheetClose key={child.href}>
-                              <Link
-                                href={child.href!}
-                                className='block text-sm text-white/60 hover:text-gold transition-colors py-2'
-                              >
-                                {child.label}
-                              </Link>
-                            </SheetClose>
+                            <Link
+                              key={child.href}
+                              href={child.href!}
+                              onClick={() => setMenuOpen(false)}
+                              className='flex min-h-[44px] items-center text-base text-white/75 hover:text-gold transition-colors'
+                            >
+                              {child.label}
+                            </Link>
                           ))}
                         </div>
                       </div>
@@ -417,27 +418,33 @@ export default function Header({ content = DEFAULT_HEADER }: HeaderProps) {
                 }
 
                 return (
-                  <SheetClose key={item.href}>
-                    <Link href={item.href!} className='block text-base text-white/80 hover:text-gold transition-colors py-4 border-b border-white/10 font-medium whitespace-nowrap'>
-                      {item.label}
-                    </Link>
-                  </SheetClose>
+                  <Link
+                    key={item.href}
+                    href={item.href!}
+                    onClick={() => setMenuOpen(false)}
+                    className='flex min-h-[52px] items-center border-b border-white/10 text-base font-medium text-white hover:text-gold transition-colors'
+                  >
+                    {item.label}
+                  </Link>
                 );
               })}
 
-              <div className='my-4' />
-
-              {topLinks.map((item) => (
-                <SheetClose key={item.href}>
-                  <Link href={item.href} className='block text-base text-white/60 hover:text-gold transition-colors py-4'>
+              <div className='mt-4'>
+                {topLinks.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMenuOpen(false)}
+                    className='flex min-h-[44px] items-center text-base text-white/75 hover:text-gold transition-colors'
+                  >
                     {item.label}
                   </Link>
-                </SheetClose>
-              ))}
+                ))}
+              </div>
             </nav>
 
             {/* Social in Drawer */}
-            <div className='p-6 border-t border-white/10'>
+            <div className='px-6 py-4 border-t border-white/10'>
               <div className='flex gap-4'>
                 {socials.map((social, i) => (
                   <a
@@ -447,7 +454,7 @@ export default function Header({ content = DEFAULT_HEADER }: HeaderProps) {
                     rel="noopener noreferrer"
                     aria-label={social.label}
                     title={social.label}
-                    className='w-10 h-10 rounded-full border border-white/10 text-white/60 hover:border-gold hover:text-gold transition-all duration-200 flex items-center justify-center'
+                    className='w-11 h-11 rounded-full border border-white/10 text-white/60 hover:border-gold hover:text-gold transition-all duration-200 flex items-center justify-center'
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img

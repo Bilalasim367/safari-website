@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function ReturnsPage() {
   return (
     <>
-      <section className='relative h-[40vh] flex items-center justify-center overflow-hidden'>
+      <section className='relative h-44 md:h-[40vh] flex items-center justify-center overflow-hidden'>
         <div className='absolute inset-0'>
           <div className='absolute inset-0 bg-gradient-to-b from-background via-card to-background' />
         </div>

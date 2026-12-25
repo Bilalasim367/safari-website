@@ -39,20 +39,20 @@ export default function Footer({ content = DEFAULT_FOOTER }: FooterProps) {
   return (
     <footer className='bg-[#050505] text-[#9a958d] pb-0'>
       <div className='gold-divider' aria-hidden='true' />
-      <div className='container-custom py-16 md:py-24'>
-        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 md:gap-14 lg:gap-16 mb-20'>
+      <div className='container-custom py-10 md:py-24'>
+        <div className='grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10 md:gap-14 lg:gap-16 mb-10 md:mb-20'>
           {/* Column 1: Brand & About */}
-          <div className='lg:col-span-1'>
-            <Link href='/' className='inline-block mb-8'>
+          <div className='col-span-2 md:col-span-1'>
+            <Link href='/' className='inline-block mb-3 md:mb-8'>
               <h2 className='text-2xl md:text-3xl font-serif font-bold tracking-wide text-[#B6965D]'>
                 {content.brandName}
               </h2>
             </Link>
-            <p className='text-[#9a958d] text-base leading-relaxed mb-8 max-w-xs'>
+            <p className='text-[#9a958d] text-base leading-relaxed mb-4 md:mb-8 max-w-md md:max-w-xs'>
               {content.about}
             </p>
             <Button variant="link" className="p-0 h-auto text-[#9a958d] hover:text-[#B6965D] gap-2 group">
-              <Link href='/about'>
+              <Link href='/about' className='inline-flex min-h-[44px] items-center gap-2'>
                 Read More
                 <svg 
                   width="16" 
@@ -66,11 +66,11 @@ export default function Footer({ content = DEFAULT_FOOTER }: FooterProps) {
               </Link>
             </Button>
 
-            <div className='mt-10 pt-10 border-t border-[#B6965D]/20'>
-              <h4 className='text-[#B6965D] font-semibold text-base tracking-wide mb-6'>
+            <div className='mt-4 pt-6 md:mt-10 md:pt-10 border-t border-[#B6965D]/20'>
+              <h4 className='text-[#B6965D] font-semibold text-base tracking-wide mb-2 md:mb-6'>
                 Contact Us
               </h4>
-              <ul className='space-y-5 text-base'>
+              <ul className='space-y-1 md:space-y-5 text-base'>
                 <li>
                   <a
                     href={`mailto:${content.contactEmail}`}
@@ -129,10 +129,10 @@ export default function Footer({ content = DEFAULT_FOOTER }: FooterProps) {
 
           {/* Column 2: Quick Links */}
           <div>
-            <h4 className='text-[#B6965D] font-semibold text-sm uppercase tracking-[0.2em] mb-8'>
+            <h4 className='text-[#B6965D] font-semibold text-sm uppercase tracking-[0.1em] md:tracking-[0.2em] mb-2 md:mb-8'>
               Quick Links
             </h4>
-            <ul className='space-y-5'>
+            <ul className='md:space-y-5'>
               {[
                 { label: 'Shop All', href: '/shop' },
 { label: 'New Arrivals', href: '/shop?isNew=true' },
@@ -155,10 +155,10 @@ export default function Footer({ content = DEFAULT_FOOTER }: FooterProps) {
 
           {/* Column 3: Customer Service */}
           <div>
-            <h4 className='text-[#B6965D] font-semibold text-sm uppercase tracking-[0.2em] mb-8'>
+            <h4 className='text-[#B6965D] font-semibold text-sm uppercase tracking-[0.1em] md:tracking-[0.2em] mb-2 md:mb-8'>
               Customer Service
             </h4>
-            <ul className='space-y-5'>
+            <ul className='md:space-y-5'>
               {[
                 { label: 'My Account', href: '/account' },
                 { label: 'Order Tracking', href: '/track' },
@@ -180,11 +180,11 @@ export default function Footer({ content = DEFAULT_FOOTER }: FooterProps) {
           </div>
 
           {/* Column 4: Newsletter & Contact */}
-          <div>
-            <h4 className='text-[#B6965D] font-bold text-xl mb-6'>
+          <div className='col-span-2 md:col-span-1'>
+            <h4 className='text-[#B6965D] font-bold text-xl mb-3 md:mb-6'>
               {content.newsletterHeading}
             </h4>
-            <p className='text-[#9a958d] text-base mb-8'>
+            <p className='text-[#9a958d] text-base mb-5 md:mb-8'>
               {content.newsletterText}
             </p>
             <form onSubmit={handleSubscribe} className='mb-8 space-y-4'>
@@ -235,29 +235,15 @@ export default function Footer({ content = DEFAULT_FOOTER }: FooterProps) {
         </div>
 
         {/* Bottom Footer */}
-        <div className='pt-14 border-t border-[#B6965D]/20'>
+        <div className='pt-8 md:pt-14 border-t border-[#B6965D]/20'>
           <div className='flex flex-col lg:flex-row items-center justify-between gap-8'>
             {/* Payment Methods */}
-            <div className='flex flex-wrap items-center justify-center gap-3 sm:gap-6'>
-              <span className='text-base text-[#9a958d] tracking-wide'>
-                We Accept:
-              </span>
-              <div className='flex gap-2 sm:gap-3'>
-                {['Visa', 'MC', 'Amex', 'PayPal'].map((card) => (
-                  <div
-                    key={card}
-                    className='w-14 h-9 sm:w-16 sm:h-10 bg-white/5 rounded flex items-center justify-center border border-[#2a2a2a]'
-                  >
-                    <span className='text-xs sm:text-xs text-[#9a958d] uppercase tracking-wider'>
-                      {card}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <p className='text-base text-[#9a958d]'>
+              Pay with <span className='font-semibold text-white'>Cash on Delivery</span>
+            </p>
 
             {/* Legal Links */}
-            <div className='flex items-center gap-8'>
+            <div className='flex flex-wrap items-center justify-center gap-x-6 md:gap-x-8'>
               {[
                 { label: 'Privacy Policy', href: '/privacy' },
                 { label: 'Terms of Service', href: '/terms' },
@@ -277,9 +263,9 @@ export default function Footer({ content = DEFAULT_FOOTER }: FooterProps) {
       </div>
 
       {/* Copyright Bar */}
-      <div className='bg-[#020202] py-8 border-t border-[#B6965D]/10'>
+      <div className='bg-[#020202] py-5 md:py-8 border-t border-[#B6965D]/10'>
         <div className='container-custom'>
-          <p className='text-center text-base text-[#8f8b82]'>
+          <p className='text-center text-sm md:text-base text-[#8f8b82]'>
             © {new Date().getFullYear()} {content.copyright}
           </p>
         </div>

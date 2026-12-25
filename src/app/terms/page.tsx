@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <div>
-      <section className="relative h-[40vh] flex items-center justify-center overflow-hidden bg-background">
+      <section className="relative h-44 md:h-[40vh] flex items-center justify-center overflow-hidden bg-background">
         <div className="relative z-10 text-center px-4">
-          <h1 className="text-4xl md:text-6xl font-heading text-foreground mb-4">Terms of Service</h1>
+          <h1 className="text-3xl md:text-6xl font-heading text-foreground mb-4">Terms of Service</h1>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
             Please read these terms carefully before using our website
           </p>

@@ -49,7 +49,7 @@ export default function SiteShell({ children, siteContent }: SiteShellProps) {
       {isAdmin ? (
         children
       ) : (
-        <main ref={mainRef} className="flex-1 pt-20 md:pt-28">{children}</main>
+        <main ref={mainRef} className="flex-1 md:pt-28">{children}</main>
       )}
       {!isAdmin && <Footer content={siteContent.footer} />}
       {!isAdmin && <CartSidebar />}

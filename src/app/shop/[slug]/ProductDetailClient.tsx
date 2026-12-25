@@ -275,7 +275,7 @@ export default function ProductDetailClient({
 
   return (
     <>
-      <div className={`-mt-20 md:-mt-28 bg-[#0a0a0a] text-[#b8b3ab] ${mobileBottomPadding}`}>
+      <div className={`md:-mt-28 bg-[#0a0a0a] text-[#b8b3ab] ${mobileBottomPadding}`}>
         <div className="container-custom py-6 lg:py-12">
           {/* Mobile back row */}
           <button

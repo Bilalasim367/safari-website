@@ -124,12 +124,12 @@ function TrackContent() {
 
   return (
     <>
-      <section className='relative h-[40vh] flex items-center justify-center overflow-hidden'>
+      <section className='relative h-44 md:h-[40vh] flex items-center justify-center overflow-hidden'>
         <div className='absolute inset-0'>
           <div className='absolute inset-0 bg-gradient-to-b from-background via-card to-background' />
         </div>
         <div className='relative z-10 text-center'>
-          <h1 className='text-4xl md:text-6xl font-semibold text-foreground mb-4'>Track Your Order</h1>
+          <h1 className='text-3xl md:text-6xl font-semibold text-foreground mb-4'>Track Your Order</h1>
           <p className='text-muted-foreground text-lg'>
             <Link href='/' className='hover:text-foreground transition-colors'>Home</Link> / Track Order
           </p>

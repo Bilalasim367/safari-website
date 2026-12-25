@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 
 const WHATSAPP_SVG = (
   <svg viewBox="0 0 32 32" width="26" height="26" fill="currentColor" aria-hidden="true">
@@ -10,6 +11,9 @@ const WHATSAPP_SVG = (
 
 export default function FloatingWhatsApp() {
   const [number, setNumber] = useState('923107435020')
+  const pathname = usePathname() || ''
+  // Product pages have a buy bar along the bottom on phones.
+  const aboveBuyBar = /^\/shop\/[^/]+/.test(pathname)
 
   useEffect(() => {
     let cancelled = false
@@ -28,13 +32,16 @@ export default function FloatingWhatsApp() {
     'Hi! I want to order a perfume from Safari Perfumes.'
   )}`
 
+  // Nothing should cover the order form.
+  if (pathname === '/checkout') return null
+
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
-      className="fixed bottom-20 lg:bottom-6 right-4 z-[45] flex items-center justify-center w-14 h-14 rounded-full bg-[#25D366] text-white shadow-[0_6px_20px_rgba(37,211,102,0.45)] hover:bg-[#1ebe5b] transition-all duration-200 hover:scale-105 animate-whatsapp-pulse"
+      className={`fixed ${aboveBuyBar ? 'bottom-24' : 'bottom-4'} lg:bottom-6 right-4 z-[45] flex items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full bg-[#25D366] text-white shadow-[0_6px_20px_rgba(37,211,102,0.45)] hover:bg-[#1ebe5b] transition-all duration-200 hover:scale-105 motion-safe:animate-whatsapp-pulse`}
     >
       {WHATSAPP_SVG}
     </a>

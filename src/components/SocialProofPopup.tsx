@@ -156,7 +156,7 @@ export default function SocialProofPopup() {
 
   return (
     <div
-      className={`fixed bottom-20 lg:bottom-6 left-3 right-3 sm:right-auto sm:left-4 z-[45] max-w-[340px] mx-auto ${
+      className={`hidden sm:block fixed bottom-20 lg:bottom-6 left-3 right-3 sm:right-auto sm:left-4 z-[45] max-w-[340px] mx-auto ${
         visible ? 'animate-popup-in' : 'animate-popup-out pointer-events-none'
       }`}
       aria-live="polite"

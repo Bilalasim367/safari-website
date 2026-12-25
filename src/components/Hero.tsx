@@ -69,11 +69,11 @@ export default function Hero({ content = DEFAULT_HERO }: HeroProps) {
       aria-labelledby="hero-heading"
       className={cn(
         jakarta.variable,
-        "relative -mt-20 overflow-hidden bg-[#FAF6EE] py-12 md:-mt-28 md:py-20",
+        "relative overflow-hidden bg-[#FAF6EE] pb-12 pt-8 md:-mt-28 md:py-20",
         "animate-fade-in motion-reduce:animate-none"
       )}
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
         {/* ---------------- Left column ---------------- */}
         <div className={cn("text-center lg:text-left", "animate-fade-in motion-reduce:animate-none")} style={enter(0)}>
           <h1
