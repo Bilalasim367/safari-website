@@ -3,9 +3,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 /** Same grid and card proportions as ShopContent, so nothing jumps on load. */
 export default function ShopGridSkeleton() {
   return (
-    <div className="container-custom py-16" role="status" aria-label="Loading products">
-      <div className="flex flex-col gap-12 lg:flex-row">
-        <div className="hidden w-64 shrink-0 space-y-4 lg:block">
+    <div className="container-custom py-12 lg:py-16" role="status" aria-label="Loading products">
+      <div className="flex flex-col gap-10 lg:flex-row lg:gap-16">
+        <div className="hidden w-72 shrink-0 space-y-4 lg:block">
           {Array.from({ length: 8 }, (_, i) => (
             <Skeleton key={i} className="h-5 w-full" />
           ))}
