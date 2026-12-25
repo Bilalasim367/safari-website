@@ -32,12 +32,15 @@ function cleanBoolean(value: unknown): boolean | undefined {
 function maskSettings<T extends {
   metaCapiToken: string | null;
   metaCatalogToken: string | null;
+  smtpPassword: string | null;
 }>(settings: T) {
-  const { metaCapiToken, metaCatalogToken, ...rest } = settings;
+  const { metaCapiToken, metaCatalogToken, smtpPassword, ...rest } = settings;
   return {
     ...rest,
     metaCapiToken: null,
     metaCatalogToken: null,
+    smtpPassword: null,
+    hasSmtpPassword: Boolean(smtpPassword),
     hasMetaCapiToken: Boolean(metaCapiToken),
     hasMetaCatalogToken: Boolean(metaCatalogToken),
   };
@@ -97,6 +100,9 @@ export async function PUT(request: Request) {
      * a `has...` flag, so a blank field means "keep what is already saved"
      * rather than "erase the token".
      */
+    // Not trimmed: spaces can be part of a password.
+    const smtpPassword =
+      typeof body.smtpPassword === "string" && body.smtpPassword ? body.smtpPassword : null;
     const capiToken = cleanString(body.metaCapiToken);
     const catalogToken = cleanString(body.metaCatalogToken);
 
@@ -116,7 +122,6 @@ export async function PUT(request: Request) {
       smtpHost: body.smtpHost,
       smtpPort: body.smtpPort,
       smtpUser: body.smtpUser,
-      smtpPassword: body.smtpPassword,
       metaTitle: body.metaTitle,
       metaDescription: body.metaDescription,
       metaKeywords: body.metaKeywords,
@@ -132,6 +137,7 @@ export async function PUT(request: Request) {
         body.metaDomainVerification === undefined
           ? undefined
           : cleanString(body.metaDomainVerification),
+      ...(smtpPassword ? { smtpPassword } : {}),
       ...(capiToken ? { metaCapiToken: capiToken } : {}),
       ...(catalogToken ? { metaCatalogToken: catalogToken } : {}),
     };

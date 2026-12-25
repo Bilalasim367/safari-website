@@ -26,6 +26,7 @@ interface SettingsData {
   smtpPort: number | null;
   smtpUser: string | null;
   smtpPassword: string | null;
+  hasSmtpPassword: boolean;
 }
 
 const DEFAULT_SETTINGS: SettingsData = {
@@ -45,6 +46,7 @@ const DEFAULT_SETTINGS: SettingsData = {
   smtpPort: null,
   smtpUser: null,
   smtpPassword: null,
+  hasSmtpPassword: false,
 };
 
 export default function SettingsPage() {
@@ -77,7 +79,8 @@ export default function SettingsPage() {
             smtpHost: data.smtpHost || null,
             smtpPort: data.smtpPort ?? null,
             smtpUser: data.smtpUser || null,
-            smtpPassword: data.smtpPassword || null,
+            smtpPassword: null,
+            hasSmtpPassword: Boolean(data.hasSmtpPassword),
           });
         }
       } catch (error) {
@@ -350,6 +353,8 @@ export default function SettingsPage() {
                       type="password"
                       value={settings.smtpPassword || ""}
                       onChange={(e) => update({ smtpPassword: e.target.value })}
+                      autoComplete="new-password"
+                      placeholder={settings.hasSmtpPassword ? "Saved — leave blank to keep" : ""}
                     />
                   </div>
                 </div>
