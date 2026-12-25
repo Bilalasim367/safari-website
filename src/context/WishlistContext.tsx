@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
+import { toast } from "sonner";
 import { useAuth } from "./AuthContext";
 
 interface WishlistContextType {
@@ -47,32 +48,30 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   }, [items]);
 
   const toggleWishlist = useCallback(async (productId: string) => {
-    const was = items.includes(productId);
+    if (!user) {
+      toast("Please log in to save favourites");
+      return;
+    }
 
-    setItems(prev =>
-      was ? prev.filter(id => id !== productId) : [...prev, productId]
-    );
+    const was = items.includes(productId);
+    const add = (prev: string[]) => (prev.includes(productId) ? prev : [...prev, productId]);
+    const remove = (prev: string[]) => prev.filter(id => id !== productId);
+
+    // Show the change at once, and undo it if the server does not accept it.
+    setItems(was ? remove : add);
 
     try {
-      if (was) {
-        await fetch('/api/wishlist', {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ productId }),
-        });
-      } else {
-        await fetch('/api/wishlist', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ productId }),
-        });
-      }
+      const res = await fetch('/api/wishlist', {
+        method: was ? 'DELETE' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
     } catch {
-      setItems(prev =>
-        was ? [...prev, productId] : prev.filter(id => id !== productId)
-      );
+      setItems(was ? add : remove);
+      toast.error("Could not update your wishlist. Please try again.");
     }
-  }, [items]);
+  }, [items, user]);
 
   return (
     <WishlistContext.Provider value={{ items, isWishlisted, toggleWishlist, loading }}>
