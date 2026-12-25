@@ -1303,3 +1303,26 @@ Regenerate with `node scripts/fetch-local-fonts.mjs` (downloads + validates the
 
 ---
 
+---
+
+# UPGRADE: SPEED, SECURITY, RELIABILITY (2026-12-25)
+
+Branch `upgrade/fast-secure-reliable`, restore tag `before-upgrade-2026-12-25`,
+per-change revert codes in `UPGRADE-REVERT.md`. No schema change, no new npm packages
+(the cPanel server does not run `npm install`).
+
+- **Sessions**: `verifyToken` re-reads role/status from the DB (10s cache). After changing a
+  user's role, status or password call `invalidateUserSession(id)`.
+- **Roles**: `src/lib/permissions.ts` (admin/editor/viewer). Guard staff APIs with
+  `requirePermission('...')` or `can(role, '...')`, never `role === 'admin'`. A new admin
+  page needs an entry in `PAGE_PERMISSIONS`, otherwise it is admin only.
+- **Public product data**: use `PUBLIC_PRODUCT_SELECT`. `sizePrices` JSON mirrors COST prices,
+  so never send it (or `price*Physical`, `supplier`, `oilPricePer100g`) to the storefront.
+- **JSON-LD**: always `jsonLdHtml()`, never raw `JSON.stringify` in a script tag.
+- **Orders**: `Idempotency-Key` header becomes the order id, so a repeat returns the same order.
+- **Health**: `/api/health` (public), `/admin/health` (p95, only under `server.js`).
+- **Scripts**: `npm run test:api` (local DB, start the server with `SMTP_HOST=127.0.0.1`),
+  `npm run db:backup`, `scripts/check-or-rollback.sh`.
+- Do not add `loading.tsx` under `/shop`: streaming would turn missing products into HTTP 200.
+- Not done on purpose: Redis, job queue, load balancing, OpenTelemetry (need a server beyond
+  shared cPanel); Argon2id (project standard is bcryptjs, and new hashes would break a revert).
