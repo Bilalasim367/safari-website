@@ -126,6 +126,18 @@ test('each role can do only its own work', async ({ playwright, baseURL }) => {
   expect(self.status()).toBe(400)
 })
 
+test('wrong passwords are limited per account, correct ones are not', async ({ request }) => {
+  const headers = { 'x-forwarded-for': ip() }
+  const login = async (role: string, pass: string) =>
+    (await request.post('/api/auth/login', { headers, data: { email: `${role}-${run}@example.test`, password: pass } })).status()
+
+  for (let i = 0; i < 8; i += 1) expect(await login('customer', password)).toBe(200)
+  for (let i = 0; i < 5; i += 1) expect(await login('customer', 'wrong')).toBe(401)
+  expect(await login('customer', password)).toBe(429)
+  // Another account at the same address still gets in.
+  expect(await login('admin', password)).toBe(200)
+})
+
 test('demoting and blocking take effect at once', async ({ playwright, baseURL }) => {
   const admin = await signIn(playwright, baseURL, 'admin')
   const editor = await signIn(playwright, baseURL, 'editor')

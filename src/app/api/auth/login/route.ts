@@ -3,24 +3,27 @@ import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma';
 import { validateLogin } from '@/lib/validation';
 import { createAccessToken, createRefreshToken, passwordVersion, setAuthCookies } from '@/lib/auth';
-import { checkRateLimit, clientIp } from '@/lib/rateLimit';
+import { checkRateLimit, clearRateLimit, clientIp } from '@/lib/rateLimit';
 import { isStaff } from '@/lib/permissions';
 import { debugLog } from '@/lib/debugLog';
 
 export async function POST(request: Request) {
   try {
-    const ip = clientIp(request);
-    const rateLimitKey = `login:${ip}`;
+    const body = await request.json();
+    const { email, password, rememberMe } = body;
 
-    if (!checkRateLimit(rateLimitKey)) {
+    // Counted per account, so one person's wrong guesses do not lock out
+    // everyone behind the same address. The wider limit stops one address from
+    // trying many accounts.
+    const ip = clientIp(request);
+    const accountKey = `login:${ip}:${String(email ?? '').toLowerCase().slice(0, 254)}`;
+    const addressKey = `login:${ip}`;
+    if (!checkRateLimit(accountKey, 5) || !checkRateLimit(addressKey, 50)) {
       return NextResponse.json(
-        { success: false, message: 'Too many login attempts. Please try again later.' },
+        { success: false, message: 'Too many login attempts. Please wait 15 minutes and try again.' },
         { status: 429 }
       );
     }
-
-    const body = await request.json();
-    const { email, password, rememberMe } = body;
 
     const rememberMeBool = rememberMe === true;
 
@@ -75,6 +78,9 @@ export async function POST(request: Request) {
         { status: 401 }
       );
     }
+
+    // Only wrong passwords should use up attempts.
+    clearRateLimit(accountKey);
 
     try {
       await prisma.user.update({

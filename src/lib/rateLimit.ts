@@ -35,3 +35,8 @@ export function checkRateLimit(key: string, maxAttempts = 5, windowMs = 15 * 60 
   record.count++;
   return true;
 }
+
+/** Forget earlier attempts, for example after a correct password. */
+export function clearRateLimit(key: string) {
+  store.delete(key);
+}

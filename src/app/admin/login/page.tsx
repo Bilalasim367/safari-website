@@ -45,7 +45,8 @@ export default function AdminLoginPage() {
         loginFromResponse(data.user);
         router.push(redirectTo);
       } else {
-        setError("Invalid admin credentials");
+        // Say why when it is not the password, such as too many attempts.
+        setError(data.message && !data.success ? data.message : "Invalid admin credentials");
       }
     } catch {
       setError("Something went wrong");
