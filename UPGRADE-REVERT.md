@@ -51,6 +51,13 @@ Revert ke baad `npm run build` dobara chalayein.
 | Stop the order tracking page from jumping while it loads | `git revert 5d734cf` |
 | Record the new conventions in project memory | `git revert 6b60d55` |
 
+## Mobile UI aur rang
+
+Yeh changes sab se baad mein hue aur aapas mein jure hain. Is liye:
+
+- Sirf mobile UI aur rang wapis: `git revert 2efeeea 5042d7c 5d8e82d 3857b4a 3fe1d5e 46c425d 3f9c1d0`
+- Upar table ki koi command chalani ho aur conflict aaye, to pehle yeh wali chalayein.
+
 ## Roles
 
 `viewer` aur `editor` database mein `User.role` ki value hain. Roles wala change revert karne se
