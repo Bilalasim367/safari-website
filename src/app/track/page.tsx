@@ -65,8 +65,9 @@ function formatDate(dateStr: string) {
 }
 
 export default function TrackPage() {
+  // The fallback holds the page height so the footer does not jump.
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<div className="min-h-screen" />}>
       <TrackContent />
     </Suspense>
   )
