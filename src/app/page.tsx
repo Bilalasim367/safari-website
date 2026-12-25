@@ -83,6 +83,9 @@ function mapProduct(p: {
   }
 }
 
+// Each gender carousel shows at most this many cards.
+const GENDER_SECTION_SIZE = 8
+
 async function getProducts() {
   try {
     const select = {
@@ -134,16 +137,19 @@ async function getProducts() {
       prisma.product.findMany({
         where: { gender: 'Men', isActive: true },
         select: { ...select, category: { select: { name: true } } },
+        take: GENDER_SECTION_SIZE,
         orderBy: [{ displayOrder: "desc" }, { createdAt: "desc" }],
       }),
       prisma.product.findMany({
         where: { gender: 'Women', isActive: true },
         select: { ...select, category: { select: { name: true } } },
+        take: GENDER_SECTION_SIZE,
         orderBy: [{ displayOrder: "desc" }, { createdAt: "desc" }],
       }),
       prisma.product.findMany({
         where: { gender: 'Unisex', isActive: true },
         select: { ...select, category: { select: { name: true } } },
+        take: GENDER_SECTION_SIZE,
         orderBy: [{ displayOrder: "desc" }, { createdAt: "desc" }],
       }),
     ])
