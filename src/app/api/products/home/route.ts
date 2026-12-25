@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { normalizeGender, normalizeType } from "@/lib/normalize";
+import { clampInt } from "@/lib/pagination";
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const type = searchParams.get("type");
     const gender = searchParams.get("gender");
-    const limit = parseInt(searchParams.get("limit") || "4");
+    const limit = clampInt(searchParams.get("limit"), 4, 1, 50);
 
-    const where: Record<string, unknown> = {};
+    const where: Record<string, unknown> = { isActive: true };
     if (type === "bestsellers") {
       where.isBestseller = true;
     } else if (type === "new") {

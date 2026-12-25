@@ -27,15 +27,6 @@ function parseJsonArray(val: string | null | undefined): string[] {
   }
 }
 
-function parseSizePrices(val: string | null | undefined) {
-  if (!val) return []
-  try {
-    const parsed = JSON.parse(val)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-}
 
 function cleanText(s: string): string {
   return s.replace(/\bnan\b/gi, '').replace(/\s{2,}/g, ' ').trim()
@@ -52,7 +43,6 @@ function formatProduct(product: {
   category: { name: string; slug: string } | null
   categorySlug: string | null
   size: string
-  sizePrices: string
   fragranceFamily: string | null
   rating: number
   reviewCount: number
@@ -99,7 +89,6 @@ function formatProduct(product: {
     category: product.category ? { name: product.category.name, slug: product.category.slug } : null,
     categorySlug: product.categorySlug || undefined,
     size: product.size,
-    sizePrices: parseSizePrices(product.sizePrices),
     fragranceFamily: product.fragranceFamily,
     rating: product.rating,
     reviews: product.reviewCount,

@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { verifyToken } from "@/lib/auth";
 import { normalizeGender, normalizeType } from "@/lib/normalize";
 import { cookies } from "next/headers";
+import { PUBLIC_PRODUCT_SELECT } from "@/lib/public-product";
 
 function jsonOrUndefined(val: unknown): string | undefined {
   if (val === undefined || val === null) return undefined;
@@ -25,7 +26,7 @@ export async function GET(
     const { id } = await params;
     const product = await prisma.product.findUnique({
       where: { id },
-      include: { category: true },
+      select: PUBLIC_PRODUCT_SELECT,
     });
 
     if (!product) {

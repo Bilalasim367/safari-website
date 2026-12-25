@@ -3,6 +3,9 @@ import prisma from "@/lib/prisma";
 import { verifyToken } from "@/lib/auth";
 import { normalizeGender, normalizeType, defaultSizeForType } from "@/lib/normalize";
 import { cookies } from "next/headers";
+import { clampInt } from "@/lib/pagination";
+
+const MAX_PAGE_SIZE = 500;
 
 export async function GET(request: Request) {
   try {
@@ -13,8 +16,9 @@ export async function GET(request: Request) {
     const isNew = searchParams.get("isNew");
     const isBestseller = searchParams.get("isBestseller");
     const slug = searchParams.get("slug");
-    const limit = parseInt(searchParams.get("limit") || "20");
-    const page = parseInt(searchParams.get("page") || "1");
+    // Bounded so one request can never pull an unlimited result set.
+    const limit = clampInt(searchParams.get("limit"), 20, 1, MAX_PAGE_SIZE);
+    const page = clampInt(searchParams.get("page"), 1, 1, 10000);
     const skip = (page - 1) * limit;
     const minPrice = searchParams.get("minPrice");
     const maxPrice = searchParams.get("maxPrice");
@@ -90,7 +94,6 @@ export async function GET(request: Request) {
       categoryId: product.category?.id,
       categorySlug: product.categorySlug,
       size: product.size,
-      sizePrices: parseJsonArray(product.sizePrices),
       fragranceFamily: product.fragranceFamily,
       rating: product.rating,
       reviews: product.reviewCount,
@@ -107,10 +110,6 @@ export async function GET(request: Request) {
       impressionOf: product.impressionOf,
       tags: product.tags,
       sizesAvailable: product.sizesAvailable,
-      price3mlPhysical: product.price3mlPhysical,
-      price6mlPhysical: product.price6mlPhysical,
-      price12mlPhysical: product.price12mlPhysical,
-      price50mlPhysical: product.price50mlPhysical,
       price3mlOnline: product.price3mlOnline,
       price6mlOnline: product.price6mlOnline,
       price12mlOnline: product.price12mlOnline,
@@ -131,9 +130,6 @@ export async function GET(request: Request) {
       productId: product.productId,
       isFeatured: product.isFeatured,
       isActive: product.isActive,
-      oilPricePer100g: product.oilPricePer100g,
-      supplier: product.supplier,
-      imageFolder: product.imageFolder,
     }));
 
     return NextResponse.json({ products: formattedProducts, total, page, totalPages: Math.ceil(total / limit) }, {
