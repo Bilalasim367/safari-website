@@ -1,5 +1,6 @@
 "use client"
 
+import { cleanProductText } from "@/lib/clean-text"
 import React, { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
@@ -176,7 +177,7 @@ export default function SignaturePerfumeShowcase() {
 
             {display.description && (
               <p className="sigs-item mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#b8b3ab] md:mt-4 md:text-base lg:mx-0">
-                {display.description}
+                {cleanProductText(display.description)}
               </p>
             )}
 

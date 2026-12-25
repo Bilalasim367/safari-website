@@ -137,7 +137,7 @@ export default function HotSellingCarousel({
                       {(product.isHotSelling || product.isBestseller || product.isNew) && (
                         <div className="absolute top-2 md:top-3 left-2 md:left-3 flex gap-1 md:gap-2">
                           {product.isHotSelling && (
-                            <span className="bg-red-500 text-white text-xs md:text-xs font-medium px-1.5 md:px-2 py-0.5 md:py-1 rounded-none">
+                            <span className="bg-red-600 text-white text-xs md:text-xs font-medium px-1.5 md:px-2 py-0.5 md:py-1 rounded-none">
                               Hot
                             </span>
                           )}
