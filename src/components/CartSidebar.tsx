@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useUpsells, type UpsellProduct } from "@/hooks/useUpsells";
+import ProductImageFallback from "@/components/ProductImageFallback";
 import { DELIVERY_CHARGE } from "@/lib/delivery";
 
 const UPSELL_LIMIT = 4;
@@ -47,21 +48,16 @@ export default function CartSidebar() {
   return (
     <>
       <Sheet open={isCartOpen} onOpenChange={setIsCartOpen}>
-        <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col bg-white">
-          <SheetHeader className="flex items-center justify-between p-6 border-b border-muted/60">
+        <SheetContent side="right" className="!w-full gap-0 sm:!max-w-md p-0 flex flex-col bg-white">
+          <SheetHeader className="flex-row items-center px-5 py-4 border-b border-border">
             <div className="flex items-center gap-3">
               <svg className="w-5 h-5 text-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
-              <SheetTitle className="text-sm font-medium tracking-[0.2em] uppercase text-foreground">
-                Shopping Bag ({items.length})
+              <SheetTitle className="text-lg font-semibold text-foreground">
+                Your bag ({items.reduce((sum, item) => sum + item.quantity, 0)})
               </SheetTitle>
             </div>
-            <button onClick={() => setIsCartOpen(false)} aria-label="Close bag" className="w-11 h-11 -mr-2 flex items-center justify-center rounded-full hover:bg-muted transition-colors">
-              <svg className="w-5 h-5 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
           </SheetHeader>
 
           {removedNotice && (
@@ -86,7 +82,7 @@ export default function CartSidebar() {
             </div>
           )}
 
-          <div className="flex-1 overflow-y-auto p-6">
+          <div className="flex-1 overflow-y-auto px-5 py-2">
             {items.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-center">
                 <div className="w-24 h-24 rounded-full bg-muted/50 flex items-center justify-center mb-6">
@@ -101,11 +97,13 @@ export default function CartSidebar() {
             ) : (
               <div className="space-y-0">
                 {items.map((item) => (
-<div key={`${item.id}-${item.size}`} className={`flex gap-4 py-5 border-b border-muted/30 last:border-b-0 ${item.unavailable ? 'opacity-70' : ''}`}>
+<div key={`${item.id}-${item.size}`} className={`flex gap-4 py-5 border-b border-border last:border-b-0 ${item.unavailable ? 'opacity-70' : ''}`}>
                      <div className="relative w-20 h-24 sm:w-24 sm:h-28 bg-muted rounded-lg overflow-hidden flex-shrink-0">
                        {item.image ? (
-                         <Image src={item.image} alt={item.name} fill className="object-cover" />
-                       ) : null}
+                         <Image src={item.image} alt={item.name} fill sizes="96px" className="object-cover" />
+                       ) : (
+                         <ProductImageFallback />
+                       )}
                      </div>
                      <div className="flex-1 flex flex-col justify-between py-0.5">
                        <div className="flex justify-between">
@@ -121,7 +119,7 @@ export default function CartSidebar() {
                          <button
                            onClick={() => removeItem(item.id, item.size)}
                            aria-label={`Remove ${item.name} from bag`}
-                           className="w-11 h-11 shrink-0 -mr-3 -mt-3 flex items-center justify-center rounded-full text-muted-foreground/50 hover:text-red-500 hover:bg-muted transition-colors"
+                           className="w-11 h-11 shrink-0 -mr-3 -mt-3 flex items-center justify-center rounded-full text-muted-foreground hover:text-red-600 hover:bg-muted transition-colors"
                          >
                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
@@ -129,7 +127,7 @@ export default function CartSidebar() {
                          </button>
                        </div>
                        <div className="flex items-center justify-between mt-3">
-                         <div className="flex items-center border border-muted rounded-full overflow-hidden">
+                         <div className="flex items-center border border-border rounded-full overflow-hidden">
                            <button
                              onClick={() => updateQuantity(item.id, item.size, item.quantity - 1)}
                              disabled={item.unavailable}
@@ -148,7 +146,7 @@ export default function CartSidebar() {
                              +
                            </button>
                          </div>
-                         <p className="font-serif text-foreground font-medium">PKR {item.price * item.quantity}</p>
+                         <p className="whitespace-nowrap font-semibold text-foreground">PKR {(item.price * item.quantity).toLocaleString()}</p>
                        </div>
                      </div>
                    </div>
@@ -158,18 +156,17 @@ export default function CartSidebar() {
 
             {(items.length > 0 && (upsells.length > 0 || upsellsLoading)) && (
               <div className="mt-6 pt-4 border-t border-muted/30">
-                <p className="text-xs font-medium tracking-[0.2em] uppercase text-muted-foreground mb-4">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-gold mr-2" />
+                <p className="text-sm font-semibold text-foreground mb-3">
                   You Might Also Like
                 </p>
-                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-6 px-6 min-h-[164px]">
+                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-5 px-5 min-h-[164px]">
                   {upsells.map((sp) => (
                     <Link
                       key={sp.id}
                       href={`/shop/${sp.slug}`}
                       className="flex-shrink-0 w-28 group"
                     >
-                      <div className="relative w-20 h-20 bg-muted rounded-xl overflow-hidden mb-2 ring-1 ring-muted/20 group-hover:ring-gold/30 transition-all duration-300">
+                      <div className="relative w-28 h-28 bg-muted rounded-xl overflow-hidden mb-2 ring-1 ring-muted/20 group-hover:ring-gold/30 transition-all duration-300">
                         <Image src={sp.image} alt={sp.name} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
                         <button
                           onClick={(e) => handleAddSuggested(e, sp)}
@@ -182,7 +179,7 @@ export default function CartSidebar() {
                         </button>
                       </div>
                       <p className="text-xs text-foreground font-medium truncate group-hover:text-gold-ink transition-colors">{sp.name}</p>
-                      <p className="text-xs text-muted-foreground">{sp.size.toUpperCase()} &middot; PKR {sp.price}</p>
+                      <p className="text-xs text-muted-foreground">{sp.size.toUpperCase()} &middot; PKR {sp.price.toLocaleString()}</p>
                     </Link>
                   ))}
                 </div>
@@ -193,17 +190,17 @@ export default function CartSidebar() {
           {items.length > 0 && (
             <div className="border-t border-muted/60 p-4 pt-5">
               <div className="space-y-2 mb-4">
-                <div className="flex justify-between items-center bg-muted/20 rounded-lg px-4 py-2.5">
+                <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Subtotal</span>
-                  <span className="text-sm font-medium text-foreground">PKR {subtotal.toFixed(2)}</span>
+                  <span className="text-sm font-medium text-foreground">PKR {subtotal.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between items-center bg-muted/20 rounded-lg px-4 py-2.5">
-                  <span className="text-sm text-muted-foreground">Shipping</span>
-                  <span className="text-sm font-medium text-foreground">PKR {shipping.toFixed(2)}</span>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">Delivery</span>
+                  <span className="text-sm font-medium text-foreground">PKR {shipping.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between items-center pt-3 border-t border-muted/50">
                   <span className="text-foreground font-medium">Total</span>
-                  <span className="text-xl font-heading text-foreground font-bold">PKR {total.toFixed(2)}</span>
+                  <span className="text-xl font-heading text-foreground font-bold">PKR {total.toLocaleString()}</span>
                 </div>
               </div>
 
@@ -217,11 +214,11 @@ export default function CartSidebar() {
                 onClick={handleCheckout}
                 disabled={hasUnavailableItems}
                 aria-disabled={hasUnavailableItems}
-                className="w-full mb-3 min-h-[44px] bg-gold hover:bg-gold/90 text-black shadow-md shadow-gold/20 disabled:opacity-50 disabled:pointer-events-none"
+                className="w-full mb-2 min-h-[48px] text-base font-semibold bg-gold hover:bg-gold/90 text-black shadow-md shadow-gold/20 disabled:opacity-50 disabled:pointer-events-none"
               >
                 Checkout
               </Button>
-              <Button onClick={() => setIsCartOpen(false)} variant="outline" className="w-full min-h-[44px] border-muted/40 text-muted-foreground hover:text-foreground hover:border-foreground">Continue Shopping</Button>
+              <Button onClick={() => setIsCartOpen(false)} variant="ghost" className="w-full min-h-[44px] text-foreground">Continue shopping</Button>
             </div>
           )}
         </SheetContent>

@@ -32,6 +32,8 @@ interface CartContextType {
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
   loading: boolean;
+  /** False until the saved cart has been read from this browser. */
+  ready: boolean;
   /** True when at least one line cannot currently be purchased. */
   hasUnavailableItems: boolean;
   /** Set when a sync removed a line whose product no longer exists. */
@@ -102,6 +104,7 @@ function effectivePrice(product: FreshProduct, size: string | null | undefined):
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [ready, setReady] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [removedNotice, setRemovedNotice] = useState<string | null>(null);
@@ -201,6 +204,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setItems(loadCartFromStorage());
+    setReady(true);
   }, []);
 
   // Resync when the tab regains focus — catches admin-side price changes
@@ -211,9 +215,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('focus', onFocus);
   }, [refreshPrices]);
 
+  // Writing before the saved cart is read would empty it for other open tabs.
   useEffect(() => {
+    if (!ready) return;
     localStorage.setItem("safari-cart", JSON.stringify(items));
-  }, [items]);
+  }, [items, ready]);
 
   const saveCartToDB = useCallback(async (cart: CartItem[]) => {
     if (!user || cart.length === 0) return;
@@ -292,6 +298,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         isCartOpen,
         setIsCartOpen,
         loading,
+        ready,
         hasUnavailableItems,
         removedNotice,
         dismissRemovedNotice: () => setRemovedNotice(null),

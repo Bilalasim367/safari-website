@@ -11,10 +11,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { META_CURRENCY, metaTrack } from "@/lib/meta-client";
 import { getStoredAttribution } from "@/lib/meta-attribution";
+import ProductImageFallback from "@/components/ProductImageFallback";
 import { DELIVERY_CHARGE } from "@/lib/delivery";
 
 export default function CheckoutPage() {
-  const { items, subtotal, clearCart } = useCart();
+  const { items, subtotal, clearCart, ready } = useCart();
   const { user } = useAuth();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -65,6 +66,7 @@ export default function CheckoutPage() {
     
     if (step < 3) {
       setStep(step + 1);
+      window.scrollTo({ top: 0 });
       return;
     }
 
@@ -146,9 +148,12 @@ export default function CheckoutPage() {
     }
   };
 
+  // Avoid flashing "empty" before the saved cart is read.
+  if (!ready) return <div className="min-h-screen bg-white" />;
+
   if (items.length === 0) {
     return (
-      <div className="pt-32 pb-24 text-center bg-background">
+      <div className="py-16 md:pt-32 md:pb-24 text-center bg-background">
         <div className="container-custom">
           <h1 className="text-4xl font-serif text-foreground mb-4">Your Cart is Empty</h1>
           <p className="text-muted-foreground mb-8">Add some products to your cart before checking out.</p>
@@ -162,24 +167,25 @@ export default function CheckoutPage() {
 
   return (
     <div className="bg-white">
-      <div className="bg-background border-b border-border py-12">
+      <div className="bg-background border-b border-border py-5 md:py-12">
         <div className="container-custom">
-          <h1 className="text-4xl font-serif text-foreground mb-2">Checkout</h1>
+          <h1 className="text-3xl md:text-4xl font-serif text-foreground mb-1 md:mb-2">Checkout</h1>
           <p className="text-muted-foreground">
             <Link href="/" className="hover:text-foreground">Home</Link> / Checkout
           </p>
         </div>
       </div>
 
-      <div className="container-custom py-12">
+      <div className="container-custom py-6 md:py-12">
         {/* Steps */}
-        <div className="flex items-center justify-center mb-12">
+        <div className="flex items-start justify-center mb-6 md:mb-12">
           {[
             { num: 1, label: "Shipping" },
             { num: 2, label: "Payment" },
             { num: 3, label: "Review" },
           ].map((s, i) => (
             <React.Fragment key={s.num}>
+              <div className="flex w-16 flex-col items-center gap-1.5" aria-current={step === s.num ? "step" : undefined}>
               <div
                 className={`w-10 h-10 rounded-full flex items-center justify-center font-medium text-sm ${
                   step >= s.num
@@ -189,14 +195,18 @@ export default function CheckoutPage() {
               >
                 {step > s.num ? "✓" : s.num}
               </div>
+              <span className={`text-xs ${step === s.num ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
+                {s.label}
+              </span>
+              </div>
               {i < 2 && (
-                <div className={`w-12 md:w-24 h-0.5 mx-2 md:mx-3 ${step > s.num ? "bg-foreground" : "bg-muted"}`} />
+                <div className={`mt-5 w-8 md:w-24 h-0.5 ${step > s.num ? "bg-foreground" : "bg-muted"}`} />
               )}
             </React.Fragment>
           ))}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-12">
           {/* Form */}
           <div className="lg:col-span-2">
             <form onSubmit={handleSubmit}>
@@ -207,14 +217,16 @@ export default function CheckoutPage() {
               )}
 
               {step === 1 && (
-                <div className="space-y-6 bg-card p-8">
+                <div className="space-y-6 md:bg-card md:p-8">
                   <h2 className="text-xl font-semibold text-foreground mb-6">Shipping Information</h2>
                   
                   <div className="space-y-2">
-                    <label className="text-sm text-muted-foreground">Email</label>
+                    <label htmlFor="checkout-email" className="text-sm font-medium text-foreground">Email</label>
                     <Input
+                      id="checkout-email"
                       type="email"
                       name="email"
+                      autoComplete="email"
                       required
                       value={formData.email}
                       onChange={handleInputChange}
@@ -224,34 +236,40 @@ export default function CheckoutPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <label className="text-sm text-muted-foreground">First Name</label>
+                      <label htmlFor="checkout-firstName" className="text-sm font-medium text-foreground">First Name</label>
                       <Input
+                        id="checkout-firstName"
                         type="text"
                         name="firstName"
+                        autoComplete="given-name"
                         required
                         value={formData.firstName}
                         onChange={handleInputChange}
-                        placeholder="John"
+                        placeholder="Ahmed"
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm text-muted-foreground">Last Name</label>
+                      <label htmlFor="checkout-lastName" className="text-sm font-medium text-foreground">Last Name</label>
                       <Input
+                        id="checkout-lastName"
                         type="text"
                         name="lastName"
+                        autoComplete="family-name"
                         required
                         value={formData.lastName}
                         onChange={handleInputChange}
-                        placeholder="Doe"
+                        placeholder="Khan"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-sm text-muted-foreground">Address</label>
+                    <label htmlFor="checkout-address1" className="text-sm font-medium text-foreground">Address</label>
                     <Input
+                      id="checkout-address1"
                       type="text"
                       name="address1"
+                      autoComplete="address-line1"
                       required
                       value={formData.address1}
                       onChange={handleInputChange}
@@ -260,10 +278,12 @@ export default function CheckoutPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-sm text-muted-foreground">Apartment, suite, area (optional)</label>
+                    <label htmlFor="checkout-address2" className="text-sm font-medium text-foreground">Apartment, suite, area (optional)</label>
                     <Input
+                      id="checkout-address2"
                       type="text"
                       name="address2"
+                      autoComplete="address-line2"
                       value={formData.address2}
                       onChange={handleInputChange}
                       placeholder="Sector, Block, Phase"
@@ -272,10 +292,12 @@ export default function CheckoutPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="space-y-2">
-                      <label className="text-sm text-muted-foreground">City</label>
+                      <label htmlFor="checkout-city" className="text-sm font-medium text-foreground">City</label>
                       <Input
+                        id="checkout-city"
                         type="text"
                         name="city"
+                        autoComplete="address-level2"
                         required
                         value={formData.city}
                         onChange={handleInputChange}
@@ -283,10 +305,12 @@ export default function CheckoutPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm text-muted-foreground">Province / State</label>
+                      <label htmlFor="checkout-state" className="text-sm font-medium text-foreground">Province / State</label>
                       <Input
+                        id="checkout-state"
                         type="text"
                         name="state"
+                        autoComplete="address-level1"
                         required
                         value={formData.state}
                         onChange={handleInputChange}
@@ -294,10 +318,13 @@ export default function CheckoutPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm text-muted-foreground">Postal Code</label>
+                      <label htmlFor="checkout-zipCode" className="text-sm font-medium text-foreground">Postal Code</label>
                       <Input
+                        id="checkout-zipCode"
                         type="text"
                         name="zipCode"
+                        autoComplete="postal-code"
+                        inputMode="numeric"
                         required
                         value={formData.zipCode}
                         onChange={handleInputChange}
@@ -307,10 +334,12 @@ export default function CheckoutPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-sm text-muted-foreground">Phone Number</label>
+                    <label htmlFor="checkout-phone" className="text-sm font-medium text-foreground">Phone Number</label>
                     <Input
+                      id="checkout-phone"
                       type="tel"
                       name="phone"
+                      autoComplete="tel"
                       required
                       value={formData.phone}
                       onChange={handleInputChange}
@@ -318,14 +347,14 @@ export default function CheckoutPage() {
                     />
                   </div>
 
-                  <Button type="submit" className="w-full font-semibold uppercase tracking-wider">
+                  <Button type="submit" className="w-full h-12 text-base font-semibold">
                     Continue to Payment
                   </Button>
                 </div>
               )}
 
               {step === 2 && (
-                <div className="space-y-6 bg-card p-8">
+                <div className="space-y-6 md:bg-card md:p-8">
                   <h2 className="text-xl font-semibold text-foreground mb-6">Payment Method</h2>
                   
                   <div className="flex items-start gap-4 p-5 border-2 border-[#B6965D]/50 bg-[#B6965D]/5 rounded-lg">
@@ -339,10 +368,10 @@ export default function CheckoutPage() {
                   </div>
 
                   <div className="flex gap-4">
-                    <Button type="button" variant="outline" onClick={() => setStep(1)} className="flex-1">
+                    <Button type="button" variant="outline" onClick={() => setStep(1)} className="h-12 px-6 text-base">
                       Back
                     </Button>
-                    <Button type="submit" className="flex-1 font-semibold uppercase tracking-wider">
+                    <Button type="submit" className="flex-1 h-12 text-base font-semibold">
                       Review Order
                     </Button>
                   </div>
@@ -350,7 +379,7 @@ export default function CheckoutPage() {
               )}
 
               {step === 3 && (
-                <div className="space-y-6 bg-card p-8">
+                <div className="space-y-6 md:bg-card md:p-8">
                   <h2 className="text-xl font-semibold text-foreground mb-6">Review Your Order</h2>
                   
                   <Card className="p-6">
@@ -376,7 +405,7 @@ export default function CheckoutPage() {
                       {items.map((item) => (
                         <div key={`${item.id}-${item.size}`} className="flex gap-4 items-center">
                           <div className="relative w-16 h-20 bg-muted flex-shrink-0">
-                            <Image src={item.image} alt={item.name} fill className="object-cover" />
+                            {item.image ? <Image src={item.image} alt={item.name} fill sizes="64px" className="object-cover" /> : <ProductImageFallback />}
                           </div>
                           <div className="flex-1">
                             <h4 className="text-foreground font-medium">{item.name}</h4>
@@ -389,10 +418,10 @@ export default function CheckoutPage() {
                   </Card>
 
                   <div className="flex gap-4">
-                    <Button type="button" variant="outline" onClick={() => setStep(2)} className="flex-1">
+                    <Button type="button" variant="outline" onClick={() => setStep(2)} className="h-12 px-6 text-base">
                       Back
                     </Button>
-                    <Button type="submit" disabled={loading} className="flex-1 font-semibold uppercase tracking-wider">
+                    <Button type="submit" disabled={loading} className="flex-1 h-12 text-base font-semibold">
                       {loading ? "Placing Order..." : "Place Order"}
                     </Button>
                   </div>
@@ -403,14 +432,14 @@ export default function CheckoutPage() {
 
           {/* Order Summary */}
           <div className="lg:col-span-1">
-            <Card className="p-6 sticky top-24">
+            <Card className="p-5 md:p-6 lg:sticky lg:top-24">
               <h2 className="text-lg font-semibold text-foreground mb-6">Order Summary</h2>
               
-              <div className="space-y-4 mb-6 max-h-64 overflow-y-auto">
+              <div className="space-y-4 mb-6 max-h-64 overflow-y-auto pt-2 pr-2">
                 {items.map((item) => (
                   <div key={`${item.id}-${item.size}`} className="flex gap-4">
-                    <div className="relative w-14 h-18 bg-muted flex-shrink-0">
-                      <Image src={item.image} alt={item.name} fill className="object-cover" />
+                    <div className="relative w-14 h-16 bg-muted flex-shrink-0">
+                      {item.image ? <Image src={item.image} alt={item.name} fill sizes="64px" className="object-cover" /> : <ProductImageFallback />}
                       <span className="absolute -top-2 -right-2 w-5 h-5 bg-foreground text-background text-xs font-semibold rounded-full flex items-center justify-center">
                         {item.quantity}
                       </span>
