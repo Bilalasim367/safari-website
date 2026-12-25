@@ -131,7 +131,7 @@ export default function ForgotPasswordPage() {
           {step === 2 && (
             <form onSubmit={handleReset} className="space-y-6">
               {demoCode && (
-                <div className="bg-primary/10 border border-primary/20 text-primary px-4 py-3 rounded-lg text-sm">
+                <div className="bg-primary/10 border border-primary/20 text-gold-ink px-4 py-3 rounded-lg text-sm">
                   <p className="font-medium mb-1">Demo Mode - Your reset code:</p>
                   <p className="text-2xl font-bold tracking-wider">{demoCode}</p>
                 </div>
@@ -193,7 +193,7 @@ export default function ForgotPasswordPage() {
           {step === 3 && (
             <div className="text-center space-y-6">
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
-                <svg className="w-8 h-8 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-8 h-8 text-gold-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
               </div>

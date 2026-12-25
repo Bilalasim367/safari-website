@@ -84,7 +84,7 @@ export default function Newsletter({ content = DEFAULT_NEWSLETTER }: NewsletterP
 
       <div className="container-custom relative z-10">
         <div className="max-w-3xl mx-auto text-center">
-          <p className="text-gold text-[10px] md:text-sm tracking-[0.5em] uppercase mb-1 md:mb-4">
+          <p className="text-gold text-xs md:text-sm tracking-[0.2em] md:tracking-[0.5em] uppercase mb-1 md:mb-4">
             {content.eyebrow}
           </p>
           <h2 className="text-2xl md:text-5xl lg:text-6xl font-heading text-white mb-3 md:mb-6">
@@ -162,7 +162,7 @@ export default function Newsletter({ content = DEFAULT_NEWSLETTER }: NewsletterP
             </p>
           )}
 
-          <p className="text-white/40 text-[10px] md:text-xs mt-6 md:mt-8 max-w-sm mx-auto">
+          <p className="text-white/60 text-xs md:text-xs mt-6 md:mt-8 max-w-sm mx-auto">
             {renderDisclaimer(content.disclaimer)}
           </p>
         </div>

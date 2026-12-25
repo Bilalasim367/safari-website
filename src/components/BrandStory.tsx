@@ -35,7 +35,7 @@ export default function BrandStory() {
           </div>
 
           <div className="max-w-2xl mx-auto lg:mx-0 px-4 md:px-0">
-            <p className="text-gold text-[10px] md:text-sm tracking-[0.2em] uppercase mb-2 md:mb-4">
+            <p className="text-gold text-xs md:text-sm tracking-[0.2em] uppercase mb-2 md:mb-4">
               Our Story
             </p>
             <h2 className="font-heading text-2xl md:text-5xl lg:text-6xl font-bold text-foreground mb-4 md:mb-8 leading-tight">

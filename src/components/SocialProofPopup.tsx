@@ -184,10 +184,10 @@ export default function SocialProofPopup() {
             <strong className="font-semibold">{frame.product.name}</strong>
           </p>
           <div className="flex items-center gap-2 mt-1 flex-wrap">
-            <span className="text-sm font-bold text-[#B6965D]">{price}</span>
-            <span className="text-[11px] text-muted-foreground">{frame.minutesAgo} minutes ago</span>
+            <span className="text-sm font-bold text-foreground">{price}</span>
+            <span className="text-xs text-muted-foreground">{frame.minutesAgo} minutes ago</span>
           </div>
-          <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-green-600 bg-green-50 border border-green-100 rounded-full px-2 py-0.5">
+          <div className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-green-600 bg-green-50 border border-green-100 rounded-full px-2 py-0.5">
             ✓ Verified Order
           </div>
         </div>

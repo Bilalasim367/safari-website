@@ -51,7 +51,7 @@ export default function GenderCollection({ products, title, gender, copy = DEFAU
         <div className="container-custom">
           <div className="flex flex-row items-center justify-between mb-6 md:mb-12">
             <div>
-              <p className="text-gold text-[10px] md:text-sm tracking-[0.5em] uppercase mb-1 md:mb-4">
+              <p className="text-gold-ink text-xs md:text-sm tracking-[0.2em] md:tracking-[0.5em] uppercase mb-1 md:mb-4">
                 {eyebrow}
               </p>
               <h2 className="text-2xl md:text-5xl lg:text-6xl font-heading text-foreground">
@@ -76,7 +76,7 @@ export default function GenderCollection({ products, title, gender, copy = DEFAU
                     </div>
                   </div>
                   <div className="p-5">
-                    <p className="text-gold text-xs uppercase tracking-[0.2em] mb-1">Signature</p>
+                    <p className="text-gold-ink text-xs uppercase tracking-[0.2em] mb-1">Signature</p>
                     <h3 className="font-heading text-lg font-semibold text-foreground/30 mb-2">Product Name</h3>
                     <div className="flex items-center gap-2 mb-2">
                       <Rating rating={0} size="sm" color="gold" />
@@ -109,7 +109,7 @@ export default function GenderCollection({ products, title, gender, copy = DEFAU
         <div className="container-custom">
           <div className="flex flex-row items-center justify-between mb-6 md:mb-12">
             <div>
-              <p className="text-gold text-[10px] md:text-sm tracking-[0.5em] uppercase mb-1 md:mb-4">
+              <p className="text-gold-ink text-xs md:text-sm tracking-[0.2em] md:tracking-[0.5em] uppercase mb-1 md:mb-4">
                 {eyebrow}
               </p>
               <h2 className="text-2xl md:text-5xl lg:text-6xl font-heading text-foreground">
@@ -118,7 +118,7 @@ export default function GenderCollection({ products, title, gender, copy = DEFAU
             </div>
             <Link
               href={viewAllHref}
-            className="hidden md:inline-flex items-center gap-2 text-gold hover:text-gold-light transition-colors font-medium text-sm uppercase tracking-[0.1em]"
+            className="hidden md:inline-flex items-center gap-2 text-gold-ink hover:text-foreground transition-colors font-medium text-sm uppercase tracking-[0.1em]"
           >
             {viewAllLabel}
             <svg
@@ -174,28 +174,28 @@ export default function GenderCollection({ products, title, gender, copy = DEFAU
                     {(product.isTrending || product.isBestseller || product.isNew) && (
                       <div className="absolute top-2 md:top-3 left-2 md:left-3 flex gap-1 md:gap-2">
                         {product.isTrending && (
-                          <span className="bg-red-500 text-white text-[10px] md:text-xs font-medium px-1.5 md:px-2 py-0.5 md:py-1 rounded-none">Trending</span>
+                          <span className="bg-red-500 text-white text-xs md:text-xs font-medium px-1.5 md:px-2 py-0.5 md:py-1 rounded-none">Trending</span>
                         )}
                         {product.isBestseller && (
-                          <span className="bg-gold text-black text-[10px] md:text-xs font-medium px-1.5 md:px-2 py-0.5 md:py-1 rounded-none">Bestseller</span>
+                          <span className="bg-gold text-black text-xs md:text-xs font-medium px-1.5 md:px-2 py-0.5 md:py-1 rounded-none">Bestseller</span>
                         )}
                         {product.isNew && (
-                          <span className="bg-white text-black text-[10px] md:text-xs font-medium px-1.5 md:px-2 py-0.5 md:py-1 rounded-none">New</span>
+                          <span className="bg-white text-black text-xs md:text-xs font-medium px-1.5 md:px-2 py-0.5 md:py-1 rounded-none">New</span>
                         )}
                       </div>
                     )}
                   </div>
 
                   <div className="space-y-1 md:space-y-2">
-                    <p className="text-gold text-[10px] md:text-xs tracking-[0.1em] uppercase">
+                    <p className="text-gold-ink text-xs md:text-xs tracking-[0.1em] uppercase">
                       {typeof product.category === 'string' ? product.category : product.category?.name || "Signature"}
                     </p>
-                    <h3 className="font-heading text-base md:text-lg font-semibold text-foreground group-hover:text-gold transition-colors leading-tight">
+                    <h3 className="font-heading text-base md:text-lg font-semibold text-foreground group-hover:text-gold-ink transition-colors leading-tight">
                       {product.name}
                     </h3>
                     <div className="flex items-center gap-1 md:gap-2">
                       <Rating rating={product.rating} size="sm" color="gold" />
-                      <span className="text-muted-foreground text-[11px] md:text-sm">({product.reviewCount})</span>
+                      <span className="text-muted-foreground text-xs md:text-sm">({product.reviewCount})</span>
                     </div>
                     <div className="flex items-center gap-2 md:gap-3">
                       <PriceLabel

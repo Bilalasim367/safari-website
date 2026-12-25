@@ -44,7 +44,7 @@ const FEATURE_ICONS: Record<string, LucideIcon> = {
 }
 
 const sharedFocus =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C98A00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFBEB]"
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-ink focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6EE]"
 
 const enter = (delay: number) => ({
   animationDelay: `${delay}ms`,
@@ -69,7 +69,7 @@ export default function Hero({ content = DEFAULT_HERO }: HeroProps) {
       aria-labelledby="hero-heading"
       className={cn(
         jakarta.variable,
-        "relative -mt-20 overflow-hidden bg-[#FFFBEB] py-12 md:-mt-28 md:py-20",
+        "relative -mt-20 overflow-hidden bg-[#FAF6EE] py-12 md:-mt-28 md:py-20",
         "animate-fade-in motion-reduce:animate-none"
       )}
     >
@@ -85,15 +85,15 @@ export default function Hero({ content = DEFAULT_HERO }: HeroProps) {
             )}
             style={{ ...enter(60), fontFamily: "var(--font-hero), system-ui, sans-serif" }}
           >
-            <span className="block bg-gradient-to-r from-[#C98A00] to-[#F5B82E] bg-clip-text text-transparent">
+            <span className="block bg-gradient-to-r from-gold-ink to-gold-hover bg-clip-text text-transparent">
               {headingLine1}
             </span>{" "}
-            <span className="block text-[#1F2937]">{headingLine2}</span>
+            <span className="block text-charcoal">{headingLine2}</span>
           </h1>
 
           <p
             className={cn(
-              "mx-auto mt-5 max-w-lg text-base leading-relaxed text-[#4B5563] md:mx-0 md:text-lg",
+              "mx-auto mt-5 max-w-lg text-base leading-relaxed text-[#57524A] md:mx-0 md:text-lg",
               "animate-fade-in motion-reduce:animate-none"
             )}
             style={enter(160)}
@@ -113,8 +113,8 @@ export default function Hero({ content = DEFAULT_HERO }: HeroProps) {
               const Icon = FEATURE_ICONS[feature.icon] ?? Shield
               return (
                 <li key={feature.label} className="flex items-center gap-2.5">
-                  <Icon className="h-5 w-5 shrink-0 text-[#C98A00]" aria-hidden="true" strokeWidth={1.75} />
-                  <span className="text-sm font-medium text-[#4B5563]">{feature.label}</span>
+                  <Icon className="h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" strokeWidth={1.75} />
+                  <span className="text-sm font-medium text-[#57524A]">{feature.label}</span>
                 </li>
               )
             })}
@@ -131,9 +131,9 @@ export default function Hero({ content = DEFAULT_HERO }: HeroProps) {
             <Link
               href={safeHref(content.shopHref, "/shop")}
               className={cn(
-                "inline-flex w-full items-center justify-center rounded-lg bg-gradient-to-r from-[#C98A00] to-[#F5B82E] px-6 py-3 text-sm font-semibold text-white",
-                "shadow-[0_10px_24px_-8px_rgba(201,138,0,0.55)] transition-all duration-300",
-                "hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-8px_rgba(201,138,0,0.65)]",
+                "inline-flex w-full items-center justify-center rounded-lg min-h-[48px] bg-gold px-6 py-3 text-base font-semibold text-black",
+                "shadow-[0_10px_24px_-8px_rgba(128,99,47,0.55)] transition-all duration-300",
+                "hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-8px_rgba(128,99,47,0.65)]",
                 "motion-reduce:transition-none motion-reduce:hover:translate-y-0",
                 sharedFocus
               )}
@@ -143,8 +143,8 @@ export default function Hero({ content = DEFAULT_HERO }: HeroProps) {
             <Link
               href={safeHref(content.bundlesHref, "/bundles")}
               className={cn(
-                "inline-flex w-full items-center justify-center rounded-lg border border-[#C98A00]/70 bg-transparent px-6 py-3 text-sm font-semibold text-[#C98A00]",
-                "transition-colors duration-300 hover:bg-[#C98A00]/10",
+                "inline-flex w-full items-center justify-center rounded-lg min-h-[48px] border border-gold-ink/60 bg-transparent px-6 py-3 text-base font-semibold text-gold-ink",
+                "transition-colors duration-300 hover:bg-gold/10",
                 sharedFocus
               )}
             >
@@ -160,16 +160,16 @@ export default function Hero({ content = DEFAULT_HERO }: HeroProps) {
             )}
             style={enter(460)}
           >
-            <p className="flex items-center gap-2 text-sm text-[#4B5563]">
-              <Star className="h-4 w-4 fill-current text-[#F5B82E]" aria-hidden="true" strokeWidth={1.5} />
+            <p className="flex items-center gap-2 text-sm text-[#57524A]">
+              <Star className="h-4 w-4 fill-current text-gold" aria-hidden="true" strokeWidth={1.5} />
               <span>
                 {trust.rating} ({trust.reviews})
               </span>
             </p>
-            <p className="flex items-center gap-2 text-sm text-[#4B5563]">
-              <ShoppingBag className="h-4 w-4 text-[#C98A00]" aria-hidden="true" strokeWidth={1.75} />
+            <p className="flex items-center gap-2 text-sm text-[#57524A]">
+              <ShoppingBag className="h-4 w-4 text-gold-ink" aria-hidden="true" strokeWidth={1.75} />
               <span>
-                <strong className="font-bold text-[#1F2937]">{trust.customers}</strong>{" "}
+                <strong className="font-bold text-charcoal">{trust.customers}</strong>{" "}
                 {trust.customersLabel}
               </span>
             </p>
@@ -181,7 +181,7 @@ export default function Hero({ content = DEFAULT_HERO }: HeroProps) {
           className={cn("relative animate-fade-in motion-reduce:animate-none")}
           style={enter(220)}
         >
-          <div className="group relative h-[320px] overflow-hidden rounded-3xl bg-[#FFC13B] shadow-[0_24px_60px_-24px_rgba(31,41,55,0.45)] sm:h-[380px] md:aspect-square md:h-auto">
+          <div className="group relative h-[320px] overflow-hidden rounded-3xl bg-charcoal shadow-[0_24px_60px_-24px_rgba(31,41,55,0.45)] sm:h-[380px] md:aspect-square md:h-auto">
             <Image
               src={imageSrc}
               alt={imageAlt}
@@ -193,7 +193,7 @@ export default function Hero({ content = DEFAULT_HERO }: HeroProps) {
             {/* light warm overlay to blend the photo with the gold theme */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#FFC13B]/15 via-transparent to-transparent"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-gold/15 via-transparent to-transparent"
             />
           </div>
         </div>

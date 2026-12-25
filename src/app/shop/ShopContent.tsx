@@ -384,7 +384,7 @@ export default async function ShopContent({
                 {(selectedCategories.length + selectedFamilies.length + selectedGenders.length + selectedPriceRanges.length + selectedTypes.length) > 0 && (
                   <Link
                     href="/shop"
-                    className="text-[#9a958d] text-sm hover:text-[#B6965D] transition-colors"
+                    className="text-muted-foreground text-sm hover:text-gold-ink transition-colors"
                    prefetch={false}>
                     Clear All Filters
                   </Link>
@@ -518,10 +518,10 @@ export default async function ShopContent({
                       <Link
                         key={chip.label}
                         href={chip.href}
-                        className="inline-flex items-center gap-1.5 pl-3 pr-2 py-2 text-xs text-foreground border border-border rounded-full bg-background hover:border-[#B6965D] hover:text-[#B6965D] transition-colors"
+                        className="inline-flex items-center gap-1.5 pl-3 pr-2 py-2 text-xs text-foreground border border-border rounded-full bg-background hover:border-[#B6965D] hover:text-gold-ink transition-colors"
                        prefetch={false}>
                         {chip.label}
-                        <span className="text-[#9a958d]" aria-hidden="true">×</span>
+                        <span className="text-muted-foreground" aria-hidden="true">×</span>
                       </Link>
                     ))}
                   </div>

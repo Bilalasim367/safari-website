@@ -138,11 +138,11 @@ export default function ShopProductCard({
         )}
 
         <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-3">
-          <span className="text-base sm:text-xl font-bold text-[#B6965D] tracking-tight">
+          <span className={`text-base sm:text-xl font-bold tracking-tight ${variant === "dark" ? "text-gold-light" : "text-foreground"}`}>
             <PriceLabel price={price} prefix={currency || "PKR"} />
           </span>
           {isPriced && originalPrice && originalPrice > price && (
-            <span className="text-xs sm:text-sm text-[#9a958d] line-through">
+            <span className={`text-xs sm:text-sm line-through ${variant === "dark" ? "text-[#9a958d]" : "text-muted-foreground"}`}>
               Was: {(currency || "PKR") + " " + originalPrice.toLocaleString()}
             </span>
           )}

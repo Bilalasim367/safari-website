@@ -28,7 +28,7 @@ const poppins = localFont({
 })
 
 const sharedFocus =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C542] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1C1C]"
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A873] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1C1C]"
 
 interface NewLaunchBannerProps {
   content?: LaunchBannerConfig
@@ -65,8 +65,8 @@ export default function NewLaunchBanner({ content = DEFAULT_LAUNCH_BANNER }: New
               {content.badge && (
                 <span
                   className={cn(
-                    "inline-flex items-center rounded-full border border-[#F5C542]/40 bg-[#F5C542]/10",
-                    "px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F5C542]"
+                    "inline-flex items-center rounded-full border border-[#C9A873]/40 bg-[#C9A873]/10",
+                    "px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#C9A873]"
                   )}
                 >
                   {content.badge}
@@ -79,7 +79,7 @@ export default function NewLaunchBanner({ content = DEFAULT_LAUNCH_BANNER }: New
                 style={{ fontFamily: "var(--font-launch), system-ui, sans-serif" }}
               >
                 <span className="block text-white">{content.headingLine1}</span>
-                <span className="block bg-gradient-to-r from-[#F5E27A] to-[#E0A81E] bg-clip-text text-transparent">
+                <span className="block bg-gradient-to-r from-[#E6D3AB] to-[#B6965D] bg-clip-text text-transparent">
                   {content.headingLine2}
                 </span>
               </h2>
@@ -91,7 +91,7 @@ export default function NewLaunchBanner({ content = DEFAULT_LAUNCH_BANNER }: New
               <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2.5">
                 {highlights.map((item) => (
                   <li key={item} className="flex items-center gap-2">
-                    <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F5C542]" />
+                    <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A873]" />
                     <span className="text-sm font-semibold text-white">{item}</span>
                   </li>
                 ))}
@@ -101,7 +101,7 @@ export default function NewLaunchBanner({ content = DEFAULT_LAUNCH_BANNER }: New
                 <Link
                   href={safeHref(content.primaryHref, "/shop")}
                   className={cn(
-                    "inline-flex w-full items-center justify-center rounded-full bg-[#C9920A] px-6 py-3",
+                    "inline-flex w-full items-center justify-center rounded-full bg-[#B6965D] px-6 py-3",
                     "text-sm font-bold text-[#1C1C1A] transition-all duration-300",
                     "hover:-translate-y-0.5 hover:brightness-110",
                     "motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:brightness-100",
@@ -136,7 +136,7 @@ export default function NewLaunchBanner({ content = DEFAULT_LAUNCH_BANNER }: New
                 <span
                   className={cn(
                     "absolute left-4 top-4 rounded-full bg-white px-3 py-1",
-                    "text-[11px] font-semibold uppercase tracking-wider text-[#1F2937] shadow-md"
+                    "text-xs font-semibold uppercase tracking-wider text-[#1C1C1A] shadow-md"
                   )}
                 >
                   {content.image.pill}

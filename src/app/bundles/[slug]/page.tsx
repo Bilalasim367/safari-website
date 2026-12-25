@@ -287,7 +287,7 @@ export default async function BundleDetailPage({ params }: { params: Promise<{ s
               <Card key={i} className="border-0 bg-muted/50">
                 <CardContent className="pt-8 pb-8 text-center">
                   <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-5">
-                    <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="w-5 h-5 text-gold-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={f.icon} />
                     </svg>
                   </div>
@@ -345,7 +345,7 @@ export default async function BundleDetailPage({ params }: { params: Promise<{ s
                       <p className="text-[10px] text-muted-foreground uppercase tracking-[0.25em] mb-1">
                         {item.product.fragranceFamily || item.product.categorySlug || "Signature"}
                       </p>
-                      <h3 className="font-heading text-foreground text-base mb-1 group-hover:text-primary transition-colors">
+                      <h3 className="font-heading text-foreground text-base mb-1 group-hover:text-gold-ink transition-colors">
                         {item.product.name}
                       </h3>
                       <p className="text-sm text-muted-foreground">{item.product.size}</p>
@@ -381,7 +381,7 @@ export default async function BundleDetailPage({ params }: { params: Promise<{ s
                 </div>
                 <div className="flex justify-between items-center py-3">
                   <span className="text-muted-foreground">You Save</span>
-                  <span className="text-lg font-bold text-primary">PKR {savings.toLocaleString()}</span>
+                  <span className="text-lg font-bold text-gold-ink">PKR {savings.toLocaleString()}</span>
                 </div>
               </div>
 
@@ -426,7 +426,7 @@ export default async function BundleDetailPage({ params }: { params: Promise<{ s
                       )}
                     </div>
                     <CardContent className="pt-5 pb-5">
-                      <h3 className="font-heading text-foreground text-lg mb-1 group-hover:text-primary transition-colors">{ob.name}</h3>
+                      <h3 className="font-heading text-foreground text-lg mb-1 group-hover:text-gold-ink transition-colors">{ob.name}</h3>
                       <p className="text-sm text-muted-foreground mb-3">{ob.description}</p>
                       <div className="flex items-baseline gap-2">
                         <span className="text-xl font-bold text-foreground">PKR {ob.price.toLocaleString()}</span>

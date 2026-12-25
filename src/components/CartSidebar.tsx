@@ -96,7 +96,7 @@ export default function CartSidebar() {
                 </div>
                 <p className="text-foreground mb-1 font-serif text-xl">Your bag is empty</p>
                 <p className="text-muted-foreground text-sm mb-8">Discover our collection of luxury fragrances</p>
-                <Button onClick={() => setIsCartOpen(false)} className="bg-gold hover:bg-gold/90 text-white">Continue Shopping</Button>
+                <Button onClick={() => setIsCartOpen(false)} className="bg-gold hover:bg-gold/90 text-black">Continue Shopping</Button>
               </div>
             ) : (
               <div className="space-y-0">
@@ -174,14 +174,14 @@ export default function CartSidebar() {
                         <button
                           onClick={(e) => handleAddSuggested(e, sp)}
                           aria-label={`Add ${sp.name} to cart`}
-                          className="absolute bottom-1.5 right-1.5 w-11 h-11 rounded-full bg-gold text-white flex items-center justify-center hover:bg-gold/90 hover:scale-110 transition-all duration-200 shadow-md"
+                          className="absolute bottom-1.5 right-1.5 w-11 h-11 rounded-full bg-gold text-black flex items-center justify-center hover:bg-gold/90 hover:scale-110 transition-all duration-200 shadow-md"
                         >
                           <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                             <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                           </svg>
                         </button>
                       </div>
-                      <p className="text-xs text-foreground font-medium truncate group-hover:text-gold transition-colors">{sp.name}</p>
+                      <p className="text-xs text-foreground font-medium truncate group-hover:text-gold-ink transition-colors">{sp.name}</p>
                       <p className="text-xs text-muted-foreground">{sp.size.toUpperCase()} &middot; PKR {sp.price}</p>
                     </Link>
                   ))}
@@ -203,7 +203,7 @@ export default function CartSidebar() {
                 </div>
                 <div className="flex justify-between items-center pt-3 border-t border-muted/50">
                   <span className="text-foreground font-medium">Total</span>
-                  <span className="text-xl font-heading text-gold font-bold">PKR {total.toFixed(2)}</span>
+                  <span className="text-xl font-heading text-foreground font-bold">PKR {total.toFixed(2)}</span>
                 </div>
               </div>
 
@@ -217,7 +217,7 @@ export default function CartSidebar() {
                 onClick={handleCheckout}
                 disabled={hasUnavailableItems}
                 aria-disabled={hasUnavailableItems}
-                className="w-full mb-3 min-h-[44px] bg-gold hover:bg-gold/90 text-white shadow-md shadow-gold/20 disabled:opacity-50 disabled:pointer-events-none"
+                className="w-full mb-3 min-h-[44px] bg-gold hover:bg-gold/90 text-black shadow-md shadow-gold/20 disabled:opacity-50 disabled:pointer-events-none"
               >
                 Checkout
               </Button>

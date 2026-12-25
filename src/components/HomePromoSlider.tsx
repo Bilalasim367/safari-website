@@ -122,7 +122,7 @@ export default function HomePromoSlider({
           tabIndex={0}
           className={cn(
             "relative overflow-hidden rounded-2xl bg-[#1C1C1C] md:rounded-3xl",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9920A] focus-visible:ring-offset-2"
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6965D] focus-visible:ring-offset-2"
           )}
         >
           <div className="flex touch-pan-y">
@@ -185,7 +185,7 @@ export default function HomePromoSlider({
                     {(slide.eyebrow || slide.title || slide.subtitle || slide.ctaLabel) && (
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent"
                       />
                     )}
 
@@ -193,7 +193,7 @@ export default function HomePromoSlider({
                       <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5 sm:p-7 lg:p-10">
                         <div className="max-w-xl">
                           {slide.eyebrow && (
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#F5C542] sm:text-xs">
+                            <p className="text-xs font-semibold uppercase tracking-[0.32em] text-[#C9A873] sm:text-xs">
                               {slide.eyebrow}
                             </p>
                           )}
@@ -208,7 +208,7 @@ export default function HomePromoSlider({
                             </p>
                           )}
                           {slide.ctaLabel && href && (
-                            <span className="mt-4 inline-flex items-center justify-center rounded-full bg-[#C9920A] px-5 py-2.5 text-xs font-bold text-[#1C1C1A] sm:text-sm">
+                            <span className="mt-4 inline-flex items-center justify-center rounded-full bg-[#B6965D] px-5 py-2.5 text-xs font-bold text-[#1C1C1A] sm:text-sm">
                               {slide.ctaLabel}
                             </span>
                           )}
@@ -231,7 +231,7 @@ export default function HomePromoSlider({
                   "absolute left-3 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full",
                   "h-10 w-10 border border-white/20 bg-black/35 text-white backdrop-blur-sm",
                   "transition-colors hover:bg-black/55 md:flex",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C542]"
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A873]"
                 )}
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -244,7 +244,7 @@ export default function HomePromoSlider({
                   "absolute right-3 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full",
                   "h-10 w-10 border border-white/20 bg-black/35 text-white backdrop-blur-sm",
                   "transition-colors hover:bg-black/55 md:flex",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C542]"
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A873]"
                 )}
               >
                 <ChevronRight className="h-5 w-5" />
@@ -267,9 +267,9 @@ export default function HomePromoSlider({
                   className={cn(
                     "h-2 rounded-full transition-all",
                     index === selectedIndex
-                      ? "w-6 bg-[#C9920A]"
+                      ? "w-6 bg-[#B6965D]"
                       : "w-2 bg-foreground/25 hover:bg-foreground/40",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9920A] focus-visible:ring-offset-2"
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6965D] focus-visible:ring-offset-2"
                   )}
                 />
               ))}
@@ -280,7 +280,7 @@ export default function HomePromoSlider({
                 type="button"
                 onClick={() => setIsPaused((value) => !value)}
                 aria-label={isPaused ? "Play promotions" : "Pause promotions"}
-                className="flex h-7 w-7 items-center justify-center rounded-full text-foreground/50 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9920A]"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-foreground/50 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6965D]"
               >
                 {isPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
               </button>

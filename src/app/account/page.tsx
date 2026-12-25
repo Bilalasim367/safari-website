@@ -161,7 +161,7 @@ export default function AccountPage() {
                     <Button
                       variant="ghost"
                       onClick={() => router.push('/admin/dashboard')}
-                      className="w-full justify-start text-gold hover:text-gold-light hover:bg-gold/5"
+                      className="w-full justify-start text-gold-ink hover:text-foreground hover:bg-gold/5"
                     >
                       Admin Panel
                     </Button>
@@ -265,7 +265,7 @@ export default function AccountPage() {
                             <div className="flex items-center gap-1 mb-4">
                               {['Ordered', 'Processing', 'Shipped', 'Delivered'].map((label, i) => (
                                 <React.Fragment key={label}>
-                                  <div className={`flex items-center gap-1.5 ${i <= currentStep ? 'text-primary' : 'text-muted-foreground/40'}`}>
+                                  <div className={`flex items-center gap-1.5 ${i <= currentStep ? 'text-gold-ink' : 'text-muted-foreground/40'}`}>
                                     <div className={`w-2 h-2 rounded-full ${i <= currentStep ? 'bg-primary' : 'bg-border'}`} />
                                     <span className="text-[10px] uppercase tracking-wider font-medium">{label}</span>
                                   </div>
@@ -279,7 +279,7 @@ export default function AccountPage() {
                             {order.trackingNumber && (
                               <Link
                                 href={`/track?order=${order.orderNumber}`}
-                                className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                                className="inline-flex items-center gap-1 text-xs text-gold-ink hover:underline"
                               >
                                 Track: {order.trackingNumber}
                                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none">

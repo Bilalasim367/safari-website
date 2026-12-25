@@ -173,7 +173,7 @@ export default function Header({ content = DEFAULT_HEADER }: HeaderProps) {
           {Array.from({ length: 6 }).map((_, i) => (
             <span
               key={i}
-              className='inline-block px-8 text-[11px] md:text-sm font-semibold uppercase tracking-[0.12em] md:tracking-[0.3em]'
+              className='inline-block px-8 text-xs md:text-sm font-semibold uppercase tracking-[0.12em] md:tracking-[0.3em]'
             >
               {announcementHref ? (
                 <Link

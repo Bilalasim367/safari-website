@@ -37,7 +37,7 @@ export default function BestSellersCarousel({ products }: BestSellersCarouselPro
       <div className="container-custom">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-12">
           <div>
-            <p className="text-gold text-sm tracking-[0.5em] uppercase mb-4">
+            <p className="text-gold-ink text-sm tracking-[0.5em] uppercase mb-4">
               Best Sellers
             </p>
             <h2 className="text-4xl md:text-5xl lg:text-6xl font-heading text-foreground">
@@ -46,7 +46,7 @@ export default function BestSellersCarousel({ products }: BestSellersCarouselPro
           </div>
           <Link
             href="/shop?sort=bestselling"
-            className="hidden md:inline-flex items-center gap-2 text-gold hover:text-gold-light transition-colors font-medium text-sm"
+            className="hidden md:inline-flex items-center gap-2 text-gold-ink hover:text-foreground transition-colors font-medium text-sm"
           >
             View All
             <svg
@@ -115,10 +115,10 @@ export default function BestSellersCarousel({ products }: BestSellersCarouselPro
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-gold text-xs tracking-[0.1em] uppercase">
+                    <p className="text-gold-ink text-xs tracking-[0.1em] uppercase">
                       {product.category || "Signature"}
                     </p>
-                    <h3 className="font-heading text-lg font-semibold text-foreground group-hover:text-gold transition-colors">
+                    <h3 className="font-heading text-lg font-semibold text-foreground group-hover:text-gold-ink transition-colors">
                       {product.name}
                     </h3>
                     <div className="flex items-center gap-2">

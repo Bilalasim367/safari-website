@@ -61,7 +61,7 @@ export default function LifestyleVisualGrid() {
     <section className="px-4 md:px-12 py-6 md:py-20 bg-background">
       <div className="container-custom">
         <div className="text-center mb-6 md:mb-12">
-          <p className="text-gold text-[10px] md:text-sm tracking-[0.5em] uppercase mb-1 md:mb-3">
+          <p className="text-gold text-xs md:text-sm tracking-[0.2em] md:tracking-[0.5em] uppercase mb-1 md:mb-3">
             Lifestyle & Ingredients
           </p>
           <h2 className="text-2xl md:text-5xl lg:text-6xl font-heading text-foreground">

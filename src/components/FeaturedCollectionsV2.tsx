@@ -68,7 +68,7 @@ export default function FeaturedCollections({ content = DEFAULT_COLLECTIONS }: F
     <section className="px-4 md:px-12 py-6 md:py-20 bg-background">
       <div className="container-custom">
         <div className="text-center mb-6 md:mb-12">
-          <p className="text-gold text-[10px] md:text-sm tracking-[0.5em] uppercase mb-1 md:mb-3">
+          <p className="text-gold-ink text-xs md:text-sm tracking-[0.2em] md:tracking-[0.5em] uppercase mb-1 md:mb-3">
             {content.eyebrow}
           </p>
           <h2 className="text-2xl md:text-5xl lg:text-6xl font-heading text-foreground">
@@ -122,7 +122,7 @@ export default function FeaturedCollections({ content = DEFAULT_COLLECTIONS }: F
                 {/* Body */}
                 <div className="flex flex-1 flex-col p-4">
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-gold font-semibold text-lg">
+                    <span className="text-gold-ink font-semibold text-lg">
                       {collection.title}
                     </span>
                     <span className="text-muted-foreground text-xs whitespace-nowrap">
@@ -134,14 +134,14 @@ export default function FeaturedCollections({ content = DEFAULT_COLLECTIONS }: F
                     {collection.description}
                   </p>
 
-                  <p className="text-muted-foreground/80 text-[11px] font-medium uppercase tracking-wider mt-3">
+                  <p className="text-muted-foreground text-xs font-medium uppercase tracking-wider mt-3">
                     Popular:
                   </p>
                   <div className="flex flex-wrap gap-1.5 mt-1.5">
                     {collection.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-full bg-gold/15 text-gold text-[11px] px-2 py-0.5"
+                        className="rounded-full bg-gold/15 text-gold-ink text-xs px-2 py-0.5"
                       >
                         {tag}
                       </span>

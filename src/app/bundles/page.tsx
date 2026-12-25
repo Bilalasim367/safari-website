@@ -111,7 +111,7 @@ export default async function BundlesPage() {
                         )}
                       </div>
                       <CardContent className="flex-1 pt-5 px-5">
-                        <h3 className="font-heading text-foreground text-lg mb-1.5 group-hover:text-gold transition-colors">{bundle.name}</h3>
+                        <h3 className="font-heading text-foreground text-lg mb-1.5 group-hover:text-gold-ink transition-colors">{bundle.name}</h3>
                         {bundle.description && (
                           <p className="text-muted-foreground text-sm leading-relaxed mb-2 line-clamp-2">{bundle.description}</p>
                         )}
@@ -134,7 +134,7 @@ export default async function BundlesPage() {
                             )}
                           </div>
                           {savingsAmount > 0 && (
-                            <p className="text-xs font-semibold text-emerald-600 mt-1">
+                            <p className="text-xs font-semibold text-emerald-700 mt-1">
                               You save PKR {savingsAmount.toLocaleString()}
                             </p>
                           )}

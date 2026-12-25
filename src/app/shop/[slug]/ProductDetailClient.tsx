@@ -134,7 +134,7 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   if (!value || !value.trim()) return null;
   return (
     <div className="bg-[#0f0f0f] rounded-xl p-3 border border-[#B6965D]/15">
-      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8a867f] mb-1">
+      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#8a867f] mb-1">
         {label}
       </p>
       <p className="text-sm font-medium text-white">{value}</p>
@@ -321,12 +321,12 @@ export default function ProductDetailClient({
                   </div>
                 )}
                 {product.isNew && (
-                  <span className="absolute top-3 left-3 bg-[#B6965D] text-black text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
+                  <span className="absolute top-3 left-3 bg-[#B6965D] text-black text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
                     New
                   </span>
                 )}
                 {product.isBestseller && (
-                  <span className="absolute top-3 right-3 bg-black/80 text-[#c9a873] text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-[#B6965D]/40">
+                  <span className="absolute top-3 right-3 bg-black/80 text-[#c9a873] text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-[#B6965D]/40">
                     Bestseller
                   </span>
                 )}
@@ -359,11 +359,11 @@ export default function ProductDetailClient({
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     {categoryDisplay && (
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c9a873] border border-[#B6965D]/40 rounded-full px-3 py-1">
+                      <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#c9a873] border border-[#B6965D]/40 rounded-full px-3 py-1">
                         {categoryDisplay}
                       </span>
                     )}
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] bg-[#B6965D]/15 text-[#c9a873] rounded-full px-3 py-1 border border-[#B6965D]/40">
+                    <span className="text-xs font-semibold uppercase tracking-[0.18em] bg-[#B6965D]/15 text-[#c9a873] rounded-full px-3 py-1 border border-[#B6965D]/40">
                       {isAttar ? "Attar" : "Perfume"}
                     </span>
                   </div>
@@ -423,7 +423,7 @@ export default function ProductDetailClient({
               {/* Price box */}
               <div className="mb-6 inline-flex items-baseline gap-x-3 gap-y-1 flex-wrap bg-[#161616] border border-[#B6965D]/20 rounded-2xl px-5 py-4">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8a867f] mb-0.5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8a867f] mb-0.5">
                     Price
                   </p>
                   <span className="text-3xl lg:text-4xl font-bold text-[#B6965D] tracking-tight">
@@ -440,7 +440,7 @@ export default function ProductDetailClient({
                     <span className="text-sm lg:text-base text-[#8a867f] line-through">
                       {currencySymbol} {formatPrice(displayOriginalPrice)}
                     </span>
-                    <span className="text-[11px] font-bold text-emerald-400">
+                    <span className="text-xs font-bold text-emerald-400">
                       Save {Math.round((1 - displayPrice / displayOriginalPrice) * 100)}%
                     </span>
                   </div>
@@ -453,7 +453,7 @@ export default function ProductDetailClient({
                     <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#c9a873]">
                       {sizeLabel}
                     </span>
-                    <span className="text-[11px] text-[#8a867f]">
+                    <span className="text-xs text-[#8a867f]">
                       {isAttar ? "Pure oil, alcohol-free" : "Alcohol-based spray"}
                     </span>
                   </div>
@@ -481,8 +481,8 @@ export default function ProductDetailClient({
                             {option.label}
                           </span>
                           <span
-                            className={`text-[11px] font-semibold leading-none ${
-                              isActive ? "text-[#c9a873]" : "text-[#6f6a63]"
+                            className={`text-xs font-semibold leading-none ${
+                              isActive ? "text-[#c9a873]" : "text-[#9a958d]"
                             }`}
                           >
                             {currencySymbol} {formatPrice(option.price)}
@@ -508,7 +508,7 @@ export default function ProductDetailClient({
                       className="flex items-center gap-2.5 rounded-full bg-[#161616] border border-[#B6965D]/25 px-4 py-2"
                     >
                       <span className="text-lg leading-none">{chip.icon}</span>
-                      <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8a867f]">
+                      <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#8a867f]">
                         {chip.key}
                       </span>
                       <span className="text-sm font-bold text-white">{chip.value}</span>
@@ -588,7 +588,7 @@ export default function ProductDetailClient({
                             >
                               <div className="flex items-center gap-2 mb-2.5">
                                 <section.icon className="h-4 w-4 text-[#B6965D]" />
-                                <h3 className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#c9a873]">
+                                <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[#c9a873]">
                                   {section.title}
                                 </h3>
                               </div>
@@ -839,14 +839,14 @@ export default function ProductDetailClient({
       <div className="fixed bottom-0 left-0 right-0 z-50 lg:hidden bg-black border-t border-[#B6965D]/20 px-4 py-3 shadow-lg">
         <div className="flex items-center justify-between gap-3">
           <div className="flex-shrink-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c9a873]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#c9a873]">
               {showSizeSelector ? `${sizeDisplay} · ${quantity} ×` : `Total · ${quantity} ×`}
             </p>
             <p className="text-lg font-bold text-white leading-tight">
               {displayPrice !== null ? `${currencySymbol} ${formatPrice(displayPrice * quantity)}` : "Unavailable"}
             </p>
             {isPriced && displayOriginalPrice && displayOriginalPrice > displayPrice && (
-              <p className="text-[11px] text-white/40 line-through">
+              <p className="text-xs text-white/60 line-through">
                 {currencySymbol} {formatPrice(displayOriginalPrice * quantity)}
               </p>
             )}

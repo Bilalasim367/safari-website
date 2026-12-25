@@ -129,7 +129,7 @@ function TrackContent() {
           <div className='absolute inset-0 bg-gradient-to-b from-background via-card to-background' />
         </div>
         <div className='relative z-10 text-center'>
-          <h1 className='text-4xl md:text-6xl font-semibold text-primary-foreground mb-4'>Track Your Order</h1>
+          <h1 className='text-4xl md:text-6xl font-semibold text-foreground mb-4'>Track Your Order</h1>
           <p className='text-muted-foreground text-lg'>
             <Link href='/' className='hover:text-foreground transition-colors'>Home</Link> / Track Order
           </p>
@@ -166,7 +166,7 @@ function TrackContent() {
                 </form>
                 <div className='mt-8 pt-8 border-t border-border text-center'>
                   <p className='text-muted-foreground text-sm'>Need help?</p>
-                  <Link href='/contact' className='text-primary hover:underline'>Contact Support</Link>
+                  <Link href='/contact' className='text-gold-ink hover:underline'>Contact Support</Link>
                 </div>
               </>
             ) : loading ? (
@@ -184,7 +184,7 @@ function TrackContent() {
                     <span className='text-muted-foreground text-sm'>Status</span>
                     <p className={`font-semibold ${
                       order.status === 'delivered' ? 'text-green-600' :
-                      order.status === 'shipped' ? 'text-primary' :
+                      order.status === 'shipped' ? 'text-gold-ink' :
                       order.status === 'cancelled' ? 'text-destructive' :
                       'text-muted-foreground'
                     }`}>{statusLabel}</p>

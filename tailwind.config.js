@@ -39,6 +39,9 @@ const config = {
           DEFAULT: '#B6965D',
           light: '#c9a873',
           hover: '#9c7f4d',
+          // Gold for text on light backgrounds (5.7:1 on white). The brand gold
+          // itself is only 2.8:1 there, so keep it for fills and dark sections.
+          ink: '#80632F',
         },
         charcoal: {
           DEFAULT: '#1C1C1A',

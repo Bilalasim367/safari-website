@@ -90,7 +90,7 @@ export default function QuickViewModal({
                 <span className="text-lg text-muted-foreground line-through">PKR {originalPrice.toLocaleString()}</span>
               )}
               {discount > 0 && (
-                <span className="bg-primary/10 text-primary text-xs font-medium px-2 py-1 rounded-full">{discount}% Off</span>
+                <span className="bg-primary/10 text-gold-ink text-xs font-medium px-2 py-1 rounded-full">{discount}% Off</span>
               )}
             </div>
 

@@ -156,14 +156,14 @@ export default function SignaturePerfumeShowcase() {
           </div>
 
           <div className="order-2 text-center lg:text-left">
-            <div className="sigs-item inline-flex items-center justify-center border border-[#B6965D]/60 bg-[#B6965D]/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#B6965D]">
+            <div className="sigs-item inline-flex items-center justify-center border border-[#B6965D]/60 bg-[#B6965D]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.3em] text-[#B6965D]">
               {display.label}
             </div>
 
             <h2 className="sigs-item sigs-title mt-3 md:mt-4">{display.heading}</h2>
 
             {metaParts.length > 0 && (
-              <p className="sigs-item mt-2 text-[11px] uppercase tracking-[0.24em] text-[#b8b3ab]/70 md:text-xs">
+              <p className="sigs-item mt-2 text-xs uppercase tracking-[0.24em] text-[#b8b3ab]/70 md:text-xs">
                 {metaParts.join(" • ")}
               </p>
             )}
@@ -188,7 +188,7 @@ export default function SignaturePerfumeShowcase() {
                     className="flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-lg border border-[#B6965D]/20 bg-black/40 px-2 py-2.5 md:min-h-[124px] md:gap-2 md:px-3 md:py-4"
                   >
                     <n.icon className="h-4 w-5 text-[#B6965D] md:h-5" strokeWidth={1.5} />
-                    <span className="text-center text-[10px] uppercase tracking-[0.2em] text-[#B6965D]/80 md:text-[11px]">
+                    <span className="text-center text-xs uppercase tracking-[0.2em] text-[#B6965D]/80 md:text-xs">
                       {n.label}
                     </span>
                     <span className="text-center text-xs leading-snug text-[#e8e4dc]/90">

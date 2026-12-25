@@ -45,7 +45,7 @@ function renderInline(text: string, keyPrefix: string) {
         <Link
           key={`${keyPrefix}-${i}`}
           href={match[2]}
-          className="text-gold hover:text-gold-light underline underline-offset-2 transition-colors"
+          className="text-gold-ink hover:text-foreground underline underline-offset-2 transition-colors"
         >
           {match[1]}
         </Link>
@@ -68,7 +68,7 @@ function renderBlock(block: BlogBlock, index: number) {
         <ul key={index} className="space-y-3 mb-6">
           {block.items.map((item, i) => (
             <li key={i} className="flex gap-3 text-muted-foreground leading-relaxed">
-              <span className="text-gold shrink-0 mt-1">•</span>
+              <span className="text-gold-ink shrink-0 mt-1">•</span>
               <span>{renderInline(item, `li-${index}-${i}`)}</span>
             </li>
           ))}
@@ -118,14 +118,14 @@ export default async function BlogPostPage({
           <span className="text-foreground">{post.title}</span>
         </nav>
 
-        <p className="text-gold text-xs tracking-[0.25em] uppercase mb-4">{post.category}</p>
+        <p className="text-gold-ink text-xs tracking-[0.25em] uppercase mb-4">{post.category}</p>
         <h1 className="font-heading text-3xl md:text-5xl text-foreground mb-6">{post.title}</h1>
         <p className="text-sm text-muted-foreground mb-10">{post.readTime} · Published {post.date}</p>
 
         <article>{post.content.map(renderBlock)}</article>
 
         <div className="border-t border-border mt-12 pt-8">
-          <Link href="/blog" className="text-gold hover:text-gold-light text-sm font-medium uppercase tracking-wider transition-colors">
+          <Link href="/blog" className="text-gold-ink hover:text-foreground text-sm font-medium uppercase tracking-wider transition-colors">
             ← All Guides
           </Link>
         </div>

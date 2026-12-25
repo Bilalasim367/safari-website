@@ -194,7 +194,7 @@ export default function Footer({ content = DEFAULT_FOOTER }: FooterProps) {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder='Enter your email'
                 required
-                className='h-14 bg-[#0e0e0e] text-white placeholder:text-[#6a675f] border-[#2a2a2a]'
+                className='h-14 bg-[#0e0e0e] text-white placeholder:text-[#8f8b82] border-[#2a2a2a]'
                 aria-label='Email address for newsletter'
               />
               <Button
@@ -248,7 +248,7 @@ export default function Footer({ content = DEFAULT_FOOTER }: FooterProps) {
                     key={card}
                     className='w-14 h-9 sm:w-16 sm:h-10 bg-white/5 rounded flex items-center justify-center border border-[#2a2a2a]'
                   >
-                    <span className='text-[11px] sm:text-xs text-[#9a958d] uppercase tracking-wider'>
+                    <span className='text-xs sm:text-xs text-[#9a958d] uppercase tracking-wider'>
                       {card}
                     </span>
                   </div>
@@ -279,7 +279,7 @@ export default function Footer({ content = DEFAULT_FOOTER }: FooterProps) {
       {/* Copyright Bar */}
       <div className='bg-[#020202] py-8 border-t border-[#B6965D]/10'>
         <div className='container-custom'>
-          <p className='text-center text-base text-[#6a675f]'>
+          <p className='text-center text-base text-[#8f8b82]'>
             © {new Date().getFullYear()} {content.copyright}
           </p>
         </div>

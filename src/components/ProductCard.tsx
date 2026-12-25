@@ -156,14 +156,14 @@ export default function ProductCard({
 
         <div className="flex-1 px-3 pb-3 pt-3 sm:px-5 sm:pb-3 sm:pt-4">
           <div className="flex items-center gap-2 flex-wrap mb-1">
-            <p className="text-[10px] text-muted-foreground uppercase tracking-[0.25em]">{category}</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-[0.25em]">{category}</p>
             {gender && (
-              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border border-muted-foreground/20 text-muted-foreground uppercase tracking-wider">
+              <span className="text-xs font-medium px-1.5 py-0.5 rounded border border-muted-foreground/20 text-muted-foreground uppercase tracking-wider">
                 {gender}
               </span>
             )}
             {season && (
-              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+              <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                 {season}
               </span>
             )}
@@ -174,7 +174,7 @@ export default function ProductCard({
           </h3>
 
           {impressionOf && (
-            <p className="text-[11px] text-muted-foreground italic mb-1">
+            <p className="text-xs text-muted-foreground italic mb-1">
               Impression of {impressionOf}
             </p>
           )}
@@ -192,7 +192,7 @@ export default function ProductCard({
                 <span className="text-sm text-muted-foreground line-through">
                   {currency || "PKR"} {originalPrice.toLocaleString()}
                 </span>
-                <span className="ml-auto bg-primary/10 text-primary text-xs font-medium px-2 py-1 rounded-full">
+                <span className="ml-auto bg-primary/10 text-gold-ink text-xs font-medium px-2 py-1 rounded-full">
                   Save {(currency || "PKR") + " " + (originalPrice - price).toLocaleString()}
                 </span>
               </>

@@ -42,8 +42,8 @@ export default function BlogPage() {
                 href={`/blog/${post.slug}`}
                 className="group border border-border rounded-2xl p-8 transition-all duration-300 hover:shadow-lg hover:border-gold/30 flex flex-col"
               >
-                <p className="text-gold text-xs tracking-[0.25em] uppercase mb-3">{post.category}</p>
-                <h2 className="font-heading text-xl md:text-2xl text-foreground mb-3 group-hover:text-primary transition-colors">
+                <p className="text-gold-ink text-xs tracking-[0.25em] uppercase mb-3">{post.category}</p>
+                <h2 className="font-heading text-xl md:text-2xl text-foreground mb-3 group-hover:text-gold-ink transition-colors">
                   {post.title}
                 </h2>
                 <p className="text-muted-foreground text-sm leading-relaxed mb-6 flex-1">{post.description}</p>

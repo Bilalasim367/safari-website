@@ -40,7 +40,7 @@ export default function HotSellingProducts({ products }: HotSellingProductsProps
       <div className="container-custom">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-10">
           <div>
-            <p className="text-gold text-sm tracking-[0.5em] uppercase mb-3">
+            <p className="text-gold-ink text-sm tracking-[0.5em] uppercase mb-3">
               Hot Selling
             </p>
             <h2 className="text-4xl md:text-5xl lg:text-6xl font-heading text-foreground">
@@ -49,7 +49,7 @@ export default function HotSellingProducts({ products }: HotSellingProductsProps
           </div>
           <Link
             href="/shop?sort=hot"
-            className="hidden md:inline-flex items-center gap-2 text-gold hover:text-gold-light transition-colors font-medium text-sm uppercase tracking-[0.1em]"
+            className="hidden md:inline-flex items-center gap-2 text-gold-ink hover:text-foreground transition-colors font-medium text-sm uppercase tracking-[0.1em]"
           >
             View All
             <svg
@@ -126,10 +126,10 @@ export default function HotSellingProducts({ products }: HotSellingProductsProps
                   </div>
 
                   <div className="p-5">
-                    <p className="text-gold text-xs uppercase tracking-[0.2em] mb-1">
+                    <p className="text-gold-ink text-xs uppercase tracking-[0.2em] mb-1">
                       {product.category || "Signature"}
                     </p>
-                    <h3 className="font-heading text-lg font-semibold text-foreground mb-2 group-hover:text-gold transition-colors">
+                    <h3 className="font-heading text-lg font-semibold text-foreground mb-2 group-hover:text-gold-ink transition-colors">
                       {product.name}
                     </h3>
                     <div className="flex items-center gap-2 mb-2">

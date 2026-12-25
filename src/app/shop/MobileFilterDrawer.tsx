@@ -34,7 +34,7 @@ export default function MobileFilterDrawer({
               <Link
                 href="/shop"
                 prefetch={false} onClick={() => setOpen(false)}
-                className="text-sm text-[#9a958d] hover:text-[#B6965D] transition-colors underline underline-offset-2"
+                className="text-sm text-muted-foreground hover:text-gold-ink transition-colors underline underline-offset-2"
               >
                 Clear All
               </Link>

@@ -20,7 +20,7 @@ export default function Testimonials({ content = DEFAULT_TESTIMONIALS }: Testimo
     <section className="px-4 md:px-12 py-6 md:py-28 bg-[#0d0d0d]">
       <div className="container-custom">
         <div className="text-center mb-6 md:mb-16">
-          <p className="text-gold text-[10px] md:text-sm tracking-[0.5em] uppercase mb-1 md:mb-4">
+          <p className="text-gold text-xs md:text-sm tracking-[0.2em] md:tracking-[0.5em] uppercase mb-1 md:mb-4">
             {content.eyebrow}
           </p>
           <h2 className="text-2xl md:text-5xl lg:text-6xl font-heading bg-gradient-to-r from-[#e7d8b5] via-[#B6965D] to-[#8f7442] bg-clip-text text-transparent">
