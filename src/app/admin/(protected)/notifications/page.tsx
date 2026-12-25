@@ -30,15 +30,15 @@ export default function NotificationsPage() {
         <Skeleton className="h-72" />
       ) : notifications.length === 0 ? (
         <Card className="p-10 text-center text-muted-foreground">
-          Nothing yet. New orders will appear here.
+          Nothing yet. New orders and customer messages will appear here.
         </Card>
       ) : (
         <Card className="divide-y p-0">
           {notifications.map((n) => (
             <div key={n.id} className={`flex items-start justify-between gap-4 p-4 ${n.read ? '' : 'bg-gold/10'}`}>
-              <div>
+              <div className="min-w-0">
                 <p className={`text-sm ${n.read ? '' : 'font-semibold'}`}>{n.title}</p>
-                <p className="mt-0.5 text-sm text-muted-foreground">{n.message}</p>
+                <p className="mt-0.5 whitespace-pre-line break-words text-sm text-muted-foreground">{n.message}</p>
               </div>
               <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(n.createdAt)}</span>
             </div>

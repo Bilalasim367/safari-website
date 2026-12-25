@@ -43,15 +43,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, message: 'productId required' }, { status: 400 });
     }
 
-    const existing = await prisma.wishlistItem.findFirst({
-      where: { userId, productId },
-    });
-
-    if (!existing) {
-      await prisma.wishlistItem.create({
-        data: { userId, productId },
-      });
-    }
+    // One statement, so two quick taps cannot collide on the unique key.
+    await prisma.wishlistItem.createMany({ data: [{ userId, productId }], skipDuplicates: true });
 
     return NextResponse.json({ success: true, wishlisted: true });
   } catch (error) {

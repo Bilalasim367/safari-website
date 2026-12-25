@@ -117,6 +117,7 @@ export default function PopupSettingsPage() {
                 </p>
               </div>
               <Switch
+                aria-label="Enable purchase popups"
                 checked={settings.enabled}
                 onCheckedChange={(checked) => setSettings((p) => ({ ...p, enabled: checked }))}
               />

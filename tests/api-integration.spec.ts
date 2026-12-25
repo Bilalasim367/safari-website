@@ -202,6 +202,28 @@ test('the same checkout sent several times makes one order', async ({ request })
   expect(orders[0].subtotal).toBe(product.price12mlOnline)
 })
 
+test('a contact message reaches the admin', async ({ request }) => {
+  const message = `Long message ${run} `.repeat(30)
+  const send = (data: object) => request.post('/api/contact', { headers: { 'x-forwarded-for': ip() }, data })
+  expect((await send({ name: 'A', email: 'bad', subject: 'order', message })).status()).toBe(400)
+  const ok = await send({ name: 'Test Person', email: `c-${run}@example.test`, subject: 'order', message })
+  expect(ok.status()).toBe(200)
+  const saved = await prisma.notification.findFirst({ where: { message: { contains: `c-${run}@example.test` } } })
+  await prisma.notification.deleteMany({ where: { id: saved?.id ?? '' } })
+  expect(saved?.message).toContain(message.trim())
+})
+
+test('customers can change their own details only', async ({ playwright, baseURL, request }) => {
+  expect((await request.put('/api/account', { data: { firstName: 'X' } })).status()).toBe(401)
+  const customer = await signIn(playwright, baseURL, 'customer')
+  const res = await customer.put('/api/account', {
+    data: { firstName: 'New', lastName: 'Name', phone: '03001234567', role: 'admin' },
+  })
+  expect(res.status()).toBe(200)
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: users.customer } })
+  expect([user.name, user.phone, user.role]).toEqual(['New Name', '03001234567', 'customer'])
+})
+
 test('health check answers', async ({ request }) => {
   expect(await (await request.get('/api/health')).json()).toEqual({ status: 'ok' })
 })

@@ -214,11 +214,12 @@ export default function CategoriesPage() {
               <p className="text-muted-foreground text-sm line-clamp-2 mb-3">{category.description}</p>
               <div className="flex items-center justify-between pt-3 border-t border-muted">
                 <span className="text-xs text-muted-foreground capitalize">{category.slug}</span>
-                <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="flex gap-1">
                   <Button
                     variant="ghost"
                     size="icon"
                     onClick={() => handleOpenModal(category)}
+                    aria-label={`Edit ${category.name}`}
                     className="h-8 w-8"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -229,6 +230,7 @@ export default function CategoriesPage() {
                     variant="ghost"
                     size="icon"
                     onClick={() => handleDelete(category.id)}
+                    aria-label={`Delete ${category.name}`}
                     className="h-8 w-8 text-destructive hover:bg-destructive/10"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

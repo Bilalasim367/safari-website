@@ -281,7 +281,8 @@ export default function ProductDetailClient({
           {/* Mobile back row */}
           <button
             type="button"
-            onClick={() => router.back()}
+            // Opened from a shared link there is nothing to go back to.
+            onClick={() => (window.history.length > 1 ? router.back() : router.push('/shop'))}
             aria-label="Go back"
             className="lg:hidden inline-flex min-h-[44px] items-center gap-1 pr-4 text-sm font-semibold text-[#b8b3ab] hover:text-[#c9a873] transition-colors mb-1"
           >

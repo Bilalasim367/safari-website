@@ -275,7 +275,7 @@ model Notification {
   id        String   @id @default(cuid())
   type      String   @default("system") // order, inventory, system, promo
   title     String
-  message   String   
+  message   String   @db.Text
   read      Boolean  @default(false)
   userId    String?
   user      User?    @relation(fields: [userId], references: [id])

@@ -35,6 +35,7 @@ interface Product {
   image?: string;
   isNew: boolean;
   isBestseller: boolean;
+  inStock: boolean;
 }
 
 type Range = "7" | "30" | "90";
@@ -51,25 +52,32 @@ const rangeLabel: Record<Range, string> = {
   "90": "Last 90 Days",
 };
 
-function buildSalesData(days: Range) {
-  const n = days === "7" ? 7 : days === "30" ? 30 : 90;
-  const labels: string[] = [];
-  const data: number[] = [];
-  const base = n === 90 ? 62000 : n === 30 ? 34000 : 12000;
-  for (let i = 0; i < n; i++) {
-    if (n === 90) {
-      labels.push(`W${Math.floor(i / 7) + 1}`);
-    } else if (n === 30) {
-      labels.push(String(i + 1));
-    } else {
-      const d = new Date(Date.now() - (6 - i) * 86400000);
-      labels.push(d.toLocaleDateString("en-US", { weekday: "short" }));
-    }
-    const wave = Math.sin(i / 4.2) * base * 0.14 + Math.cos(i / 9.5) * base * 0.09;
-    const trend = (i / n) * (n === 90 ? 36000 : n === 30 ? 17000 : 5600);
-    data.push(Math.round(base + trend + wave + ((i * 7919) % 100) * (base * 0.004)));
+const DAY_MS = 86_400_000;
+
+const startOfDay = (time: number) => new Date(time).setHours(0, 0, 0, 0);
+
+/** Sales per day from the real orders, leaving out cancelled ones. */
+function buildSalesData(orders: Order[], range: Range) {
+  const days = Number(range);
+  const today = startOfDay(Date.now());
+  const perDay = new Map<number, number>();
+  for (const order of orders) {
+    if (order.status === "cancelled") continue;
+    const day = startOfDay(new Date(order.createdAt).getTime());
+    perDay.set(day, (perDay.get(day) ?? 0) + order.total);
   }
-  return { labels, data };
+  const dates = Array.from({ length: days }, (_, i) => startOfDay(today - (days - 1 - i) * DAY_MS));
+  return {
+    labels: dates.map((date) =>
+      new Date(date).toLocaleDateString("en-US", days === 7 ? { weekday: "short" } : { day: "numeric", month: "short" })
+    ),
+    data: dates.map((date) => Math.round(perDay.get(date) ?? 0)),
+  };
+}
+
+/** Change against the 30 days before, or null when there is nothing to compare. */
+function percentChange(current: number, previous: number): number | null {
+  return previous > 0 ? Math.round(((current - previous) / previous) * 100) : null;
 }
 
 interface ChartLike {
@@ -108,7 +116,9 @@ export default function DashboardPage() {
   const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const [outOfStock, setOutOfStock] = useState<Product[]>([]);
   const [productCount, setProductCount] = useState(0);
+  const [loadedAt, setLoadedAt] = useState(0);
   const [loading, setLoading] = useState(true);
 
   const [range, setRange] = useState<Range>("30");
@@ -134,8 +144,15 @@ export default function DashboardPage() {
         ]);
         const ordersData = await ordersRes.json();
         const productsData = await productsRes.json();
-        setOrders(ordersData.orders || []);
+        setOrders(
+          (ordersData.orders || []).map((order: Order & { items?: unknown[] }) => ({
+            ...order,
+            itemCount: order.items?.length ?? 0,
+          }))
+        );
         setProducts((productsData.products || []).slice(0, 5));
+        setOutOfStock((productsData.products || []).filter((p: Product) => !p.inStock).slice(0, 5));
+        setLoadedAt(Date.now());
         setProductCount(productsData.total ?? (productsData.products || []).length);
       } catch (error) {
         console.error('Error fetching data:', error);
@@ -177,14 +194,14 @@ export default function DashboardPage() {
     if (!ctx) return;
 
     if (chartRef.current) {
-      const d = buildSalesData(range);
+      const d = buildSalesData(orders, range);
       chartRef.current.data.labels = d.labels;
       chartRef.current.data.datasets[0].data = d.data;
       chartRef.current.update();
       return;
     }
 
-    const d = buildSalesData(range);
+    const d = buildSalesData(orders, range);
     const grad = ctx.createLinearGradient(0, 0, 0, el.offsetHeight || 300);
     grad.addColorStop(0, "rgba(182, 150, 93,0.28)");
     grad.addColorStop(1, "rgba(182, 150, 93,0)");
@@ -242,7 +259,7 @@ export default function DashboardPage() {
             },
           },
           y: {
-            beginAtZero: false,
+            beginAtZero: true,
             grid: { color: "#eee" },
             border: { display: false },
             ticks: {
@@ -257,50 +274,48 @@ export default function DashboardPage() {
     };
 
     chartRef.current = new win.Chart(ctx, cfg);
-  }, [chartLib, range]);
+  }, [chartLib, range, orders]);
 
-  const totalRevenue = orders.reduce((sum, order) => sum + order.total, 0);
-  const pendingOrders = orders.filter(o => o.status === 'pending').length;
+  const sales = orders.filter((o) => o.status !== "cancelled");
+  const revenueOf = (list: Order[]) => list.reduce((sum, order) => sum + order.total, 0);
+  const between = (list: Order[], fromDaysAgo: number, toDaysAgo: number) =>
+    list.filter((order) => {
+      const age = (loadedAt - new Date(order.createdAt).getTime()) / DAY_MS;
+      return age >= toDaysAgo && age < fromDaysAgo;
+    });
+  const pendingOrders = orders.filter((o) => o.status === "pending").length;
 
   const stats = [
     {
       label: "Total Revenue",
-      value: `PKR ${totalRevenue.toLocaleString()}`,
-      subtext: "All orders",
-      trend: 12,
-      up: true,
+      value: `PKR ${Math.round(revenueOf(sales)).toLocaleString()}`,
+      subtext: "Without cancelled orders",
+      trend: percentChange(revenueOf(between(sales, 30, 0)), revenueOf(between(sales, 60, 30))),
       icon: "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
     },
     {
       label: "Total Orders",
       value: orders.length.toString(),
       subtext: "All time",
-      trend: 8,
-      up: true,
+      trend: percentChange(between(orders, 30, 0).length, between(orders, 60, 30).length),
       icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01",
     },
     {
       label: "Products",
       value: productCount.toString(),
       subtext: "In catalog",
-      trend: 5,
-      up: true,
+      trend: null,
       icon: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4",
     },
     {
       label: "Pending",
       value: pendingOrders.toString(),
       subtext: "Awaiting action",
-      trend: 5,
-      up: false,
+      trend: null,
       icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
     },
   ];
 
-  const lowStock = products.slice(0, 3).map((p, i) => ({
-    ...p,
-    left: [3, 2, 5][i],
-  }));
 
   const exportCSV = () => {
     const header = ["Order #", "Customer", "Email", "Items", "Total (PKR)", "Status"];
@@ -380,12 +395,14 @@ export default function DashboardPage() {
             <CardContent>
               <p className="font-heading text-[28px] font-bold tracking-tight text-foreground">{stat.value}</p>
               <p className="text-xs text-[#9a958d] mt-1">{stat.subtext}</p>
-              <p className="mt-2 text-xs">
-                <span className={`font-semibold ${stat.up ? "text-emerald-600" : "text-red-500"}`}>
-                  {stat.up ? "↑" : "↓"} {stat.trend}%
-                </span>
-                <span className="text-[#9a958d]"> vs last month</span>
-              </p>
+              {stat.trend !== null && (
+                <p className="mt-2 text-xs">
+                  <span className={`font-semibold ${stat.trend >= 0 ? "text-emerald-700" : "text-red-600"}`}>
+                    {stat.trend >= 0 ? "↑" : "↓"} {Math.abs(stat.trend)}%
+                  </span>
+                  <span className="text-muted-foreground"> last 30 days vs the 30 before</span>
+                </p>
+              )}
             </CardContent>
           </Card>
         ))}
@@ -568,11 +585,11 @@ export default function DashboardPage() {
               <div className="mb-3 flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 text-[#B6965D]" />
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B6965D]">
-                  Low Stock Alerts
+                  Out of Stock
                 </p>
               </div>
               <div className="space-y-3">
-                {lowStock.map((p) => (
+                {outOfStock.map((p) => (
                   <div key={p.id} className="flex items-center gap-3">
                     <div className="h-12 w-12 shrink-0 overflow-hidden rounded-[10px] bg-[#f5f2ec] ring-1 ring-black/5">
                       {p.image ? (
@@ -584,12 +601,12 @@ export default function DashboardPage() {
                       <p className="text-xs text-[#9a958d]">PKR {p.price.toLocaleString()}</p>
                     </div>
                     <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-600/20">
-                      Only {p.left} left
+                      Out of stock
                     </span>
                   </div>
                 ))}
-                {lowStock.length === 0 && (
-                  <p className="text-xs text-[#9a958d]">No low stock alerts</p>
+                {outOfStock.length === 0 && (
+                  <p className="text-xs text-[#9a958d]">Everything is in stock</p>
                 )}
               </div>
             </div>

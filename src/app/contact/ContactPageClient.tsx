@@ -15,9 +15,27 @@ export default function ContactPage() {
   });
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSending(true);
+    setError("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok) setSubmitted(true);
+      else setError(data?.error || "Your message could not be sent. Please try again.");
+    } catch {
+      setError("Your message could not be sent. Please check your connection and try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -159,8 +177,9 @@ export default function ContactPage() {
                     />
                   </div>
                   
-                  <Button type="submit" className="w-full">
-                    Send Message
+                  {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+                  <Button type="submit" disabled={sending} className="w-full">
+                    {sending ? "Sending..." : "Send Message"}
                   </Button>
                 </form>
               )}

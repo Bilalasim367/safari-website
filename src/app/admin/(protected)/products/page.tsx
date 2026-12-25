@@ -552,7 +552,7 @@ export default function ProductsPage() {
                       <Badge variant="secondary" className="text-xs">Inactive</Badge>
                     )}
                     {product.isFeatured && (
-                      <Badge className="text-xs bg-gold">Featured</Badge>
+                      <Badge className="text-xs bg-gold">Our own</Badge>
                     )}
                     {product.isNew && (
                       <Badge variant="secondary" className="text-xs">NEW</Badge>

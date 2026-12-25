@@ -44,4 +44,14 @@ Total:       Rs. ${order.total}
   })
 }
 
-module.exports = { sendOrderEmail }
+async function sendContactEmail({ name, email, subject, message }) {
+  await transporter.sendMail({
+    from: `"Safari Perfumes Website" <${process.env.SMTP_USER}>`,
+    to: process.env.ORDER_EMAIL,
+    replyTo: email,
+    subject: `${subject} from ${name}`,
+    text: `${message}\n\nFrom: ${name} <${email}>`,
+  })
+}
+
+module.exports = { sendOrderEmail, sendContactEmail }

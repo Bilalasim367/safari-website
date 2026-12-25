@@ -63,7 +63,7 @@ export default function AdminTopbar({ onMenuClick }: { onMenuClick: () => void }
               )}
               {notifications?.slice(0, 6).map((n) => (
                 <div key={n.id} className="flex flex-col gap-1 px-4 py-3 hover:bg-[#faf8f5]">
-                  <p className="text-sm text-foreground leading-snug">{n.message}</p>
+                  <p className="line-clamp-2 text-sm text-foreground leading-snug">{n.type === 'contact' ? n.title : n.message}</p>
                   <p className="text-[11px] text-muted-foreground">{timeAgo(n.createdAt)}</p>
                 </div>
               ))}

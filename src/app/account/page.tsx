@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { isStaff } from "@/lib/permissions";
 import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import AccountWishlist from '@/components/AccountWishlist';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
@@ -47,7 +49,6 @@ export default function AccountPage() {
     { id: 'profile', label: 'My Profile' },
     { id: 'orders', label: 'My Orders' },
     { id: 'wishlist', label: 'Wishlist' },
-    { id: 'addresses', label: 'Addresses' },
   ];
 
   useEffect(() => {
@@ -66,6 +67,12 @@ export default function AccountPage() {
         email: user.email || '',
         phone: '',
       });
+      fetch('/api/account')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data?.phone) setProfileData((prev) => ({ ...prev, phone: prev.phone || data.phone }));
+        })
+        .catch(() => {});
     }
   }, [user]);
 
@@ -92,16 +99,20 @@ export default function AccountPage() {
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await fetch('/api/users', {
+      const res = await fetch('/api/account', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(profileData),
       });
-      if (res.ok) {
-        refreshUser();
-      }
-    } catch {}
-    setSaving(false);
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || 'Could not save your details');
+      toast.success('Your details are saved');
+      await refreshUser();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not save your details');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -182,7 +193,7 @@ export default function AccountPage() {
             {/* Content */}
             <div className="flex-1">
               {activeTab === 'profile' && (
-                <Card className="p-8">
+                <Card className="p-5 md:p-8">
                   <h2 className="text-xl font-semibold text-foreground mb-6">Profile Information</h2>
                   <form onSubmit={handleProfileSave} className="space-y-6 max-w-xl">
                     <div className="grid grid-cols-2 gap-4">
@@ -232,7 +243,7 @@ export default function AccountPage() {
               )}
 
               {activeTab === 'orders' && (
-                <Card className="p-8">
+                <Card className="p-5 md:p-8">
                   <h2 className="text-xl font-semibold text-foreground mb-6">My Orders</h2>
                   {loading ? (
                     <p className="text-muted-foreground">Loading orders...</p>
@@ -309,19 +320,9 @@ export default function AccountPage() {
               )}
 
               {activeTab === 'wishlist' && (
-                <Card className="p-8">
+                <Card className="p-5 md:p-8">
                   <h2 className="text-xl font-semibold text-foreground mb-6">My Wishlist</h2>
-                  <p className="text-muted-foreground mb-4">Your wishlist is empty.</p>
-                  <Link href="/shop" className="text-foreground hover:underline">
-                    Browse Shop →
-                  </Link>
-                </Card>
-              )}
-
-              {activeTab === 'addresses' && (
-                <Card className="p-8">
-                  <h2 className="text-xl font-semibold text-foreground mb-6">Saved Addresses</h2>
-                  <p className="text-muted-foreground">No saved addresses.</p>
+                  <AccountWishlist />
                 </Card>
               )}
             </div>

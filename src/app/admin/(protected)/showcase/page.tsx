@@ -375,6 +375,7 @@ export default function ShowcaseManagerPage() {
                     </p>
                   </div>
                   <Switch
+                    aria-label="Visible on homepage"
                     checked={config.visible}
                     onCheckedChange={(checked) => update({ visible: checked })}
                   />

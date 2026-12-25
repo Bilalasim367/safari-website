@@ -271,7 +271,7 @@ export async function sendOrderConfirmationEmail(
       <tr>
         <td style="padding: 8px 0; border-bottom: 1px solid #eee; color: #333;">${item.name} (${item.size})</td>
         <td style="padding: 8px 0; border-bottom: 1px solid #eee; color: #333; text-align: center;">${item.quantity}</td>
-        <td style="padding: 8px 0; border-bottom: 1px solid #eee; color: #333; text-align: right;">$${(item.price * item.quantity).toFixed(2)}</td>
+        <td style="padding: 8px 0; border-bottom: 1px solid #eee; color: #333; text-align: right;">PKR ${(item.price * item.quantity).toFixed(2)}</td>
       </tr>
     `).join('')
 
@@ -309,19 +309,19 @@ export async function sendOrderConfirmationEmail(
                   <tr><td colspan="3" style="padding: 4px 0;"></td></tr>
                   <tr>
                     <td colspan="2" style="padding: 4px 0; color: #555; font-size: 14px;">Subtotal</td>
-                    <td style="padding: 4px 0; color: #555; font-size: 14px; text-align: right;">$${subtotal.toFixed(2)}</td>
+                    <td style="padding: 4px 0; color: #555; font-size: 14px; text-align: right;">PKR ${subtotal.toFixed(2)}</td>
                   </tr>
                   <tr>
                     <td colspan="2" style="padding: 4px 0; color: #555; font-size: 14px;">Shipping</td>
-                    <td style="padding: 4px 0; color: #555; font-size: 14px; text-align: right;">${shipping === 0 ? 'Free' : '$' + shipping.toFixed(2)}</td>
+                    <td style="padding: 4px 0; color: #555; font-size: 14px; text-align: right;">${shipping === 0 ? 'Free' : 'PKR ' + shipping.toFixed(2)}</td>
                   </tr>
                   <tr>
                     <td colspan="2" style="padding: 4px 0; color: #555; font-size: 14px;">Tax</td>
-                    <td style="padding: 4px 0; color: #555; font-size: 14px; text-align: right;">$${tax.toFixed(2)}</td>
+                    <td style="padding: 4px 0; color: #555; font-size: 14px; text-align: right;">PKR ${tax.toFixed(2)}</td>
                   </tr>
                   <tr>
                     <td colspan="2" style="padding: 8px 0; border-top: 2px solid #ddd; font-weight: bold; color: #0D0D0D; font-size: 16px;">Total</td>
-                    <td style="padding: 8px 0; border-top: 2px solid #ddd; font-weight: bold; color: #0D0D0D; font-size: 16px; text-align: right;">$${total.toFixed(2)}</td>
+                    <td style="padding: 8px 0; border-top: 2px solid #ddd; font-weight: bold; color: #0D0D0D; font-size: 16px; text-align: right;">PKR ${total.toFixed(2)}</td>
                   </tr>
                 </tfoot>
               </table>
