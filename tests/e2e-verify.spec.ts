@@ -1,8 +1,8 @@
 import { test, expect, Page } from '@playwright/test';
 import path from 'path';
 
-const ADMIN_EMAIL = 'admin@safari.com';
-const ADMIN_PASS = 'Admin123!';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? '';
+const ADMIN_PASS = process.env.ADMIN_PASS ?? '';
 const WA_NUMBER = '923107435020';
 const PHONE_DISPLAY = '+92 3107435020';
 const LOGIN_TIMEOUT = 30_000;
