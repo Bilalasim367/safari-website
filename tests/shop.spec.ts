@@ -57,11 +57,6 @@ test.describe('Shop Page', () => {
     await expect(page).toHaveURL(/type=perfume/, { timeout: 30000 });
   });
 
-  test('should filter by category - Men', async ({ page }) => {
-    await page.locator('a[href*="category=men"]').first().click();
-    await expect(page).toHaveURL(/category=men/, { timeout: 30000 });
-  });
-
   test('should filter by fragrance family', async ({ page }) => {
     await page.locator('a[href*="fragranceFamily=Woody"]').first().click();
     await expect(page).toHaveURL(/fragranceFamily=Woody/, { timeout: 30000 });
@@ -100,8 +95,8 @@ test.describe('Shop Page', () => {
   });
 
   test('should clear all filters', async ({ page }) => {
-    await page.locator('a[href*="category=men"]').first().click();
-    await expect(page).toHaveURL(/category=men/, { timeout: 30000 });
+    await page.locator('a[href*="gender=men"]').first().click();
+    await expect(page).toHaveURL(/gender=men/, { timeout: 30000 });
     await expect(page.getByRole('link', { name: 'Clear All' })).toBeVisible();
     await page.getByRole('link', { name: 'Clear All' }).click();
     await expect.poll(() => new URL(page.url()).pathname, { timeout: 30000 }).toBe('/shop');
