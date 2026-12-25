@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import ShopContent from './ShopContent';
+import ShopGridSkeleton from './ShopGridSkeleton';
 import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator, BreadcrumbPage } from '@/components/ui/breadcrumb';
 import { SITE_URL } from '@/lib/site';
 import { debugLog } from '@/lib/debugLog';
@@ -159,11 +160,8 @@ export default async function ShopPage({
             </div>
           </div>
         </div>
-        <Suspense fallback={
-          <div className="container-custom py-16 text-center text-muted-foreground">
-            Loading products...
-          </div>
-        }>
+        {/* Keyed so changing a filter or page shows the skeleton again. */}
+        <Suspense key={JSON.stringify(params)} fallback={<ShopGridSkeleton />}>
           <ShopContent searchParams={params} />
         </Suspense>
       </div>
